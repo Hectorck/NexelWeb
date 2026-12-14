@@ -1,7 +1,7 @@
 import type { Timestamp } from "firebase/firestore";
 import type { LandingFieldStyle } from "./landing-types";
 
-export type BlogBlockType = "subtitle" | "paragraph" | "image";
+export type BlogBlockType = "subtitle" | "paragraph" | "image" | "button";
 
 export type BlogFieldStyle = LandingFieldStyle;
 
@@ -25,10 +25,25 @@ export type BlogBlock =
       alt?: string;
       caption?: string;
       style?: BlogFieldStyle;
+      productId?: string;
+      productSlug?: string;
+      productNombre?: string;
+    }
+  | {
+      id: string;
+      type: "button";
+      label: string;
+      action: "whatsapp" | "link";
+      whatsappPhone?: string;
+      whatsappMessage?: string;
+      url?: string;
+      style?: BlogFieldStyle;
     };
 
 export interface Blog {
   id: string;
+  type: "blog"; // Campo para diferenciar blogs de otros contenidos
+  slug: string;
   title: string;
   description: string;
   blocks: BlogBlock[];

@@ -3,6 +3,7 @@
 import { useAuth } from "@/lib/AuthContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import AdminSidebar from "@/app/components/AdminSidebar";
 
 export default function AdminLayout({
   children,
@@ -31,5 +32,12 @@ export default function AdminLayout({
     );
   }
 
-  return <>{children}</>;
+  return (
+    <div className="admin-dark flex min-h-screen">
+      <AdminSidebar />
+      <main className="flex-1 overflow-auto">
+        {children}
+      </main>
+    </div>
+  );
 }

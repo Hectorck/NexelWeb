@@ -67,7 +67,8 @@
   display: block;
 }
 
-.role h1 {
+.role h1,
+.role h2 {
   padding-bottom: 20px;
   color: white;
   margin-bottom: 20px;
@@ -149,7 +150,7 @@
   font-size: 1.1rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-family: "Audiowide", sans-serif;
+  font-family: var(--font-audiowide), sans-serif;
 }
 
 .view-btn:hover,
@@ -216,7 +217,7 @@
   font-size: 1.1rem;
   box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
   transition: all 0.3s ease;
-  font-family: "Audiowide", sans-serif;
+  font-family: var(--font-audiowide), sans-serif;
   margin-top: 25px;
 }
 

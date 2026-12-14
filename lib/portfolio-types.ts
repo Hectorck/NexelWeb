@@ -1,0 +1,151 @@
+import type { Timestamp } from "firebase/firestore";
+
+// ============================================
+// SECCIONES DE PÁGINAS DE PROYECTOS/SERVICIOS
+// ============================================
+
+export type PortfolioSectionType =
+  | "hero"
+  | "content"
+  | "features"
+  | "about"
+  | "gallery"
+  | "stats"
+  | "testimonials"
+  | "faq"
+  | "cta"
+  | "relatedProjects";
+
+export interface PortfolioSectionItem {
+  id: string;
+  title: string; // Título del item (feature, valor de stat, nombre, pregunta)
+  description: string; // Descripción / label / rol / respuesta
+  icon?: string; // Nombre de Material Icon
+  image?: string; // Avatar o imagen del item
+  quote?: string; // Texto del testimonio
+}
+
+export interface PortfolioPageSection {
+  id: string;
+  type: PortfolioSectionType;
+  title?: string; // Encabezado de la sección
+  subtitle?: string; // Subtítulo (hero, secciones)
+  body?: string; // Párrafos separados por línea en blanco (content, about, cta)
+  image?: string; // Imagen principal (hero, about)
+  imageAlt?: string;
+  items?: PortfolioSectionItem[]; // features, stats, testimonials, faq
+  images?: string[]; // gallery
+  ctaLabel?: string;
+  ctaUrl?: string;
+  ctaWhatsapp?: boolean;
+  ctaWhatsappMessage?: string;
+  category?: string; // Filtro de categoría para relatedProjects
+}
+
+// ============================================
+// PROYECTOS (SITIOS WEB CREADOS)
+// ============================================
+
+export interface Project {
+  id: string;
+  type: "project";
+  name: string;
+  slug: string;
+  description: string;
+  url: string;
+  coverImage: string;
+  category: string; // E-commerce, MarketPlace, Landing Page, Corporate, etc.
+  tags: string[]; // Tecnologías: Next.js, React, Firebase, etc.
+  status: "production" | "development" | "maintenance";
+  year: string;
+  client?: string;
+  featured: boolean;
+  hasContent: boolean; // Si tiene página de detalle con secciones
+  sections: PortfolioPageSection[];
+  relatedServiceSlug?: string; // Servicio al que pertenece este proyecto
+  position?: number;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface ProjectFormData {
+  name: string;
+  slug: string;
+  description: string;
+  url: string;
+  coverImage: string;
+  category: string;
+  tags: string[];
+  status: "production" | "development" | "maintenance";
+  year: string;
+  client?: string;
+  featured: boolean;
+  hasContent: boolean;
+  sections: PortfolioPageSection[];
+  relatedServiceSlug?: string;
+}
+
+// ============================================
+// SERVICIOS (LO QUE OFRECES)
+// ============================================
+
+export interface PortfolioService {
+  id: string;
+  type: "service";
+  title: string;
+  slug: string;
+  description: string;
+  icon: string;
+  coverImage?: string; // Imagen opcional del servicio
+  price?: string;
+  category: string; // Desarrollo web, Tiendas virtuales, Landing pages, etc.
+  featured: boolean;
+  status: "published" | "draft";
+  hasContent: boolean; // Si tiene página de detalle con secciones
+  sections: PortfolioPageSection[];
+  position?: number;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface PortfolioServiceFormData {
+  title: string;
+  slug: string;
+  description: string;
+  icon: string;
+  coverImage?: string;
+  price?: string;
+  category: string;
+  featured: boolean;
+  status: "published" | "draft";
+  hasContent: boolean;
+  sections: PortfolioPageSection[];
+}
+
+// ============================================
+// SECCIONES DE LA PÁGINA DE PROYECTOS
+// ============================================
+
+export interface ProjectSection {
+  id: string;
+  type: "section";
+  title: string;
+  description: string;
+  visible: boolean;
+  position: number;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface ProjectSectionFormData {
+  title: string;
+  description: string;
+  visible: boolean;
+  position: number;
+}
+
+// ============================================
+// TIPO UNIFICADO PARA CONTENIDO DEL PORTAFOLIO
+// ============================================
+
+export type PortfolioContent = Project | PortfolioService | ProjectSection;

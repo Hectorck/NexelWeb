@@ -36,7 +36,9 @@ export default function Footer() {
               <>
                 <li><Link href="/">Inicio</Link></li>
                 <li><Link href="/pages/aboutus">Quiénes somos</Link></li>
-                <li><Link href="/pages/service">Nuestros servicios</Link></li>
+                <li><Link href="/servicios">Nuestros servicios</Link></li>
+                <li><Link href="/proyectos">Proyectos</Link></li>
+                <li><Link href="/blogs">Blogs</Link></li>
                 <li>
                   <a href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual">
                     WhatsApp

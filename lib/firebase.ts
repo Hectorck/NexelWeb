@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 // Reemplaza con tu configuración de Firebase
@@ -15,7 +15,14 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// Long polling evita errores gRPC en SSR/server components de Next.js
+export const db = (() => {
+  try {
+    return initializeFirestore(app, { experimentalForceLongPolling: true });
+  } catch {
+    return getFirestore(app);
+  }
+})();
 // Usar el bucket de Storage estándar de Firebase
 const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 
   `${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.appspot.com`;

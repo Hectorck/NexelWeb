@@ -9,9 +9,9 @@ export default function Home() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   const adminViews = {
-    productos: { id: 'img-productos', img: '/img/vistaProducto1.png', alt: 'Vista de Productos' },
-    inventario: { id: 'img-inventario', img: '/img/vistaInventarios.png', alt: 'Vista de Inventario' },
-    pedidos: { id: 'img-pedidos', img: '/img/vistaPedido.png', alt: 'Vista de Pedidos' },
+    productos: { id: 'img-productos', img: '/img/vistaProducto1.webp', alt: 'Vista de Productos' },
+    inventario: { id: 'img-inventario', img: '/img/vistaInventarios.webp', alt: 'Vista de Inventario' },
+    pedidos: { id: 'img-pedidos', img: '/img/vistaPedido.webp', alt: 'Vista de Pedidos' },
   };
 
 
@@ -49,7 +49,7 @@ export default function Home() {
             Creamos tiendas virtuales personalizadas, donde podrás crear productos,
             gestionar pedidos, transacciones de compras, etc. Y todo eso desde cualquier lugar.
           </p>
-          <Link href="/pages/service" className={styles['main-btn']}>
+          <Link href="/servicios" className={styles['main-btn']}>
             Conoce más aquí
           </Link>
         </div>
@@ -57,7 +57,7 @@ export default function Home() {
         <div className={styles['role-content']}>
           {/* Customer Role */}
           <div className={styles['role']}>
-            <h1>Rol del cliente</h1>
+            <h2>Rol del cliente</h2>
             <div className={styles['role1-content']}>
               <div className={styles['role-item']}>
                 <a href="#"><i className="fa-solid fa-magnifying-glass"></i><h2>Buscar</h2></a>
@@ -79,7 +79,7 @@ export default function Home() {
 
           {/* Admin Role */}
           <div className={styles['role']}>
-            <h1>Rol del administrador</h1>
+            <h2>Rol del administrador</h2>
             <div className={styles['role2-content']}>
               <div className={styles['role-item']}>
                 <a href="#"><i className="fa-solid fa-user"></i><h2>Clientes</h2></a>
@@ -117,15 +117,19 @@ export default function Home() {
           </div>
 
           <div className={styles['admin-view-images']}>
-            {Object.entries(adminViews).map(([key, view]) => (
-              <img
-                key={key}
-                id={view.id}
-                src={view.img}
-                alt={view.alt}
-                className={`${styles['view-image']} ${activeAdminView === key ? styles.active : ''}`}
-              />
-            ))}
+            {Object.entries(adminViews).map(([key, view]) =>
+              activeAdminView === key ? (
+                <img
+                  key={key}
+                  id={view.id}
+                  src={view.img}
+                  alt={view.alt}
+                  className={`${styles['view-image']} ${styles.active}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : null
+            )}
           </div>
 
           <div className={styles['admin-view-text']}>

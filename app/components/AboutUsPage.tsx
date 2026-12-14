@@ -16,19 +16,19 @@ export default function AboutUsPage() {
       name: 'Héctor Cobeña',
       role: 'Fundador & Desarrollador Web',
       bio: 'Apasionado por la tecnología y el diseño digital. Su enfoque es crear sitios web modernos, funcionales y optimizados para resultados reales.',
-      image: '/img/int_01.png'
+      image: '/img/int_01.webp'
     },
     {
       name: 'Abraham Cedeño',
       role: 'Desarrollador Backend',
       bio: 'Encargado de crear la base de datos y de que los datos de los clientes se mantengan seguros.',
-      image: '/img/int2.png'
+      image: '/img/int2.webp'
     },
     {
       name: 'Alexander Nieves',
       role: 'Diseñador UI/UX',
       bio: 'Encargado de la experiencia visual y la interacción. Cada tienda virtual es pensada para ser estética, intuitiva y memorable.',
-      image: '/img/iint3.png'
+      image: '/img/iint3.webp'
     }
   ];
 

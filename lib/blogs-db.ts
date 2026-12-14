@@ -14,7 +14,7 @@ import {
 } from "firebase/firestore";
 import type { Blog } from "./blog-types";
 
-const COLLECTION = "pre-clientes";
+const COLLECTION = "blogs";
 
 export async function getAllBlogsAdmin(): Promise<Blog[]> {
   const q = query(
@@ -55,12 +55,24 @@ export async function getBlogById(id: string): Promise<Blog | null> {
   return { id: snap.id, ...(snap.data() as any) } as Blog;
 }
 
+export async function getBlogBySlug(slug: string): Promise<Blog | null> {
+  const q = query(
+    collection(db, COLLECTION),
+    where("type", "==", "blog"),
+    where("slug", "==", slug)
+  );
+  const snap = await getDocs(q);
+  if (snap.empty) return null;
+  return { id: snap.docs[0].id, ...(snap.docs[0].data() as any) } as Blog;
+}
+
 export async function saveBlog(data: Partial<Blog> & { id?: string }): Promise<Blog> {
   const now = Timestamp.now();
   if (data.id) {
     const { id, ...rest } = data;
     const ref = doc(db, COLLECTION, id);
     await updateDoc(ref, {
+      type: "blog",
       ...rest,
       updatedAt: now,
     } as any);
@@ -69,6 +81,8 @@ export async function saveBlog(data: Partial<Blog> & { id?: string }): Promise<B
   }
 
   const ref = await addDoc(collection(db, COLLECTION), {
+    type: "blog",
+    slug: data.slug || "",
     title: data.title || "",
     description: data.description || "",
     blocks: data.blocks || [],

@@ -120,27 +120,17 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-slate-900/80 to-blue-900/80 backdrop-blur-xl border-b border-white/10 shadow-lg">
-        <div className="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-black bg-gradient-to-r from-blue-300 via-cyan-300 to-blue-300 bg-clip-text text-transparent">
-              Admin Dashboard
-            </h1>
-            <p className="text-slate-400 text-sm mt-1">Gestiona clientes y pre-clientes de Nexel</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
-          >
-            Cerrar sesión
-          </button>
-        </div>
-      </header>
+    <div className="p-6 md:p-10">
+      {/* Page Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-black text-white">
+          Admin Dashboard
+        </h1>
+        <p className="text-slate-400 text-sm mt-1">Gestiona clientes y pre-clientes de Nexel</p>
+      </div>
 
       {/* Contenido */}
-      <main className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl">
         {/* Tabs */}
         <div className="flex gap-3 mb-8 border-b border-white/10">
           {(["pre-clientes", "clientes", "invitar"] as const).map((tab) => (
@@ -420,7 +410,7 @@ export default function AdminDashboard() {
             </div>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

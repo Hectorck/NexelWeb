@@ -44,9 +44,10 @@ export default function Header() {
         >
           <ul>
             <li><Link href="/" onClick={closeMenu}>Inicio</Link></li>
-            <li><Link href="/pages/proyectos" onClick={closeMenu}>Proyectos</Link></li>
+            <li><Link href="/proyectos" onClick={closeMenu}>Proyectos</Link></li>
+            <li><Link href="/servicios" onClick={closeMenu}>Servicios</Link></li>
+            <li><Link href="/blogs" onClick={closeMenu}>Blogs</Link></li>
             <li><Link href="/pages/aboutus" onClick={closeMenu}>Sobre Nosotros</Link></li>
-            <li><Link href="/pages/service" onClick={closeMenu}>Servicio</Link></li>
             <li>
               <a 
                 href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual" 
