@@ -87,6 +87,7 @@ export async function saveBlog(data: Partial<Blog> & { id?: string }): Promise<B
     description: data.description || "",
     blocks: data.blocks || [],
     featured: data.featured || false,
+    author: data.author || "",
     status: data.status || "draft",
     usuarioId: data.usuarioId || null,
     createdAt: now,

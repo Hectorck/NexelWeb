@@ -321,6 +321,7 @@ export default function AdminEditBlogsPage() {
 			blocks: (editingBlog.blocks as BlogBlock[]) || [],
 			status: statusOverride || (editingBlog.status as any) || "draft",
 			featured: editingBlog.featured || false,
+			author: (editingBlog as any).author || "",
 		};
 
 		const saved = await saveBlog(payload as any);
@@ -527,6 +528,22 @@ export default function AdminEditBlogsPage() {
 											className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm min-h-[60px]"
 											placeholder="Resumen breve del contenido del blog."
 										/>
+									</div>
+
+									<div>
+										<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+											Autor (se muestra en el artículo y en Google)
+										</label>
+										<input
+											type="text"
+											value={(editingBlog as any).author || ""}
+											onChange={(e) => updateEditingField("author", e.target.value)}
+											className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+											placeholder="Ej. Nexel, Héctor, Equipo Nexel..."
+										/>
+										<p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+											Si lo dejas vacío, se mostrará &quot;Nexel&quot; como autor.
+										</p>
 									</div>
 
 									<div>

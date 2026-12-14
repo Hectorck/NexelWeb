@@ -28,6 +28,23 @@ function renderInline(text: string): ReactNode[] {
   );
 }
 
+function toISODate(value: unknown): string | undefined {
+  if (!value) return undefined;
+  if (typeof value === "string") return value;
+  const v = value as { toDate?: () => Date };
+  if (typeof v.toDate === "function") return v.toDate().toISOString();
+  const d = new Date(value as string | number | Date);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
+function formatDateEs(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-EC", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 async function findBlog(id: string) {
   try {
     return (await getBlogBySlugServer(id)) || (await getBlogByIdServer(id));
@@ -57,6 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const url = `${SITE_URL}/blogs/${blog.slug || blog.id}`;
   const imageBlock = blog.blocks?.find((b) => b.type === "image" && b.url);
+  const authorName = blog.author || "Nexel";
 
   return {
     title: blog.title,
@@ -68,6 +86,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "article",
       ...(imageBlock?.type === "image" ? { images: [imageBlock.url] } : {}),
+      publishedTime: toISODate(blog.createdAt),
+      modifiedTime: toISODate(blog.updatedAt) || toISODate(blog.createdAt),
+      authors: [authorName],
     },
     twitter: {
       card: "summary_large_image",
@@ -86,18 +107,45 @@ export default async function BlogPage({ params }: Props) {
     notFound();
   }
 
+  const pageUrl = `${SITE_URL}/blogs/${blog.slug || blog.id}`;
+  const imageBlock = blog.blocks?.find((b: any) => b.type === "image" && b.url);
+  const datePublished = toISODate(blog.createdAt);
+  const dateModified = toISODate(blog.updatedAt) || datePublished;
+  const authorName = blog.author || "Nexel";
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: blog.title,
-    description: blog.description,
-    url: `${SITE_URL}/blogs/${blog.slug || blog.id}`,
-    inLanguage: "es-EC",
-    publisher: {
-      "@type": "Organization",
-      name: "Nexel",
-      url: SITE_URL,
-    },
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: blog.title,
+        description: blog.description,
+        url: pageUrl,
+        mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+        inLanguage: "es-EC",
+        ...(imageBlock?.type === "image" ? { image: imageBlock.url } : {}),
+        ...(datePublished ? { datePublished } : {}),
+        ...(dateModified ? { dateModified } : {}),
+        author:
+          authorName === "Nexel"
+            ? { "@type": "Organization", name: "Nexel", url: SITE_URL }
+            : { "@type": "Person", name: authorName },
+        publisher: {
+          "@type": "Organization",
+          name: "Nexel",
+          url: SITE_URL,
+          logo: { "@type": "ImageObject", url: `${SITE_URL}/img/nl.png` },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blogs` },
+          { "@type": "ListItem", position: 3, name: blog.title, item: pageUrl },
+        ],
+      },
+    ],
   };
 
   return (
@@ -118,6 +166,13 @@ export default async function BlogPage({ params }: Props) {
           )}
           <h1 className="pd-h1">{blog.title}</h1>
           <p className="pd-lead">{blog.description}</p>
+          <p className="pd-muted" style={{ marginTop: "20px", fontSize: "0.85rem" }}>
+            Por <strong style={{ color: "#d6d2d1", fontWeight: 600 }}>{authorName}</strong>
+            {datePublished && <> · Publicado el {formatDateEs(datePublished)}</>}
+            {dateModified && dateModified.slice(0, 10) !== (datePublished || "").slice(0, 10) && (
+              <> · Actualizado el {formatDateEs(dateModified)}</>
+            )}
+          </p>
         </header>
 
         {/* Contenido */}

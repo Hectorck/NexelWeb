@@ -52,6 +52,7 @@ export interface Blog {
   description: string;
   blocks: BlogBlock[];
   featured?: boolean;
+  author?: string; // Nombre del autor (E-E-A-T / SEO)
   status: "draft" | "published";
   position?: number;
   usuarioId?: string; // ID del usuario pre-cliente que creó el blog

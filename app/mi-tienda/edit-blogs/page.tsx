@@ -275,6 +275,7 @@ export default function AdminEditBlogsPage() {
 			blocks: (editingBlog.blocks as BlogBlock[]) || [],
 			status: statusOverride || (editingBlog.status as any) || "draft",
 			featured: editingBlog.featured || false,
+			author: (editingBlog as any).author || "",
 			usuarioId: usuario.uid,
 		};
 
