@@ -3,6 +3,8 @@ import ProjectsClient from "./ProjectsClient";
 import { getProyectosServer } from "../../lib/portfolio-db-server";
 import { SITE_URL } from "../../lib/site";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Proyectos — Tiendas online y desarrollo web en Ecuador",
   description:

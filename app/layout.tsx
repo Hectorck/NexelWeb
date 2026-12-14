@@ -69,6 +69,11 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" media="print" data-deferred />
         <script
           dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('tecno-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
             __html: `document.querySelectorAll('link[data-deferred]').forEach(function(l){l.addEventListener('load',function(){l.media='all'})})`,
           }}
         />

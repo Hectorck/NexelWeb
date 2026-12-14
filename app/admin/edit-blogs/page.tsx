@@ -16,8 +16,8 @@ import {
 	updateBlogPositions,
 } from "../../../lib/blogs-db";
 import { uploadImageAndGetUrl } from "../../../lib/upload-image";
-import { obtenerProductos } from "../../../lib/productos-db";
-import { generateSlug } from "../../../lib/slug-utils";
+import { auth } from "../../../lib/firebase";
+import { obtenerProyectos } from "../../../lib/portfolio-db";
 import BlogPreview from "../../blogs/BlogPreview";
 
 type EditableBlog = Partial<Blog> & { id?: string };
@@ -63,14 +63,14 @@ export default function AdminEditBlogsPage() {
 	const [uploadingBlockId, setUploadingBlockId] = useState<string | null>(null);
 	const [draggedBlockIndex, setDraggedBlockIndex] = useState<number | null>(null);
 	const [draggedBlogIndex, setDraggedBlogIndex] = useState<number | null>(null);
-	const [productos, setProductos] = useState<any[]>([]);
-	const [productPickerIndex, setProductPickerIndex] = useState<number | null>(null);
-	const [productSearch, setProductSearch] = useState("");
+	const [proyectos, setProyectos] = useState<any[]>([]);
+	const [projectPickerIndex, setProjectPickerIndex] = useState<number | null>(null);
+	const [projectSearch, setProjectSearch] = useState("");
 
 	useEffect(() => {
-		obtenerProductos("")
-			.then((prods) => setProductos(prods || []))
-			.catch(() => setProductos([]));
+		obtenerProyectos()
+			.then((projs) => setProyectos(projs || []))
+			.catch(() => setProyectos([]));
 	}, []);
 
 	useEffect(() => {
@@ -281,7 +281,8 @@ export default function AdminEditBlogsPage() {
 		if (!blockId) return;
 		try {
 			setUploadingBlockId(blockId);
-			const path = `blogs/${Date.now()}-${file.name}`;
+			const uid = auth.currentUser?.uid || "admin";
+			const path = `blogs/${uid}/${Date.now()}-${file.name}`;
 			const url = await uploadImageAndGetUrl(file, path);
 			updateBlock(index, (block) => ({ ...block, url } as BlogBlock));
 		} finally {
@@ -658,6 +659,26 @@ export default function AdminEditBlogsPage() {
 																}
 																placeholder="Texto del subtítulo"
 															/>
+															<div>
+																<label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+																	Nivel de título (SEO)
+																</label>
+																<select
+																	className="w-full px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+																	value={String((block as any).level || 2)}
+																	onChange={(e) =>
+																		updateBlock(index, (b) => ({
+																			...(b as any),
+																			level: Number(e.target.value) as 1 | 2 | 3 | 4,
+																		}))
+																	}
+																>
+																	<option value="1">H1 — Título principal</option>
+																	<option value="2">H2 — Título de sección</option>
+																	<option value="3">H3 — Subtítulo</option>
+																	<option value="4">H4 — Subtítulo menor</option>
+																</select>
+															</div>
 															<div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
 																<div>
 																	<label className="block mb-1">Color texto</label>
@@ -733,6 +754,9 @@ export default function AdminEditBlogsPage() {
 																}
 																placeholder="Contenido del párrafo"
 															/>
+															<p className="text-[10px] text-slate-400 -mt-1">
+																Tip: escribe *texto* para ponerlo en negrita.
+															</p>
 															<div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
 																<div>
 																	<label className="block mb-1">Color texto</label>
@@ -892,61 +916,61 @@ export default function AdminEditBlogsPage() {
 																	/>
 																</div>
 															</div>
-														{/* ── Vínculo a producto ── */}
-														<div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-gradient-to-br from-rose-50/60 to-amber-50/40 dark:from-rose-950/20 dark:to-amber-950/10 p-3">
+														{/* ── Vínculo a proyecto ── */}
+														<div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-gradient-to-br from-cyan-50/60 to-sky-50/40 dark:from-cyan-950/20 dark:to-sky-950/10 p-3">
 															<div className="flex items-center justify-between gap-2 mb-2">
 																<span className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-																	<span className="material-icons-round text-sm" style={{ color: "#b76e79" }}>sell</span>
-																	Vincular a un producto (opcional)
+																	<span className="material-icons-round text-sm" style={{ color: "#0891b2" }}>work</span>
+																	Vincular a un proyecto (opcional)
 																</span>
-																{block.productSlug && (
+																{block.projectSlug && (
 																	<button
 																		type="button"
 																		onClick={() =>
-																			updateBlock(index, (b) => {
-																				const nb: any = { ...b };
-																				delete nb.productId;
-																				delete nb.productSlug;
-																				delete nb.productNombre;
+																			updateBlock(index, (blk) => {
+																				const nb: any = { ...blk };
+																				delete nb.projectId;
+																				delete nb.projectSlug;
+																				delete nb.projectNombre;
 																				return nb;
 																			})
 																		}
-																		className="text-[11px] text-rose-600 dark:text-rose-400 hover:underline"
+																		className="text-[11px] text-cyan-600 dark:text-cyan-400 hover:underline"
 																	>
 																		Quitar vínculo
 																	</button>
 																)}
 															</div>
 
-															{block.productSlug ? (
+															{block.projectSlug ? (
 																(() => {
-																	const prod = productos.find(
+																	const proj = proyectos.find(
 																		(p: any) =>
-																			(p.slug || generateSlug(p.nombre || "")) === block.productSlug ||
-																			p.id === block.productId
+																			p.slug === block.projectSlug ||
+																			p.id === block.projectId
 																	);
 																	return (
-																		<div className="flex items-center gap-3 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-100 dark:border-rose-900/40 px-3 py-2">
-																			{prod?.imagenes?.[0] && (
+																		<div className="flex items-center gap-3 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-cyan-100 dark:border-cyan-900/40 px-3 py-2">
+																			{proj?.coverImage && (
 																				<img
-																					src={prod.imagenes[0]}
-																					alt={prod.nombre}
+																					src={proj.coverImage}
+																					alt={proj.name}
 																					className="w-10 h-10 rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0"
 																				/>
 																			)}
 																			<div className="min-w-0 flex-1">
 																				<p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
-																					{block.productNombre || prod?.nombre || "Producto"}
+																					{block.projectNombre || proj?.name || "Proyecto"}
 																				</p>
 																				<p className="text-[11px] text-slate-500 dark:text-slate-400">
-																					Al hacer clic, esta imagen abrirá la ficha del producto
+																					Al hacer clic, esta imagen abrirá la página del proyecto
 																				</p>
 																			</div>
-																			<span className="material-icons-round text-rose-400" style={{ fontSize: 18 }}>arrow_forward</span>
-																	</div>
-																);
+																			<span className="material-icons-round text-cyan-500" style={{ fontSize: 18 }}>arrow_forward</span>
+																		</div>
+																	);
 																})()
-															) : productPickerIndex === index ? (
+															) : projectPickerIndex === index ? (
 																<div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden">
 																	<div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100 dark:border-slate-800">
 																		<span className="material-icons-round text-slate-400" style={{ fontSize: 16 }}>search</span>
@@ -954,15 +978,15 @@ export default function AdminEditBlogsPage() {
 																			autoFocus
 																			type="text"
 																			className="flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
-																			placeholder="Buscar producto por nombre..."
-																			value={productSearch}
-																			onChange={(e) => setProductSearch(e.target.value)}
+																			placeholder="Buscar proyecto por nombre..."
+																			value={projectSearch}
+																			onChange={(e) => setProjectSearch(e.target.value)}
 																		/>
 																		<button
 																			type="button"
 																			onClick={() => {
-																				setProductPickerIndex(null);
-																				setProductSearch("");
+																				setProjectPickerIndex(null);
+																				setProjectSearch("");
 																			}}
 																			className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
 																		>
@@ -971,53 +995,50 @@ export default function AdminEditBlogsPage() {
 																	</div>
 																	<div className="max-h-56 overflow-y-auto divide-y divide-slate-50 dark:divide-slate-800/60">
 																		{(() => {
-																			const filtrados = productos.filter((p: any) =>
-																				(p.nombre || "").toLowerCase().includes(productSearch.toLowerCase())
+																			const filtrados = proyectos.filter((p: any) =>
+																				(p.name || "").toLowerCase().includes(projectSearch.toLowerCase())
 																			);
 																			return filtrados.length === 0 ? (
 																				<p className="px-3 py-6 text-center text-xs text-slate-400">
-																					No se encontraron productos
+																					No se encontraron proyectos
 																				</p>
 																			) : (
-																				filtrados.slice(0, 30).map((p: any) => {
-																					const slug = p.slug || generateSlug(p.nombre || "");
-																					return (
-																						<button
-																							key={p.id}
-																							type="button"
-																							onClick={() => {
-																								updateBlock(index, (b) => ({
-																									...(b as any),
-																									productId: p.id,
-																									productSlug: slug,
-																									productNombre: p.nombre,
-																								}));
-																								setProductPickerIndex(null);
-																								setProductSearch("");
-																							}}
-																							className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/20 transition-colors"
-																						>
-																							{p.imagenes?.[0] ? (
-																								<img
-																									src={p.imagenes[0]}
-																									alt={p.nombre}
-																									className="w-9 h-9 rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-																								/>
-																							) : (
-																								<span className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-																									<span className="material-icons-round text-slate-400" style={{ fontSize: 16 }}>image</span>
-																								</span>
-																							)}
-																							<div className="min-w-0 flex-1">
-																								<p className="text-sm text-slate-800 dark:text-slate-100 truncate">{p.nombre}</p>
-																								<p className="text-[11px] text-slate-500 dark:text-slate-400">
-																									{p.precio ? `$${Number(p.precio).toFixed(2)}` : "Sin precio"}
-																								</p>
-																							</div>
-																							<span className="material-icons-round text-slate-300 dark:text-slate-600" style={{ fontSize: 16 }}>add_circle</span>
-																						</button>
-																					);
-																				})
+																				filtrados.slice(0, 30).map((p: any) => (
+																					<button
+																						key={p.id}
+																						type="button"
+																						onClick={() => {
+																							updateBlock(index, (blk) => ({
+																								...(blk as any),
+																								projectId: p.id,
+																								projectSlug: p.slug,
+																								projectNombre: p.name,
+																							}));
+																							setProjectPickerIndex(null);
+																							setProjectSearch("");
+																						}}
+																						className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-cyan-50/70 dark:hover:bg-cyan-950/20 transition-colors"
+																					>
+																						{p.coverImage ? (
+																							<img
+																								src={p.coverImage}
+																								alt={p.name}
+																								className="w-9 h-9 rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+																							/>
+																						) : (
+																							<span className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+																								<span className="material-icons-round text-slate-400" style={{ fontSize: 16 }}>image</span>
+																							</span>
+																						)}
+																						<div className="min-w-0 flex-1">
+																							<p className="text-sm text-slate-800 dark:text-slate-100 truncate">{p.name}</p>
+																							<p className="text-[11px] text-slate-500 dark:text-slate-400">
+																								{p.category || "Proyecto"}
+																							</p>
+																						</div>
+																						<span className="material-icons-round text-slate-300 dark:text-slate-600" style={{ fontSize: 16 }}>add_circle</span>
+																					</button>
+																				))
 																			);
 																		})()}
 																	</div>
@@ -1026,13 +1047,13 @@ export default function AdminEditBlogsPage() {
 																<button
 																	type="button"
 																	onClick={() => {
-																		setProductPickerIndex(index);
-																		setProductSearch("");
+																		setProjectPickerIndex(index);
+																		setProjectSearch("");
 																	}}
-																	className="w-full flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-rose-200 dark:border-rose-900/50 py-2.5 text-xs font-medium text-rose-500 dark:text-rose-400 hover:bg-rose-50/60 dark:hover:bg-rose-950/20 hover:border-rose-300 dark:hover:border-rose-800 transition-colors"
+																	className="w-full flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-cyan-200 dark:border-cyan-900/50 py-2.5 text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:bg-cyan-50/60 dark:hover:bg-cyan-950/20 hover:border-cyan-300 dark:hover:border-cyan-800 transition-colors"
 																>
 																	<span className="material-icons-round" style={{ fontSize: 16 }}>add_link</span>
-																	Elegir producto del catálogo
+																	Elegir proyecto del portafolio
 																</button>
 															)}
 														</div>

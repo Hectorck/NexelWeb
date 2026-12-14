@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Project, ProjectFormData, PortfolioService } from "../../../lib/portfolio-types";
-import { generarSlugUnico, obtenerServicios } from "../../../lib/portfolio-db";
+import { generarSlugUnico, obtenerProyectos, obtenerServicios } from "../../../lib/portfolio-db";
 import ImageUploadInput from "./ImageUploadInput";
 import SectionsEditor from "./SectionsEditor";
 
@@ -39,6 +39,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [showSectionsEditor, setShowSectionsEditor] = useState(false);
   const [services, setServices] = useState<PortfolioService[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [formData, setFormData] = useState<ProjectFormData>({
     name: "",
     slug: "",
@@ -60,6 +61,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
   useEffect(() => {
     obtenerServicios().then(setServices).catch(() => setServices([]));
+    obtenerProyectos().then(setProjects).catch(() => setProjects([]));
   }, []);
 
   useEffect(() => {
@@ -244,6 +246,28 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
               required
               uploadPath="projects"
             />
+            {projects.length > 1 && (
+              <div className="mt-3">
+                <label className="block text-sm font-medium mb-2 text-slate-300">
+                  Enlazar portada a otro proyecto (opcional)
+                </label>
+                <select
+                  value={formData.coverLinkSlug || ""}
+                  onChange={(e) => setFormData({ ...formData, coverLinkSlug: e.target.value || undefined })}
+                  className="w-full px-4 py-2 border border-slate-600 bg-slate-800 text-white rounded-lg focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="">Ninguno</option>
+                  {projects
+                    .filter((p) => p.slug && p.slug !== formData.slug)
+                    .map((p) => (
+                      <option key={p.id} value={p.slug}>{p.name}</option>
+                    ))}
+                </select>
+                <p className="text-xs text-slate-500 mt-1">
+                  Al hacer clic en la imagen de portada, el visitante irá a la página de ese proyecto.
+                </p>
+              </div>
+            )}
           </div>
 
           <div>
@@ -402,6 +426,8 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
           sections={formData.sections || []}
           onChange={(sections) => setFormData({ ...formData, sections })}
           onClose={() => setShowSectionsEditor(false)}
+          projects={projects.map((p) => ({ slug: p.slug, name: p.name }))}
+          currentSlug={formData.slug}
         />
       )}
     </div>

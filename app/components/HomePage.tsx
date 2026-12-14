@@ -3,10 +3,21 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import styles from '@/app/styles/home.module.css';
+import type { Project } from '@/lib/portfolio-types';
+import WhatsappIcon from './WhatsappIcon';
 
-export default function Home() {
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M12 5l7 7-7 7" />
+  </svg>
+);
+
+export default function Home({ projects = [] }: { projects?: Project[] }) {
   const [activeAdminView, setActiveAdminView] = useState('productos');
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+
+  const featured = projects.filter((p) => p.featured);
+  const shownProjects = (featured.length > 0 ? featured : projects).slice(0, 6);
 
   const adminViews = {
     productos: { id: 'img-productos', img: '/img/vistaProducto1.webp', alt: 'Vista de Productos' },
@@ -143,11 +154,94 @@ export default function Home() {
               target="_blank"
               className={styles['cta-whatsapp']}
             >
-              <i className="fa-brands fa-whatsapp"></i> Habla con nosotros
+              <WhatsappIcon size={17} /> Habla con nosotros
             </a>
           </div>
         </div>
       </section>
+
+      {/* Featured Projects Section */}
+      {shownProjects.length > 0 && (
+        <section className={styles['featured-section']}>
+          <div className={styles['featured-inner']}>
+            <div className={styles['featured-head']}>
+              <div>
+                <span className={styles['featured-eyebrow']}>Portafolio</span>
+                <h2 className={styles['featured-title']}>
+                  Proyectos <span>destacados</span>
+                </h2>
+                <p className={styles['featured-sub']}>
+                  Una selección de lo mejor que hemos construido para nuestros clientes.
+                </p>
+              </div>
+              <Link href="/proyectos" className={styles['featured-all']}>
+                Ver todos <ArrowIcon />
+              </Link>
+            </div>
+
+            <div className={styles['fgrid']}>
+              {shownProjects.map((proj) => {
+                const tags = (proj.tags ?? []).slice(0, 4);
+                const hasDetail = Boolean(proj.hasContent && proj.slug);
+                const inProduction = proj.status === "production";
+                const card = (
+                  <>
+                    <div className={styles['fmedia']}>
+                      {proj.coverImage && (
+                        <img src={proj.coverImage} alt={proj.name} loading="lazy" decoding="async" />
+                      )}
+                      <span className={styles['fchip']}>{proj.category}</span>
+                      <span className={styles['fyear']}>{proj.year}</span>
+                    </div>
+                    <div className={styles['fbody']}>
+                      <h3 className={styles['fname']}>{proj.name}</h3>
+                      <p className={styles['fdesc']}>{proj.description}</p>
+                      {tags.length > 0 && (
+                        <div className={styles['fstack']}>
+                          {tags.map((tech) => (
+                            <span key={tech} className={styles['ftech']}>{tech}</span>
+                          ))}
+                        </div>
+                      )}
+                      <div className={styles['ffoot']}>
+                        <span className={styles['fstatus']}>
+                          <span className={`${styles['fdot']} ${inProduction ? styles.prod : styles.dev}`} />
+                          {inProduction ? "En producción" : "En desarrollo"}
+                        </span>
+                        {hasDetail ? (
+                          <span className={styles['flink']}>
+                            Ver detalle <ArrowIcon />
+                          </span>
+                        ) : proj.url ? (
+                          <a
+                            href={proj.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles['flink']}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            Visitar <ArrowIcon />
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  </>
+                );
+
+                return hasDetail ? (
+                  <Link key={proj.id} href={`/proyectos/${proj.slug}`} className={styles['fcard']}>
+                    {card}
+                  </Link>
+                ) : (
+                  <article key={proj.id} className={styles['fcard']}>
+                    {card}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* About Section */}
       <section className={styles['about-section']}>

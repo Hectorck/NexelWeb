@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { uploadImageAndGetUrl } from "../../../lib/upload-image";
+import { auth } from "../../../lib/firebase";
 
 interface ImageUploadInputProps {
   value: string;
@@ -42,7 +43,8 @@ const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
 
     try {
       // Subir a Firebase Storage
-      const path = `${uploadPath}/${Date.now()}-${file.name}`;
+      const uid = auth.currentUser?.uid || "admin";
+      const path = `${uploadPath}/${uid}/${Date.now()}-${file.name}`;
       const url = await uploadImageAndGetUrl(file, path);
       onChange(url);
       setIsUploading(false);

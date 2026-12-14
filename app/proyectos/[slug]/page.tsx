@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProyectoBySlugServer, getPortfolioSlugsServer } from "../../../lib/portfolio-db-server";
 import type { Project } from "../../../lib/portfolio-types";
 import { SITE_URL } from "../../../lib/site";
 import PortfolioSections from "../../components/PortfolioSections";
 import PortfolioDetailShell from "../../components/PortfolioDetailShell";
+import WhatsappIcon from "../../components/WhatsappIcon";
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -119,8 +123,15 @@ export default async function ProjectPage({ params }: Props) {
       {/* Cover image */}
       {project.coverImage && (
         <div className="pd-cover pd-rise-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+          {project.coverLinkSlug ? (
+            <Link href={`/proyectos/${project.coverLinkSlug}`} className="pd-img-link">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+            </Link>
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+          )}
         </div>
       )}
 
@@ -162,7 +173,7 @@ export default async function ProjectPage({ params }: Props) {
                 rel="noopener noreferrer"
                 className="pd-btn"
               >
-                <span className="material-icons-round">whatsapp</span>
+                <WhatsappIcon />
                 Hablemos
               </a>
             </div>

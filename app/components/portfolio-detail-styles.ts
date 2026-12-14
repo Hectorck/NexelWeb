@@ -405,7 +405,8 @@ export const PORTFOLIO_DETAIL_STYLES = `
   .pd-feature:hover .pd-feature-icon { background: #00bfff; color: #04141a; transform: rotate(-6deg) scale(1.05); }
   .pd-feature-icon .material-icons-round { font-size: 24px; }
 
-  .pd-feature h3 {
+  .pd-feature h3,
+  .pd-feature h2 {
     margin: 0 0 10px;
     font-family: 'Space Grotesk', sans-serif;
     font-size: 1.15rem;
@@ -419,6 +420,34 @@ export const PORTFOLIO_DETAIL_STYLES = `
     line-height: 1.7;
     color: #9a9695;
   }
+
+  a.pd-feature,
+  .pd-feature-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pd-feature .pd-feature-foot {
+    margin-top: auto;
+    padding-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pd-feature .pd-feature-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #00bfff;
+  }
+  .pd-feature .pd-feature-go svg { width: 14px; height: 14px; transition: transform 0.25s; }
+  .pd-feature:hover .pd-feature-go svg { transform: translateX(4px); }
 
   /* ───────── stats ───────── */
   .pd-stats {
@@ -814,6 +843,10 @@ export const PORTFOLIO_DETAIL_STYLES = `
   }
   .pd-cover img { width: 100%; display: block; max-height: 560px; object-fit: cover; }
 
+  .pd-img-link { display: block; }
+  .pd-img-link img { transition: filter 0.3s ease, transform 0.3s ease; }
+  .pd-img-link:hover img { filter: brightness(1.08); }
+
   .pd-meta-row {
     display: flex;
     flex-wrap: wrap;
@@ -876,6 +909,12 @@ export const PORTFOLIO_DETAIL_STYLES = `
     .pd-lb-next { right: 10px; }
     .pd-lb-close { top: 12px; right: 12px; }
   }
+
+  /* ───────── artículo de blog a ancho completo ───────── */
+  .blog-wide .pd-body { max-width: none; }
+  .blog-wide .pd-lead { max-width: none; }
+  .blog-wide .pd-h1 { max-width: none; font-size: clamp(2.4rem, 6vw, 4.9rem); text-wrap: wrap; }
+  .blog-wide .pd-h2 { text-wrap: wrap; }
 
   /* ───────── accesibilidad ───────── */
   @media (prefers-reduced-motion: reduce) {

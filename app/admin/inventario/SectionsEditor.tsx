@@ -12,6 +12,8 @@ interface SectionsEditorProps {
   sections: PortfolioPageSection[];
   onChange: (sections: PortfolioPageSection[]) => void;
   onClose: () => void;
+  projects?: { slug: string; name: string }[];
+  currentSlug?: string;
 }
 
 const SECTION_TYPES: {
@@ -201,9 +203,44 @@ function ItemsEditor({ items, onChange, type }: ItemsEditorProps) {
 interface SectionFormProps {
   section: PortfolioPageSection;
   onChange: (section: PortfolioPageSection) => void;
+  projects?: { slug: string; name: string }[];
+  currentSlug?: string;
 }
 
-function SectionForm({ section, onChange }: SectionFormProps) {
+function ProjectImageLinkPicker({
+  value,
+  onChange,
+  projects,
+  currentSlug,
+}: {
+  value?: string;
+  onChange: (slug: string) => void;
+  projects: { slug: string; name: string }[];
+  currentSlug?: string;
+}) {
+  const options = projects.filter((p) => p.slug && p.slug !== currentSlug);
+  if (options.length === 0) return null;
+  return (
+    <div>
+      <label className={labelCls}>Enlazar imagen a un proyecto (opcional)</label>
+      <select
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+      >
+        <option value="">Ninguno</option>
+        {options.map((p) => (
+          <option key={p.slug} value={p.slug}>{p.name}</option>
+        ))}
+      </select>
+      <p className="text-xs text-slate-500 mt-1">
+        Al hacer clic en la imagen, el visitante irá a la página de ese proyecto.
+      </p>
+    </div>
+  );
+}
+
+function SectionForm({ section, onChange, projects, currentSlug }: SectionFormProps) {
   const set = (patch: Partial<PortfolioPageSection>) => onChange({ ...section, ...patch });
   const setCta = (patch: Partial<PortfolioPageSection>) => onChange({ ...section, ...patch });
 
@@ -269,6 +306,14 @@ function SectionForm({ section, onChange }: SectionFormProps) {
             <textarea value={section.body || ""} onChange={(e) => set({ body: e.target.value })} className={inputCls} rows={8} placeholder={"Párrafo 1...\n\nPárrafo 2..."} />
           </div>
           <ImageUploadInput label="Imagen (opcional)" value={section.image || ""} onChange={(v) => set({ image: v })} uploadPath="sections" />
+          {projects && (
+            <ProjectImageLinkPicker
+              value={section.imageLinkSlug}
+              onChange={(slug) => set({ imageLinkSlug: slug || undefined })}
+              projects={projects}
+              currentSlug={currentSlug}
+            />
+          )}
         </div>
       );
 
@@ -405,7 +450,7 @@ function GalleryImagesEditor({ images, onChange }: { images: string[]; onChange:
   );
 }
 
-export default function SectionsEditor({ sections, onChange, onClose }: SectionsEditorProps) {
+export default function SectionsEditor({ sections, onChange, onClose, projects, currentSlug }: SectionsEditorProps) {
   const [view, setView] = useState<"list" | "picker" | "form">("list");
   const [editing, setEditing] = useState<PortfolioPageSection | null>(null);
   const [editIndex, setEditIndex] = useState<number | null>(null);
@@ -571,7 +616,7 @@ export default function SectionsEditor({ sections, onChange, onClose }: Sections
                 {TYPE_LABELS[editing.type]}
               </div>
 
-              <SectionForm section={editing} onChange={setEditing} />
+              <SectionForm section={editing} onChange={setEditing} projects={projects} currentSlug={currentSlug} />
 
               <div className="flex justify-between pt-2">
                 <button

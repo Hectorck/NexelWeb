@@ -10,6 +10,7 @@ export type BlogBlock =
       id: string;
       type: "subtitle";
       text: string;
+      level?: 1 | 2 | 3 | 4; // Nivel de encabezado SEO (h1-h4)
       style?: BlogFieldStyle;
     }
   | {
@@ -28,6 +29,9 @@ export type BlogBlock =
       productId?: string;
       productSlug?: string;
       productNombre?: string;
+      projectId?: string;
+      projectSlug?: string;
+      projectNombre?: string;
     }
   | {
       id: string;

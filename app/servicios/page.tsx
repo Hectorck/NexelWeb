@@ -2,7 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getServiciosPublicadosServer } from "../../lib/portfolio-db-server";
 import { SITE_URL } from "../../lib/site";
-import type { PortfolioService } from "../../lib/portfolio-types";
+import { PORTFOLIO_DETAIL_STYLES } from "../components/portfolio-detail-styles";
+import WhatsappIcon from "../components/WhatsappIcon";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Servicios — Desarrollo web y tiendas virtuales",
@@ -17,6 +20,12 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M12 5l7 7-7 7" />
+  </svg>
+);
 
 export default async function ServiciosPage() {
   const servicios = await getServiciosPublicadosServer();
@@ -39,97 +48,117 @@ export default async function ServiciosPage() {
   };
 
   return (
-    <main className="min-h-screen py-20 px-4 md:px-8" style={{ background: "var(--bg)", color: "var(--text)" }}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <div className="max-w-7xl mx-auto">
+    <div className="pd-root">
+      <style>{PORTFOLIO_DETAIL_STYLES}</style>
+      <div className="pd-wrap" style={{ paddingTop: "88px" }}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+
         {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Nuestros Servicios
-          </h1>
-          <p className="text-lg max-w-2xl mx-auto" style={{ color: "var(--textSecondary)" }}>
-            Soluciones integrales para emprendedores y empresas que buscan destacar en el mundo digital
+        <header className="pd-rise">
+          <span className="pd-eyebrow">Servicios</span>
+          <h1 className="pd-h1">Soluciones digitales para tu negocio</h1>
+          <p className="pd-lead">
+            Desde tiendas virtuales hasta sistemas a medida — cada servicio está
+            diseñado para ayudarte a vender más y crecer en línea.
           </p>
-        </div>
+        </header>
 
         {/* Grid de servicios */}
-        {servicios.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {servicios.map((servicio) => {
-              const card = (
-                <div
-                  className="rounded-2xl overflow-hidden border transition-all hover:shadow-xl hover:scale-105"
-                  style={{
-                    borderColor: "rgba(255,255,255,0.1)",
-                    background: "rgba(255,255,255,0.03)",
-                  }}
-                >
-                  {/* Icono */}
-                  <div className="aspect-square w-full relative overflow-hidden flex items-center justify-center bg-gradient-to-br from-blue-900/20 to-purple-900/20">
-                    <span className="material-icons-round text-6xl" style={{ color: "#00bfff" }}>
-                      {servicio.icon || "code"}
-                    </span>
+        <section className="pd-section">
+          {servicios.length > 0 ? (
+            <div className="pd-grid">
+              {servicios.map((servicio) => {
+                const inner = (
+                  <>
+                    <div className="pd-related-media">
+                      {servicio.coverImage ? (
+                        <img src={servicio.coverImage} alt={servicio.title} loading="lazy" decoding="async" />
+                      ) : (
+                        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+                          <span
+                            className="material-icons-round"
+                            style={{
+                              fontSize: "64px",
+                              color: "rgba(0,191,255,0.35)",
+                              textShadow: "0 0 40px rgba(0,191,255,0.25)",
+                            }}
+                          >
+                            {servicio.icon || "design_services"}
+                          </span>
+                        </div>
+                      )}
+                      <span className="pd-related-chip pd-tag">{servicio.category}</span>
+                    </div>
+                    <div className="pd-related-body">
+                      <h2 className="pd-related-name">{servicio.title}</h2>
+                      <p className="pd-related-desc">{servicio.description}</p>
+                      {servicio.price && <div className="pd-price" style={{ marginTop: "6px" }}>{servicio.price}</div>}
+                      {servicio.hasContent && servicio.slug && (
+                        <span className="pd-related-go">
+                          Ver detalle <ArrowIcon />
+                        </span>
+                      )}
+                    </div>
+                  </>
+                );
+
+                const cardClass = "pd-related-card";
+                return servicio.hasContent && servicio.slug ? (
+                  <Link key={servicio.id} href={`/servicios/${servicio.slug}`} className={cardClass}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div key={servicio.id} className={cardClass}>
+                    {inner}
                   </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="pd-empty">
+              <span className="material-icons-round" style={{ fontSize: "56px", color: "#3a3838" }}>design_services</span>
+              <h2 className="pd-h2">Próximamente</h2>
+              <p className="pd-lead" style={{ marginBottom: "8px" }}>
+                Estamos preparando nuestros servicios. Mientras tanto, escríbenos por WhatsApp.
+              </p>
+              <a
+                href="https://wa.me/593963328168?text=Hola!%20Quiero%20información%20sobre%20sus%20servicios"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pd-btn"
+                style={{ marginTop: "16px" }}
+              >
+                <WhatsappIcon />
+                Contáctanos
+              </a>
+            </div>
+          )}
+        </section>
 
-                  {/* Contenido */}
-                  <div className="p-6">
-                    <span
-                      className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3"
-                      style={{
-                        background: "rgba(0,191,255,0.1)",
-                        color: "#00bfff",
-                      }}
-                    >
-                      {servicio.category}
-                    </span>
-
-                    <h2 className="text-xl font-bold mb-2 group-hover:text-[#00bfff] transition-colors">
-                      {servicio.title}
-                    </h2>
-
-                    <p
-                      className="text-sm leading-relaxed mb-4 line-clamp-3"
-                      style={{ color: "var(--textSecondary)" }}
-                    >
-                      {servicio.description}
-                    </p>
-
-                    {servicio.price && (
-                      <div className="text-lg font-bold mb-4" style={{ color: "#00bfff" }}>
-                        {servicio.price}
-                      </div>
-                    )}
-
-                    {servicio.hasContent && (
-                      <div className="flex items-center gap-2 text-sm font-medium" style={{ color: "#00bfff" }}>
-                        <span>Ver más</span>
-                        <span className="material-icons-round text-base">arrow_forward</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-
-              return servicio.hasContent && servicio.slug ? (
-                <Link key={servicio.id} href={`/servicios/${servicio.slug}`} className="group block">
-                  {card}
-                </Link>
-              ) : (
-                <div key={servicio.id}>{card}</div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <p className="text-lg" style={{ color: "var(--textSecondary)" }}>
-              No hay servicios publicados en este momento.
+        {/* CTA */}
+        <section className="pd-section">
+          <div className="pd-cta-panel">
+            <h2 className="pd-h2">¿No encuentras lo que buscas?</h2>
+            <p className="pd-lead" style={{ margin: "0 auto" }}>
+              Cuéntanos tu idea y te proponemos la solución ideal para tu negocio.
             </p>
+            <div style={{ marginTop: "36px", display: "flex", justifyContent: "center" }}>
+              <a
+                href="https://wa.me/593963328168?text=Hola!%20Quiero%20una%20cotización%20para%20un%20proyecto"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pd-btn"
+              >
+                <WhatsappIcon />
+                Solicitar cotización
+              </a>
+            </div>
           </div>
-        )}
+        </section>
       </div>
-    </main>
+    </div>
   );
 }

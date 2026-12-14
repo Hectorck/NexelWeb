@@ -236,7 +236,8 @@ export default function AdminEditBlogsPage() {
 		if (!blockId) return;
 		try {
 			setUploadingBlockId(blockId);
-			const path = `blogs/${Date.now()}-${file.name}`;
+			const uid = usuario?.uid || "admin";
+			const path = `blogs/${uid}/${Date.now()}-${file.name}`;
 			const url = await uploadImageAndGetUrl(file, path);
 			updateBlock(index, (block) => ({ ...block, url } as BlogBlock));
 		} finally {

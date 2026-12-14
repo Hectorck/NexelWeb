@@ -5,6 +5,9 @@ import type { PortfolioService } from "../../../lib/portfolio-types";
 import { SITE_URL } from "../../../lib/site";
 import PortfolioSections from "../../components/PortfolioSections";
 import PortfolioDetailShell from "../../components/PortfolioDetailShell";
+import WhatsappIcon from "../../components/WhatsappIcon";
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -116,14 +119,14 @@ export default async function ServicioPage({ params }: Props) {
           <p className="pd-lead" style={{ margin: "0 auto" }}>
             Contáctanos para comenzar tu proyecto
           </p>
-          <div style={{ marginTop: "36px" }}>
+          <div style={{ marginTop: "36px", display: "flex", justifyContent: "center" }}>
             <a
               href={`https://wa.me/593963328168?text=${encodeURIComponent(`Hola! Estoy interesado en el servicio de ${servicio.title}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="pd-btn"
             >
-              <span className="material-icons-round">whatsapp</span>
+              <WhatsappIcon />
               Solicitar cotización
             </a>
           </div>

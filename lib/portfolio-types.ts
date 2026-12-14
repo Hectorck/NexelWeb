@@ -33,6 +33,7 @@ export interface PortfolioPageSection {
   body?: string; // Párrafos separados por línea en blanco (content, about, cta)
   image?: string; // Imagen principal (hero, about)
   imageAlt?: string;
+  imageLinkSlug?: string; // Slug de proyecto al que enlaza la imagen (content, about)
   items?: PortfolioSectionItem[]; // features, stats, testimonials, faq
   images?: string[]; // gallery
   ctaLabel?: string;
@@ -54,6 +55,7 @@ export interface Project {
   description: string;
   url: string;
   coverImage: string;
+  coverLinkSlug?: string; // Slug de proyecto al que enlaza la portada
   category: string; // E-commerce, MarketPlace, Landing Page, Corporate, etc.
   tags: string[]; // Tecnologías: Next.js, React, Firebase, etc.
   status: "production" | "development" | "maintenance";
@@ -74,6 +76,7 @@ export interface ProjectFormData {
   description: string;
   url: string;
   coverImage: string;
+  coverLinkSlug?: string;
   category: string;
   tags: string[];
   status: "production" | "development" | "maintenance";

@@ -211,8 +211,15 @@ function ContentSection({ section, reversed = false }: { section: PortfolioPageS
         )}
         {section.image && (
           <div className="pd-split-img pd-item" style={idx(1)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={section.image} alt={section.imageAlt || section.title || ""} loading="lazy" decoding="async" />
+            {section.imageLinkSlug ? (
+              <Link href={`/proyectos/${section.imageLinkSlug}`} className="pd-img-link">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={section.image} alt={section.imageAlt || section.title || ""} loading="lazy" decoding="async" />
+              </Link>
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={section.image} alt={section.imageAlt || section.title || ""} loading="lazy" decoding="async" />
+            )}
           </div>
         )}
       </div>

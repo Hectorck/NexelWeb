@@ -2,12 +2,24 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
+import WhatsappIcon from "@/app/components/WhatsappIcon";
 import type { Blog, BlogBlock } from "@/lib/blog-types";
 
 export type BlogPreviewProps = {
   blog: Blog;
   device: "desktop" | "mobile";
 };
+
+function renderInline(text: string): React.ReactNode[] {
+  return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
+    part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
+      <strong key={i}>{part.slice(1, -1)}</strong>
+    ) : (
+      part
+    )
+  );
+}
 
 function renderBlock(block: BlogBlock, index: number) {
   if (block.type === "subtitle") {
@@ -17,14 +29,15 @@ function renderBlock(block: BlogBlock, index: number) {
       fontWeight: (block.style?.fontWeight as any) || "600",
       textDecoration: block.style?.textDecoration,
     };
+    const Tag = (`h${block.level || 2}`) as "h1" | "h2" | "h3" | "h4";
     return (
-      <h2
+      <Tag
         key={block.id || index}
         className="font-semibold mt-8 mb-4 text-slate-900 dark:text-white scroll-m-20"
         style={style}
       >
-        {block.text}
-      </h2>
+        {renderInline(block.text)}
+      </Tag>
     );
   }
 
@@ -41,7 +54,7 @@ function renderBlock(block: BlogBlock, index: number) {
         className="text-base leading-7 mb-6 text-slate-700 dark:text-slate-300"
         style={style}
       >
-        {block.text}
+        {renderInline(block.text)}
       </p>
     );
   }
@@ -57,17 +70,30 @@ function renderBlock(block: BlogBlock, index: number) {
         className="my-8 flex flex-col items-center"
         style={style}
       >
-        {block.url && (
-          <Image
-            src={block.url}
-            alt={block.alt || "Imagen del blog"}
-            width={800}
-            height={400}
-            className="w-full rounded-lg max-h-96 object-cover shadow-md"
-            sizes="(max-width: 768px) 100vw, 800px"
-            loading="lazy"
-          />
-        )}
+        {block.url &&
+          (block.projectSlug ? (
+            <Link href={`/proyectos/${block.projectSlug}`} className="block w-full">
+              <Image
+                src={block.url}
+                alt={block.alt || "Imagen del blog"}
+                width={800}
+                height={400}
+                className="w-full rounded-lg max-h-96 object-cover shadow-md"
+                sizes="(max-width: 768px) 100vw, 800px"
+                loading="lazy"
+              />
+            </Link>
+          ) : (
+            <Image
+              src={block.url}
+              alt={block.alt || "Imagen del blog"}
+              width={800}
+              height={400}
+              className="w-full rounded-lg max-h-96 object-cover shadow-md"
+              sizes="(max-width: 768px) 100vw, 800px"
+              loading="lazy"
+            />
+          ))}
         {block.caption && (
           <figcaption className="mt-3 text-sm text-slate-500 dark:text-slate-400 text-center">
             {block.caption}
@@ -83,13 +109,21 @@ function renderBlock(block: BlogBlock, index: number) {
       color: block.style?.color || "#ffffff",
       fontSize: block.style?.fontSize,
       borderRadius: block.style?.borderRadius || "8px",
+      padding: block.style?.paddingBlock || block.style?.paddingInline
+        ? `${block.style?.paddingBlock || "12px"} ${block.style?.paddingInline || "24px"}`
+        : undefined,
+      width: "fit-content",
     };
 
     const content = (
       <>
-        {block.action === "whatsapp" && <span className="material-icons-round">whatsapp</span>}
+        {block.action === "whatsapp" && <WhatsappIcon size={18} />}
         {block.label || "Button"}
-        {block.action === "link" && <span className="material-icons-round">open_in_new</span>}
+        {block.action === "link" && (
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <path d="M7 17L17 7M9 7h8v8" />
+          </svg>
+        )}
       </>
     );
 

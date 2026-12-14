@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import HomePage from "@/app/components/HomePage";
 import { SITE_URL } from "@/lib/site";
+import { getProyectosServer } from "@/lib/portfolio-db-server";
+import type { Project } from "@/lib/portfolio-types";
+
+// Re-genera la home cada hora para reflejar proyectos destacados nuevos
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
@@ -103,14 +108,21 @@ const jsonLd = {
   ],
 };
 
-export default function Home() {
+export default async function Home() {
+  let projects: Project[] = [];
+  try {
+    projects = await getProyectosServer();
+  } catch (error) {
+    console.error("Error cargando proyectos para home:", error);
+  }
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomePage />
+      <HomePage projects={projects} />
     </>
   );
 }

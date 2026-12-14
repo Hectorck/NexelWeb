@@ -33,7 +33,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="admin-dark flex min-h-screen">
+    <div className="admin-dark dark flex min-h-screen">
       <AdminSidebar />
       <main className="flex-1 overflow-auto">
         {children}

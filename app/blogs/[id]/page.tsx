@@ -1,3 +1,5 @@
+import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
@@ -6,10 +8,24 @@ import {
   getPublishedBlogsServer,
 } from "../../../lib/blogs-db-server";
 import { SITE_URL } from "../../../lib/site";
-import Link from "next/link";
+import PortfolioDetailShell from "../../components/PortfolioDetailShell";
+import WhatsappIcon from "../../components/WhatsappIcon";
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+/** Convierte *texto* en <strong> negrita dentro de párrafos/subtítulos. */
+function renderInline(text: string): ReactNode[] {
+  return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
+    part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
+      <strong key={i}>{part.slice(1, -1)}</strong>
+    ) : (
+      part
+    )
+  );
 }
 
 async function findBlog(id: string) {
@@ -85,139 +101,162 @@ export default async function BlogPage({ params }: Props) {
   };
 
   return (
-    <main className="min-h-screen py-20 px-4 md:px-8" style={{ background: "var(--bg)", color: "var(--text)" }}>
+    <PortfolioDetailShell backHref="/blogs" backLabel="Volver al blog">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="max-w-4xl mx-auto">
-        {/* Back button */}
-        <Link 
-          href="/blogs"
-          className="inline-flex items-center gap-2 mb-8 text-sm font-medium hover:opacity-70 transition-opacity"
-          style={{ color: "var(--textSecondary)" }}
-        >
-          <span className="material-icons-round text-base">arrow_back</span>
-          Volver al blog
-        </Link>
 
-        {/* Blog Header */}
-        <div className="mb-12">
+      <article className="blog-wide" style={{ maxWidth: "1060px", margin: "0 auto", width: "100%" }}>
+        {/* Header */}
+        <header className="pd-rise">
           {blog.featured && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 text-amber-400 px-3 py-1 text-xs font-semibold mb-4">
-              <span className="material-icons-round text-sm">star</span>
+            <span className="pd-tag" style={{ borderColor: "rgba(245,185,66,0.4)", color: "#f5b942", marginBottom: "18px" }}>
+              <span className="material-icons-round" style={{ fontSize: "13px" }}>star</span>
               Artículo destacado
             </span>
           )}
-          
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            {blog.title}
-          </h1>
-          
-          <p className="text-xl leading-relaxed" style={{ color: "var(--textSecondary)" }}>
-            {blog.description}
-          </p>
-        </div>
+          <h1 className="pd-h1">{blog.title}</h1>
+          <p className="pd-lead">{blog.description}</p>
+        </header>
 
-        {/* Blog Content */}
-        <div className="prose prose-invert max-w-none">
+        {/* Contenido */}
+        <div className="pd-section">
           {blog.blocks && blog.blocks.length > 0 ? (
             blog.blocks.map((block: any, index: number) => (
-              <div key={block.id || index} style={block.style || {}}>
-                {block.type === "subtitle" && (
-                  <h2 style={{ 
-                    fontSize: block.style?.fontSize || "24px",
-                    color: block.style?.color || "var(--text)",
-                    fontWeight: block.style?.fontWeight || "bold",
-                    textDecoration: block.style?.textDecoration || "none",
-                    paddingBlock: block.style?.paddingBlock || "16px",
-                  }}>
-                    {block.text}
-                  </h2>
-                )}
-                
+              <div key={block.id || index} style={block.type === "button" ? {} : block.style || {}}>
+                {block.type === "subtitle" && (() => {
+                  const Tag = (`h${block.level || 2}`) as "h1" | "h2" | "h3" | "h4";
+                  return (
+                    <Tag
+                      className="pd-h2"
+                      style={{
+                        fontSize: block.style?.fontSize || (block.level === 1 ? "2.1rem" : block.level === 4 ? "1.15rem" : block.level === 3 ? "1.3rem" : "1.5rem"),
+                        color: block.style?.color || "#f3f1f0",
+                        fontWeight: block.style?.fontWeight || "700",
+                        textDecoration: block.style?.textDecoration || "none",
+                        paddingBlock: block.style?.paddingBlock || "16px",
+                      }}
+                    >
+                      {renderInline(block.text)}
+                    </Tag>
+                  );
+                })()}
+
                 {block.type === "paragraph" && (
-                  <p style={{ 
-                    fontSize: block.style?.fontSize || "16px",
-                    color: block.style?.color || "var(--text)",
-                    paddingBlock: block.style?.paddingBlock || "8px",
-                    backgroundColor: block.style?.backgroundColor || "transparent",
-                  }}>
-                    {block.text}
+                  <p
+                    className="pd-body"
+                    style={{
+                      fontSize: block.style?.fontSize || "1.02rem",
+                      color: block.style?.color || "#b9b5b4",
+                      paddingBlock: block.style?.paddingBlock || "8px",
+                      backgroundColor: block.style?.backgroundColor || "transparent",
+                    }}
+                  >
+                    {renderInline(block.text)}
                   </p>
                 )}
-                
+
                 {block.type === "image" && (
-                  <figure style={{ 
-                    margin: "24px 0",
-                    borderRadius: block.style?.borderRadius || "0",
-                    paddingBlock: block.style?.paddingBlock || "0",
-                  }}>
-                    <img 
-                      src={block.url} 
-                      alt={block.alt || ""}
-                      loading="lazy"
-                      decoding="async"
-                      style={{ 
-                        width: "100%",
-                        borderRadius: block.style?.borderRadius || "0",
-                      }}
-                    />
+                  <figure
+                    style={{
+                      margin: "28px 0",
+                      borderRadius: block.style?.borderRadius || "16px",
+                      overflow: "hidden",
+                      paddingBlock: block.style?.paddingBlock || "0",
+                    }}
+                  >
+                    {block.projectSlug ? (
+                      <Link href={`/proyectos/${block.projectSlug}`} className="pd-img-link block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={block.url}
+                          alt={block.alt || ""}
+                          loading="lazy"
+                          decoding="async"
+                          style={{
+                            width: "100%",
+                            display: "block",
+                            borderRadius: block.style?.borderRadius || "16px",
+                          }}
+                        />
+                      </Link>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={block.url}
+                        alt={block.alt || ""}
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          width: "100%",
+                          display: "block",
+                          borderRadius: block.style?.borderRadius || "16px",
+                        }}
+                      />
+                    )}
                     {block.caption && (
-                      <figcaption style={{ 
-                        fontSize: "14px",
-                        color: "var(--textSecondary)",
-                        textAlign: "center",
-                        marginTop: "8px",
-                      }}>
+                      <figcaption className="pd-muted" style={{ fontSize: "0.9rem", textAlign: "center", marginTop: "10px" }}>
                         {block.caption}
                       </figcaption>
                     )}
                   </figure>
                 )}
-                
+
                 {block.type === "button" && (
-                  <div style={{ margin: "24px 0" }}>
-                    {block.action === "whatsapp" && block.whatsappPhone ? (
-                      <a
-                        href={`https://wa.me/${block.whatsappPhone}?text=${encodeURIComponent(block.whatsappMessage || "")}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105"
-                        style={{
-                          backgroundColor: block.style?.backgroundColor || "#25D366",
-                          color: "#fff",
-                        }}
-                      >
-                        <span className="material-icons-round">whatsapp</span>
-                        {block.label}
-                      </a>
-                    ) : block.action === "link" && block.url ? (
-                      <a
-                        href={block.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105"
-                        style={{
-                          backgroundColor: block.style?.backgroundColor || "#00bfff",
-                          color: "#fff",
-                        }}
-                      >
-                        {block.label}
-                        <span className="material-icons-round">open_in_new</span>
-                      </a>
-                    ) : null}
+                  <div style={{ margin: "28px 0", display: "flex", justifyContent: "center" }}>
+                    {(() => {
+                      const btnStyle: CSSProperties = {
+                        backgroundColor: block.style?.backgroundColor || (block.action === "whatsapp" ? "#25D366" : "#00bfff"),
+                        color: block.style?.color || "#04141a",
+                        fontSize: block.style?.fontSize || undefined,
+                        borderRadius: block.style?.borderRadius || undefined,
+                        padding: block.style?.paddingBlock || block.style?.paddingInline
+                          ? `${block.style?.paddingBlock || "15px"} ${block.style?.paddingInline || "32px"}`
+                          : undefined,
+                        width: "fit-content",
+                      };
+                      if (block.action === "whatsapp" && block.whatsappPhone) {
+                        return (
+                          <a
+                            href={`https://wa.me/${block.whatsappPhone}?text=${encodeURIComponent(block.whatsappMessage || "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pd-btn"
+                            style={btnStyle}
+                          >
+                            <WhatsappIcon size={20} />
+                            {block.label}
+                          </a>
+                        );
+                      }
+                      if (block.action === "link" && block.url) {
+                        return (
+                          <a
+                            href={block.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pd-btn"
+                            style={btnStyle}
+                          >
+                            {block.label}
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                              <path d="M7 17L17 7M9 7h8v8" />
+                            </svg>
+                          </a>
+                        );
+                      }
+                      return null;
+                    })()}
                   </div>
                 )}
               </div>
             ))
           ) : (
-            <p style={{ color: "var(--textSecondary)" }}>
-              Este artículo no tiene contenido aún.
-            </p>
+            <p className="pd-muted">Este artículo no tiene contenido aún.</p>
           )}
         </div>
-      </div>
-    </main>
+      </article>
+    </PortfolioDetailShell>
   );
 }
