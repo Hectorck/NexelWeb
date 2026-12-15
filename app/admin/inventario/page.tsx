@@ -4,10 +4,6 @@ import type { Project, PortfolioService } from "../../../lib/portfolio-types";
 import {
   obtenerProyectos,
   obtenerServicios,
-  guardarProyecto,
-  guardarServicio,
-  eliminarProyecto,
-  eliminarServicio,
 } from "../../../lib/portfolio-db";
 import ProjectModal from "./ProjectModal";
 import ServiceModal from "./ServiceModal";
@@ -233,9 +229,15 @@ export default function AdminInventario() {
                                   onClick={async () => {
                                     if (confirm(`¿Eliminar este ${vista === "proyectos" ? "proyecto" : "servicio"}?`)) {
                                       if (vista === "proyectos") {
-                                        await eliminarProyecto(c.id);
+                                        const res = await fetch(`/api/portfolio/project/${c.id}`, {
+                                          method: "DELETE",
+                                        });
+                                        if (!res.ok) throw new Error("Error eliminando proyecto");
                                       } else {
-                                        await eliminarServicio(c.id);
+                                        const res = await fetch(`/api/portfolio/service/${c.id}`, {
+                                          method: "DELETE",
+                                        });
+                                        if (!res.ok) throw new Error("Error eliminando servicio");
                                       }
                                       const [projs, servs] = await Promise.all([
                                         obtenerProyectos(),
@@ -270,11 +272,13 @@ export default function AdminInventario() {
             setEditData(null);
           }}
           onSave={async (data) => {
-            if (editData) {
-              await guardarProyecto(data, editData.id);
-            } else {
-              await guardarProyecto(data);
-            }
+            const id = editData ? editData.id : undefined;
+            const res = await fetch("/api/portfolio/project", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...data, id }),
+            });
+            if (!res.ok) throw new Error("Error guardando proyecto");
             const [projs, servs] = await Promise.all([
               obtenerProyectos(),
               obtenerServicios()
@@ -295,11 +299,13 @@ export default function AdminInventario() {
             setEditData(null);
           }}
           onSave={async (data) => {
-            if (editData) {
-              await guardarServicio(data, editData.id);
-            } else {
-              await guardarServicio(data);
-            }
+            const id = editData ? editData.id : undefined;
+            const res = await fetch("/api/portfolio/service", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...data, id }),
+            });
+            if (!res.ok) throw new Error("Error guardando servicio");
             const [projs, servs] = await Promise.all([
               obtenerProyectos(),
               obtenerServicios()
