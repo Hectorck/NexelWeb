@@ -23,9 +23,13 @@ export async function POST(request: NextRequest) {
     const saved = await saveBlogServer(body);
     console.log("Blog guardado:", saved);
 
-    // Invalidar caché de la página de blogs
-    revalidatePath("/blogs");
-    revalidatePath("/blogs/[id]");
+    // Invalidar caché en un bloque separado para no afectar la respuesta
+    try {
+      revalidatePath("/blogs");
+      revalidatePath("/blogs/[id]");
+    } catch (revalidateError) {
+      console.error("Error invalidando caché (no crítico):", revalidateError);
+    }
 
     return NextResponse.json({ success: true, blog: saved });
   } catch (error) {

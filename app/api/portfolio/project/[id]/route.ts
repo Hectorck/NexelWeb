@@ -4,14 +4,19 @@ import { eliminarProyectoServer } from "../../../../../lib/portfolio-db-server-a
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await eliminarProyectoServer(params.id);
+    const { id } = await params;
+    await eliminarProyectoServer(id);
 
-    // Invalidar caché de la página de proyectos
-    revalidatePath("/proyectos");
-    revalidatePath("/proyectos/[slug]");
+    // Invalidar caché en un bloque separado para no afectar la respuesta
+    try {
+      revalidatePath("/proyectos");
+      revalidatePath("/proyectos/[slug]");
+    } catch (revalidateError) {
+      console.error("Error invalidando caché (no crítico):", revalidateError);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

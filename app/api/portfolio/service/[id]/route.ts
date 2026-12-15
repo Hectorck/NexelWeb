@@ -3,10 +3,11 @@ import { eliminarServicioServer } from "../../../../../lib/portfolio-db-server-a
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await eliminarServicioServer(params.id);
+    const { id } = await params;
+    await eliminarServicioServer(id);
 
     return NextResponse.json({ success: true });
   } catch (error) {
