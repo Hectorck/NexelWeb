@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { eliminarProyecto } from "../../../../../lib/portfolio-db";
+import { eliminarProyectoServer } from "../../../../../lib/portfolio-db-server-actions";
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
-    await eliminarProyecto(params.id);
+    await eliminarProyectoServer(params.id);
 
     // Invalidar caché de la página de proyectos
     revalidatePath("/proyectos");

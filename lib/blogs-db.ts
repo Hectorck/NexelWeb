@@ -68,12 +68,20 @@ export async function getBlogBySlug(slug: string): Promise<Blog | null> {
 
 export async function saveBlog(data: Partial<Blog> & { id?: string }): Promise<Blog> {
   const now = Timestamp.now();
+
+  // Generar slug automáticamente si no está presente y estamos creando un nuevo blog
+  let slug = data.slug;
+  if (!slug && !data.id && data.title) {
+    slug = await generarSlugUnicoBlog(data.title);
+  }
+
   if (data.id) {
     const { id, ...rest } = data;
     const ref = doc(db, COLLECTION, id);
     await updateDoc(ref, {
       type: "blog",
       ...rest,
+      slug: slug || rest.slug,
       updatedAt: now,
     } as any);
     const updated = await getDoc(ref);
@@ -82,7 +90,7 @@ export async function saveBlog(data: Partial<Blog> & { id?: string }): Promise<B
 
   const ref = await addDoc(collection(db, COLLECTION), {
     type: "blog",
-    slug: data.slug || "",
+    slug: slug || "",
     title: data.title || "",
     description: data.description || "",
     blocks: data.blocks || [],
@@ -118,6 +126,47 @@ export async function removeFeaturedBlog(): Promise<void> {
     batch.update(d.ref, { featured: false });
   });
   await batch.commit();
+}
+
+export async function generarSlugUnicoBlog(title: string): Promise<string> {
+  const baseSlug = title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+  // Verificar si ya existe
+  const q = query(
+    collection(db, COLLECTION),
+    where("slug", "==", baseSlug),
+    where("type", "==", "blog")
+  );
+  const snap = await getDocs(q);
+
+  if (snap.empty) {
+    return baseSlug;
+  }
+
+  // Si existe, agregar un número
+  let counter = 1;
+  let newSlug = `${baseSlug}-${counter}`;
+
+  while (true) {
+    const q2 = query(
+      collection(db, COLLECTION),
+      where("slug", "==", newSlug),
+      where("type", "==", "blog")
+    );
+    const snap2 = await getDocs(q2);
+
+    if (snap2.empty) {
+      return newSlug;
+    }
+
+    counter++;
+    newSlug = `${baseSlug}-${counter}`;
+  }
 }
 
 export async function updateBlogPositions(blogIds: string[]): Promise<void> {

@@ -57,7 +57,17 @@ export default function AdminInventario() {
       if (texto && !titulo.includes(texto) && !desc.includes(texto)) return false;
       return true;
     })
-    .sort((a, b) => (a.createdAt?.toMillis() || 0) - (b.createdAt?.toMillis() || 0));
+    .sort((a, b) => {
+      const getTime = (date: any) => {
+        if (!date) return 0;
+        if (typeof date === 'string') return new Date(date).getTime();
+        if (typeof date === 'object' && date && 'toMillis' in date && typeof date.toMillis === 'function') {
+          return date.toMillis();
+        }
+        return 0;
+      };
+      return getTime(a.createdAt) - getTime(b.createdAt);
+    });
 
   return (
     <div className="p-6 md:p-10">
@@ -174,7 +184,16 @@ export default function AdminInventario() {
                         const thumb = vista === "proyectos"
                           ? (c as Project).coverImage || "/no-image.png"
                           : "/no-image.png";
-                        const fecha = c.createdAt ? new Date(c.createdAt.toMillis()).toLocaleDateString() : "-";
+                        const fecha = (() => {
+                          if (!c.createdAt) return "-";
+                          if (typeof c.createdAt === 'string') {
+                            return new Date(c.createdAt).toLocaleDateString();
+                          }
+                          if (typeof c.createdAt === 'object' && c.createdAt && 'toMillis' in c.createdAt && typeof c.createdAt.toMillis === 'function') {
+                            return new Date(c.createdAt.toMillis()).toLocaleDateString();
+                          }
+                          return "-";
+                        })();
                         const estado = vista === "proyectos"
                           ? (c as Project).status === "production" ? "En producción" 
                           : (c as Project).status === "development" ? "En desarrollo" : "Mantenimiento"

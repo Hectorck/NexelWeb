@@ -36,6 +36,14 @@ export async function getProyectosServer(): Promise<Project[]> {
   return snap.docs.map((d) => ({ ...serialize<Project>(d.data()), id: d.id }));
 }
 
+export async function getAllProyectosServer(): Promise<Project[]> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("type", "==", "project")
+    .get();
+  return snap.docs.map((d) => ({ ...serialize<Project>(d.data()), id: d.id }));
+}
+
 export async function getProyectoBySlugServer(slug: string): Promise<Project | null> {
   const snap = await adminDb
     .collection(COLLECTION)
@@ -57,6 +65,14 @@ export async function getServiciosPublicadosServer(): Promise<PortfolioService[]
     .collection(COLLECTION)
     .where("type", "==", "service")
     .where("status", "==", "published")
+    .get();
+  return snap.docs.map((d) => ({ ...serialize<PortfolioService>(d.data()), id: d.id }));
+}
+
+export async function getAllServiciosServer(): Promise<PortfolioService[]> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("type", "==", "service")
     .get();
   return snap.docs.map((d) => ({ ...serialize<PortfolioService>(d.data()), id: d.id }));
 }

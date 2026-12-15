@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { guardarServicio } from "../../../../lib/portfolio-db";
+import { guardarServicioServer, generarSlugUnicoServer } from "../../../../lib/portfolio-db-server-actions";
 import type { PortfolioServiceFormData } from "../../../../lib/portfolio-types";
 
 export async function POST(request: NextRequest) {
@@ -7,13 +7,25 @@ export async function POST(request: NextRequest) {
     const body = await request.json() as PortfolioServiceFormData & { id?: string };
     const { id, ...data } = body;
 
-    await guardarServicio(data, id);
+    // Generar slug automáticamente si no está presente
+    if (!data.slug || data.slug.trim() === "") {
+      if (data.title) {
+        data.slug = await generarSlugUnicoServer(data.title, "service");
+      } else {
+        return NextResponse.json(
+          { success: false, error: "El servicio debe tener un título para generar el slug" },
+          { status: 400 }
+        );
+      }
+    }
+
+    await guardarServicioServer(data, id);
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error guardando servicio:", error);
     return NextResponse.json(
-      { success: false, error: "Error guardando servicio" },
+      { success: false, error: error instanceof Error ? error.message : "Error guardando servicio" },
       { status: 500 }
     );
   }

@@ -53,3 +53,15 @@ export async function getPublishedBlogSlugsServer(): Promise<string[]> {
     .map((d) => d.data().slug as string | undefined)
     .filter((s): s is string => Boolean(s));
 }
+
+export async function getAllBlogsAdminServer(): Promise<Blog[]> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("type", "==", "blog")
+    .get();
+  const blogs = snap.docs.map((d) => ({
+    ...serialize<Blog>(d.data()),
+    id: d.id,
+  }));
+  return sortByPosition(blogs);
+}

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eliminarServicio } from "../../../../../lib/portfolio-db";
+import { eliminarServicioServer } from "../../../../../lib/portfolio-db-server-actions";
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
-    await eliminarServicio(params.id);
+    await eliminarServicioServer(params.id);
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { Project, ProjectFormData, PortfolioService } from "../../../lib/portfolio-types";
-import { generarSlugUnico, obtenerProyectos, obtenerServicios } from "../../../lib/portfolio-db";
 import ImageUploadInput from "./ImageUploadInput";
 import SectionsEditor from "./SectionsEditor";
 
@@ -60,8 +59,14 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
   const [tagInput, setTagInput] = useState("");
 
   useEffect(() => {
-    obtenerServicios().then(setServices).catch(() => setServices([]));
-    obtenerProyectos().then(setProjects).catch(() => setProjects([]));
+    fetch("/api/portfolio/services")
+      .then(res => res.json())
+      .then(data => setServices(data.servicios || []))
+      .catch(() => setServices([]));
+    fetch("/api/portfolio/projects")
+      .then(res => res.json())
+      .then(data => setProjects(data.proyectos || []))
+      .catch(() => setProjects([]));
   }, []);
 
   useEffect(() => {
@@ -95,8 +100,19 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
   const handleTitleChange = async (value: string) => {
     setFormData({ ...formData, name: value });
     if (!initialData) {
-      const slug = await generarSlugUnico(value, "project");
-      setFormData(prev => ({ ...prev, slug }));
+      try {
+        const res = await fetch("/api/portfolio/generate-slug", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: value, type: "project" }),
+        });
+        const data = await res.json();
+        if (data.success && data.slug) {
+          setFormData(prev => ({ ...prev, slug: data.slug }));
+        }
+      } catch (error) {
+        console.error("Error generando slug:", error);
+      }
     }
   };
 
@@ -117,8 +133,19 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
     try {
       let dataToSave = { ...formData };
       if (!dataToSave.slug || dataToSave.slug.trim() === "") {
-        const slug = await generarSlugUnico(dataToSave.name, "project");
-        dataToSave = { ...dataToSave, slug };
+        try {
+          const res = await fetch("/api/portfolio/generate-slug", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: dataToSave.name, type: "project" }),
+          });
+          const data = await res.json();
+          if (data.success && data.slug) {
+            dataToSave = { ...dataToSave, slug: data.slug };
+          }
+        } catch (error) {
+          console.error("Error generando slug:", error);
+        }
       }
       await onSave(dataToSave);
     } finally {

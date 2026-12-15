@@ -7,14 +7,7 @@ import type {
 	BlogBlockType,
 	BlogFieldStyle,
 } from "../../../lib/blog-types";
-import {
-	getAllBlogsAdmin,
-	saveBlog,
-	deleteBlog,
-	setFeaturedBlog,
-	removeFeaturedBlog,
-	updateBlogPositions,
-} from "../../../lib/blogs-db";
+
 import { uploadImageAndGetUrl } from "../../../lib/upload-image";
 import { auth } from "../../../lib/firebase";
 import { obtenerProyectos } from "../../../lib/portfolio-db";
@@ -76,16 +69,25 @@ export default function AdminEditBlogsPage() {
 	useEffect(() => {
 		async function load() {
 			setLoading(true);
-			const all = await getAllBlogsAdmin();
-			setBlogs(all);
-			if (all.length > 0) {
-				setSelectedId(all[0].id);
-				setEditingBlog(all[0]);
-			} else {
-				setSelectedId(null);
-				setEditingBlog(createEmptyBlog());
+			try {
+				const res = await fetch("/api/blogs/blogs");
+				if (!res.ok) throw new Error("Error cargando blogs");
+				const { success, blogs } = await res.json();
+				if (!success || !blogs) throw new Error("Error cargando blogs");
+				setBlogs(blogs);
+				if (blogs.length > 0) {
+					setSelectedId(blogs[0].id);
+					setEditingBlog(blogs[0]);
+				} else {
+					setSelectedId(null);
+					setEditingBlog(createEmptyBlog());
+				}
+			} catch (error) {
+				console.error("Error cargando blogs:", error);
+				alert("Error cargando blogs. Por favor recarga la página.");
+			} finally {
+				setLoading(false);
 			}
-			setLoading(false);
 		}
 		load();
 	}, []);
@@ -239,19 +241,27 @@ export default function AdminEditBlogsPage() {
 
 		const updated = [...blogs];
 		const draggedBlog = updated[draggedBlogIndex];
-		
+
 		// Remover blog arrastrado
 		updated.splice(draggedBlogIndex, 1);
-		
+
 		// Ajustar índice destino después de remover
 		const adjustedTargetIndex = draggedBlogIndex < targetIndex ? targetIndex - 1 : targetIndex;
-		
+
 		// Insertar en nueva posición
 		updated.splice(adjustedTargetIndex, 0, draggedBlog);
-		
+
 		// Guardar nuevo orden en la BD
-		await updateBlogPositions(updated.map(b => b.id));
-		
+		const res = await fetch("/api/blogs/positions", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ blogIds: updated.map(b => b.id) }),
+		});
+		if (!res.ok) {
+			console.error("Error actualizando posiciones");
+			return;
+		}
+
 		// Actualizar estado local
 		setBlogs(updated);
 		setDraggedBlogIndex(null);
@@ -295,48 +305,79 @@ export default function AdminEditBlogsPage() {
 			return;
 		}
 		setSaving(true);
-		await deleteBlog(id);
-		const remaining = blogs.filter((b) => b.id !== id);
-		setBlogs(remaining);
-		if (selectedId === id) {
-			if (remaining.length > 0) {
-				setSelectedId(remaining[0].id);
-				setEditingBlog(remaining[0]);
-			} else {
-				setSelectedId(null);
-				setEditingBlog(createEmptyBlog());
+		try {
+			const res = await fetch(`/api/blogs/blog/${id}`, {
+				method: "DELETE",
+			});
+			if (!res.ok) throw new Error("Error eliminando blog");
+
+			// Recargar blogs después de eliminar
+			const blogsRes = await fetch("/api/blogs/blogs");
+			if (!blogsRes.ok) throw new Error("Error recargando blogs");
+			const { success, blogs } = await blogsRes.json();
+			if (!success || !blogs) throw new Error("Error recargando blogs");
+
+			setBlogs(blogs);
+			if (selectedId === id) {
+				if (blogs.length > 0) {
+					setSelectedId(blogs[0].id);
+					setEditingBlog(blogs[0]);
+				} else {
+					setSelectedId(null);
+					setEditingBlog(createEmptyBlog());
+				}
 			}
+		} catch (error) {
+			console.error("Error eliminando blog:", error);
+			alert("Error eliminando blog");
+		} finally {
+			setSaving(false);
 		}
-		setSaving(false);
 	};
 
 	const handleSave = async (statusOverride?: "draft" | "published") => {
 		if (!editingBlog) return;
 		setSaving(true);
-		const payload: EditableBlog = {
-			id: editingBlog.id,
-			title: editingBlog.title || "",
-			slug: editingBlog.slug || "",
-			description: editingBlog.description || "",
-			blocks: (editingBlog.blocks as BlogBlock[]) || [],
-			status: statusOverride || (editingBlog.status as any) || "draft",
-			featured: editingBlog.featured || false,
-			author: (editingBlog as any).author || "",
-		};
+		try {
+			const payload: EditableBlog = {
+				id: editingBlog.id,
+				title: editingBlog.title || "",
+				slug: editingBlog.slug || "",
+				description: editingBlog.description || "",
+				blocks: (editingBlog.blocks as BlogBlock[]) || [],
+				status: statusOverride || (editingBlog.status as any) || "draft",
+				featured: editingBlog.featured || false,
+				author: (editingBlog as any).author || "",
+			};
 
-		const saved = await saveBlog(payload as any);
-
-		setBlogs((prev) => {
-			const exists = prev.some((b) => b.id === saved.id);
-			if (exists) {
-				return prev.map((b) => (b.id === saved.id ? saved : b));
+			const res = await fetch("/api/blogs/blog", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload),
+			});
+			if (!res.ok) {
+				const errorData = await res.json();
+				throw new Error(errorData.error || "Error guardando blog");
 			}
-			return [saved, ...prev];
-		});
 
-		setSelectedId(saved.id);
-		setEditingBlog(saved);
-		setSaving(false);
+			const { success, blog: saved } = await res.json();
+			if (!success || !saved) throw new Error("Error guardando blog");
+
+			// Recargar blogs después de guardar
+			const blogsRes = await fetch("/api/blogs/blogs");
+			if (!blogsRes.ok) throw new Error("Error recargando blogs");
+			const { success: blogsSuccess, blogs } = await blogsRes.json();
+			if (!blogsSuccess || !blogs) throw new Error("Error recargando blogs");
+
+			setBlogs(blogs);
+			setSelectedId(saved.id);
+			setEditingBlog(saved);
+		} catch (error) {
+			console.error("Error guardando blog:", error);
+			alert(`Error: ${error instanceof Error ? error.message : "Error desconocido"}`);
+		} finally {
+			setSaving(false);
+		}
 	};
 
 	const handleMakeFeatured = async () => {
@@ -345,22 +386,26 @@ export default function AdminEditBlogsPage() {
 			return;
 		}
 		setSaving(true);
-		
+
 		try {
-			if (editingBlog.featured) {
-				// Quitar destacado
-				await removeFeaturedBlog();
-				setBlogs((prev) =>
-					prev.map((b) => ({ ...b, featured: false }))
-				);
-				setEditingBlog((prev) => (prev ? { ...prev, featured: false } : prev));
-			} else {
-				// Marcar como destacado
-				await setFeaturedBlog(editingBlog.id);
-				setBlogs((prev) =>
-					prev.map((b) => ({ ...b, featured: b.id === editingBlog.id }))
-				);
-				setEditingBlog((prev) => (prev ? { ...prev, featured: true } : prev));
+			const action = editingBlog.featured ? "remove" : "set";
+			const res = await fetch("/api/blogs/featured", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ action, blogId: editingBlog.id }),
+			});
+			if (!res.ok) throw new Error("Error actualizando destacado");
+
+			// Recargar blogs después de cambiar destacado
+			const blogsRes = await fetch("/api/blogs/blogs");
+			if (!blogsRes.ok) throw new Error("Error recargando blogs");
+			const { success, blogs } = await blogsRes.json();
+			if (!success || !blogs) throw new Error("Error recargando blogs");
+
+			setBlogs(blogs);
+			const updated = blogs.find((b) => b.id === editingBlog.id);
+			if (updated) {
+				setEditingBlog(updated);
 			}
 		} catch (error) {
 			console.error("Error al cambiar destacado:", error);
