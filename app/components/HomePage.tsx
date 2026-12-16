@@ -56,57 +56,36 @@ export default function Home({ projects = [] }: { projects?: Project[] }) {
       {/* Hero Section */}
       <section className={`${styles.section} ${styles['main-section']}`}>
         <div className={styles['text-main']}>
-          <h1>TU NEGOCIO AL SIGUIENTE NIVEL</h1>
+          <span className={styles['featured-eyebrow']}>Tu negocio al siguiente nivel</span>
+          <h1>Crea tu demo gratis</h1>
           <p>
-            Creamos tiendas virtuales personalizadas, donde podrás crear productos,
-            gestionar pedidos, transacciones de compras, etc. Y todo eso desde cualquier lugar.
+            La gran noticia: ahora cualquier persona puede crear su demo de tienda virtual
+            gratis y en minutos. Sube tus productos, elige tus colores y comparte tu enlace
+            con el mundo.
           </p>
-          <Link href="/servicios" className={styles['main-btn']}>
-            Conoce más aquí
+          <Link href="/registro" className={styles['main-btn']}>
+            Crear mi demo gratis
           </Link>
         </div>
 
         <div className={styles['role-content']}>
-          {/* Customer Role */}
           <div className={styles['role']}>
-            <h2>Rol del cliente</h2>
+            <h2>Tu demo en 5 pasos</h2>
             <div className={styles['role1-content']}>
               <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-magnifying-glass"></i><h2>Buscar</h2></a>
+                <a href="#"><i className="fa-solid fa-sliders"></i><h2>Configura</h2></a>
               </div>
               <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-cart-shopping"></i><h2>Comprar</h2></a>
+                <a href="#"><i className="fa-solid fa-box"></i><h2>Productos</h2></a>
               </div>
               <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-credit-card"></i><h2>Pagar</h2></a>
+                <a href="#"><i className="fa-solid fa-palette"></i><h2>Diseño</h2></a>
               </div>
               <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-bookmark"></i><h2>Guardar</h2></a>
+                <a href="#"><i className="fa-solid fa-eye"></i><h2>Vista previa</h2></a>
               </div>
               <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-comment"></i><h2>Comentar</h2></a>
-              </div>
-            </div>
-          </div>
-
-          {/* Admin Role */}
-          <div className={styles['role']}>
-            <h2>Rol del administrador</h2>
-            <div className={styles['role2-content']}>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-user"></i><h2>Clientes</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-box"></i><h2>Pedidos</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-cubes"></i><h2>Productos</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-money-bill"></i><h2>Transacciones</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-blog"></i><h2>Blogs</h2></a>
+                <a href="#"><i className="fa-solid fa-rocket"></i><h2>Publica</h2></a>
               </div>
             </div>
           </div>

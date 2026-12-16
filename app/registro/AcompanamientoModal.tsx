@@ -72,8 +72,8 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4">
-      <div className="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[1100] p-5 sm:p-4">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
         {!showCalendar ? (
           <>
             <div className="text-center mb-8">
@@ -131,26 +131,34 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
           </>
         ) : (
           <>
-            <div className="text-center mb-8">
+            {/* Drag handle (solo visible en móvil) */}
+            <div className="sm:hidden flex justify-center mb-4">
+              <div className="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
+            </div>
+
+            <div className="text-center mb-6">
               <button
                 onClick={() => setShowCalendar(false)}
-                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 mb-4 flex items-center gap-2 mx-auto"
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 mb-3 inline-flex items-center gap-1.5 text-sm font-medium"
               >
-                ← Volver
+                <span>←</span> Atrás
               </button>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+              <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-2xl shadow-lg">
+                📅
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1.5">
                 Agenda tu sesión
               </h2>
-              <p className="text-gray-600 dark:text-gray-400">
-                Selecciona una fecha y hora para tu sesión de acompañamiento
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Elige fecha y hora — duración aproximada de 1 hora
               </p>
             </div>
 
-            <div className="space-y-6">
-              {/* Nombre y email para la invitación */}
-              <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-5">
+              {/* Nombre y email */}
+              <div className="space-y-3">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">
                     Tu nombre
                   </label>
                   <input
@@ -158,11 +166,11 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
                     placeholder="Ej: María Pérez"
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full px-4 py-3.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-base"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">
                     Tu email
                   </label>
                   <input
@@ -170,14 +178,14 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tu@email.com"
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full px-4 py-3.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-base"
                   />
                 </div>
               </div>
 
               {/* Selección de fecha */}
               <div>
-                <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">
                   Fecha
                 </label>
                 <input
@@ -185,37 +193,39 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full px-4 py-3.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-base"
                 />
               </div>
 
-              {/* Selección de hora */}
+              {/* Selección de hora — chips táctiles */}
               <div>
-                <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">
                   Hora
                 </label>
-                <select
-                  value={selectedTime}
-                  onChange={(e) => setSelectedTime(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
-                >
-                  <option value="">Selecciona una hora</option>
-                  <option value="09:00">09:00</option>
-                  <option value="10:00">10:00</option>
-                  <option value="11:00">11:00</option>
-                  <option value="14:00">14:00</option>
-                  <option value="15:00">15:00</option>
-                  <option value="16:00">16:00</option>
-                  <option value="17:00">17:00</option>
-                </select>
+                <div className="grid grid-cols-3 gap-2">
+                  {["09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00", "18:00"].map((hora) => (
+                    <button
+                      key={hora}
+                      type="button"
+                      onClick={() => setSelectedTime(hora)}
+                      className={`py-3 rounded-xl text-sm font-semibold transition-all border-2 ${
+                        selectedTime === hora
+                          ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-transparent shadow-lg shadow-green-500/30 scale-[1.03]"
+                          : "bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-green-400 dark:hover:border-green-500 active:scale-95"
+                      }`}
+                    >
+                      {hora}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Información de la sesión */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4">
-                <p className="text-sm text-blue-800 dark:text-blue-200">
-                  💡 Tu sesión quedará agendada en nuestro calendario. El equipo de Nexel te
-                  contactará al email que ingresaste para confirmar los detalles y el enlace
-                  de la videollamada.
+              <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-4 flex gap-3">
+                <span className="text-xl leading-none mt-0.5">💡</span>
+                <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
+                  Tu sesión quedará agendada en nuestro calendario. El equipo de Nexel te
+                  contactará al email que ingresaste para confirmar los detalles.
                 </p>
               </div>
 
@@ -227,8 +237,8 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
 
               <button
                 onClick={handleAgendarSesion}
-                disabled={agendando}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition-all transform hover:scale-105 shadow-lg disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
+                disabled={agendando || !selectedDate || !selectedTime}
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-lg shadow-green-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none text-base"
               >
                 {agendando ? "Agendando..." : "Agendar sesión y continuar"}
               </button>
