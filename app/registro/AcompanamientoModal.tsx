@@ -3,13 +3,20 @@
 import React, { useState } from "react";
 
 interface AcompanamientoModalProps {
-  onSelect: (conAcompanamiento: boolean) => void;
+  onSelect: (
+    conAcompanamiento: boolean,
+    sesion?: { fecha: string; hora: string; email: string; meetLink?: string | null } | null
+  ) => void;
 }
 
 export default function AcompanamientoModal({ onSelect }: AcompanamientoModalProps) {
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [email, setEmail] = useState("");
+  const [agendando, setAgendando] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSoloClick = () => {
     onSelect(false);
@@ -21,34 +28,46 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
 
   const handleAgendarSesion = async () => {
     if (!selectedDate || !selectedTime) {
-      alert("Por favor selecciona una fecha y hora para la sesión");
+      setError("Por favor selecciona una fecha y hora para la sesión");
+      return;
+    }
+    if (!email.trim() || !email.includes("@")) {
+      setError("Ingresa un email válido para que el equipo te contacte");
       return;
     }
 
+    setAgendando(true);
+    setError("");
+
     try {
-      // Llamar a la API para crear el evento en Google Calendar
       const response = await fetch("/api/calendar/create-event", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fecha: selectedDate,
           hora: selectedTime,
-          email: "", // Se obtendrá del formulario de registro
-          nombre: "", // Se obtendrá del formulario de registro
+          email: email.trim(),
+          nombre: nombre.trim(),
         }),
       });
 
       const data = await response.json();
 
-      if (response.ok) {
-        alert(`Sesión agendada correctamente. Link de Meet: ${data.meetLink}`);
-        onSelect(true);
+      if (response.ok && data.success) {
+        onSelect(true, {
+          fecha: selectedDate,
+          hora: selectedTime,
+          email: email.trim(),
+          meetLink: data.meetLink || null,
+        });
       } else {
-        alert("Error al agendar la sesión. Por favor intenta de nuevo.");
+        setError(data.error || "No se pudo agendar la sesión. Intenta de nuevo.");
       }
     } catch (error) {
       console.error("Error agendando sesión:", error);
-      alert("Error al agendar la sesión. Por favor intenta de nuevo.");
+      setError("Error de conexión. Intenta de nuevo.");
+    } finally {
+      setAgendando(false);
     }
   };
 
@@ -128,6 +147,34 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
             </div>
 
             <div className="space-y-6">
+              {/* Nombre y email para la invitación */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                    Tu nombre
+                  </label>
+                  <input
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="Ej: María Pérez"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                    Tu email
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="tu@email.com"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  />
+                </div>
+              </div>
+
               {/* Selección de fecha */}
               <div>
                 <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
@@ -166,16 +213,24 @@ export default function AcompanamientoModal({ onSelect }: AcompanamientoModalPro
               {/* Información de la sesión */}
               <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4">
                 <p className="text-sm text-blue-800 dark:text-blue-200">
-                  💡 La sesión se realizará vía Google Meet. Recibirás el enlace de la sesión
-                  por correo electrónico después de completar tu registro.
+                  💡 Tu sesión quedará agendada en nuestro calendario. El equipo de Nexel te
+                  contactará al email que ingresaste para confirmar los detalles y el enlace
+                  de la videollamada.
                 </p>
               </div>
 
+              {error && (
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl px-4 py-3 text-sm text-red-700 dark:text-red-300">
+                  {error}
+                </div>
+              )}
+
               <button
                 onClick={handleAgendarSesion}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition-all transform hover:scale-105 shadow-lg"
+                disabled={agendando}
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition-all transform hover:scale-105 shadow-lg disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
               >
-                Agendar sesión y continuar
+                {agendando ? "Agendando..." : "Agendar sesión y continuar"}
               </button>
             </div>
           </>

@@ -109,12 +109,13 @@ export default function RegistroPage() {
     }
   };
 
-  const handleAcompanamientoSelect = (conAcompanamiento: boolean) => {
+  const handleAcompanamientoSelect = (
+    conAcompanamiento: boolean,
+    sesion?: { fecha: string; hora: string; email: string; meetLink?: string | null } | null
+  ) => {
     setConAcompanamiento(conAcompanamiento);
-    if (conAcompanamiento) {
-      // Aquí se guardaría la fecha y hora de la sesión
-      // Por ahora, simulamos que se agendó
-      setSesionAgendada({ fecha: new Date().toISOString(), hora: "10:00" });
+    if (conAcompanamiento && sesion) {
+      setSesionAgendada(sesion);
     }
     setShowAcompanamientoModal(false);
   };
