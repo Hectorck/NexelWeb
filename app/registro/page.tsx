@@ -19,6 +19,7 @@ export default function RegistroPage() {
   const [showAcompanamientoModal, setShowAcompanamientoModal] = useState(true);
   const [conAcompanamiento, setConAcompanamiento] = useState<boolean | null>(null);
   const [sesionAgendada, setSesionAgendada] = useState<{ fecha: string; hora: string } | null>(null);
+  const [mostrarToastSesion, setMostrarToastSesion] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -116,14 +117,49 @@ export default function RegistroPage() {
     setConAcompanamiento(conAcompanamiento);
     if (conAcompanamiento && sesion) {
       setSesionAgendada(sesion);
+      setMostrarToastSesion(true);
+      setTimeout(() => setMostrarToastSesion(false), 8000);
     }
     setShowAcompanamientoModal(false);
   };
+
+  const fechaLegible = sesionAgendada
+    ? new Date(`${sesionAgendada.fecha}T12:00:00`).toLocaleDateString("es-EC", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+    : "";
 
   return (
     <>
       {showAcompanamientoModal && (
         <AcompanamientoModal onSelect={handleAcompanamientoSelect} />
+      )}
+
+      {/* Toast flotante: reunión agendada */}
+      {mostrarToastSesion && sesionAgendada && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[1200] w-[calc(100%-2rem)] max-w-sm animate-bounce">
+          <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-2xl shadow-2xl shadow-green-500/40 px-5 py-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-xl flex-shrink-0">
+              ✓
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold text-sm leading-tight">¡Reunión agendada!</p>
+              <p className="text-xs text-green-50 leading-snug mt-0.5">
+                Para las <strong>{sesionAgendada.hora}</strong> del día{" "}
+                <strong className="capitalize">{fechaLegible}</strong>
+              </p>
+            </div>
+            <button
+              onClick={() => setMostrarToastSesion(false)}
+              className="ml-auto text-white/70 hover:text-white text-lg leading-none px-1 flex-shrink-0"
+              aria-label="Cerrar"
+            >
+              ×
+            </button>
+          </div>
+        </div>
       )}
 
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center p-4 relative overflow-hidden">
