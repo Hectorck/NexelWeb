@@ -13,14 +13,25 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Buscar tiendas del usuario en Firestore
+    // Buscar tiendas del usuario en Firestore.
+    // Las tiendas nuevas usan ownerId; las antiguas podían usar userId.
     const tiendasRef = adminDb.collection('tiendas');
-    const snapshot = await tiendasRef.where('userId', '==', userId).get();
+    const [porOwner, porUser] = await Promise.all([
+      tiendasRef.where('ownerId', '==', userId).get(),
+      tiendasRef.where('userId', '==', userId).get(),
+    ]);
 
-    const tiendas = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+    const vistos = new Set<string>();
+    const tiendas = [...porOwner.docs, ...porUser.docs]
+      .filter((doc) => {
+        if (vistos.has(doc.id)) return false;
+        vistos.add(doc.id);
+        return true;
+      })
+      .map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
 
     return NextResponse.json({
       success: true,

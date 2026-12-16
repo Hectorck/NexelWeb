@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
-import { obtenerTiendasUsuario } from '@/lib/firebaseService';
 
 export default function MiTiendaFallback() {
   const router = useRouter();
@@ -11,63 +10,36 @@ export default function MiTiendaFallback() {
   const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
-    const redirectToTienda = async () => {
-      if (loading || redirecting) return;
+    if (loading || redirecting) return;
 
-      setRedirecting(true);
+    setRedirecting(true);
 
-      try {
-        if (!usuario) {
-          router.push('/login');
-          return;
-        }
-
-        if (usuario.role !== 'pre-cliente') {
-          router.push('/');
-          return;
-        }
-
-        // Obtener tiendas del usuario de forma optimizada
-        const tiendas = await obtenerTiendasUsuario(usuario.uid);
-
-        if (tiendas && tiendas.length > 0) {
-          // Redirigir al sistema de pasos
-          router.push('/mi-tienda/pasos');
-        } else {
-          // Si no tiene tiendas, ir a config para crear
-          router.push('/mi-tienda/config');
-        }
-      } catch (error) {
-        console.error('Error redirigiendo:', error);
-        router.push('/mi-tienda/config');
+    try {
+      if (!usuario) {
+        router.push('/login');
+        return;
       }
-    };
 
-    // Ejecutar inmediatamente sin delays
-    redirectToTienda();
+      if (usuario.role !== 'pre-cliente') {
+        router.push('/');
+        return;
+      }
+
+      // /mi-tienda/pasos decide: si tiene tienda va al paso actual,
+      // si no tiene muestra el formulario de creación
+      router.push('/mi-tienda/pasos');
+    } catch (error) {
+      console.error('Error redirigiendo:', error);
+      router.push('/mi-tienda/pasos');
+    }
   }, [usuario, loading]);
-
-  if (loading || redirecting) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">
-            {redirecting ? 'Redirigiendo a tu tienda...' : 'Cargando...'}
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-          Configurando tu tienda...
-        </h1>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
         <p className="text-gray-600 dark:text-gray-400">
-          Serás redirigido automáticamente.
+          {redirecting ? 'Redirigiendo a tu tienda...' : 'Cargando...'}
         </p>
       </div>
     </div>

@@ -305,8 +305,14 @@ export const Navbar = () => {
           const data = await response.json();
           setTiendas(data.tiendas || []);
         } catch (error) {
-          console.error("Error cargando tiendas:", error);
-          setTiendas([]);
+          console.error("Error cargando tiendas (API), probando Firestore directo:", error);
+          // Fallback: consultar Firestore directamente desde el cliente
+          try {
+            const tiendasDirecto = await obtenerTiendasUsuario(user.uid);
+            setTiendas(tiendasDirecto || []);
+          } catch {
+            setTiendas([]);
+          }
         }
       };
       

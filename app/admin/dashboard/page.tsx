@@ -12,15 +12,41 @@ import {
   cerrarSesion,
   cambiarRolUsuario,
   obtenerUsuario,
+  obtenerTodasLasTiendas,
+  obtenerProductosUsuario,
 } from "@/lib/firebaseService";
+import { obtenerCategoriasUsuario } from "@/lib/categorias-db";
 import { PreCliente, Cliente } from "@/lib/types";
+
+type DemoItem = {
+  tienda: any;
+  owner: any;
+  productos: number;
+  categorias: number;
+};
+
+const contarCategorias = (cats: any[]): number =>
+  cats.reduce((acc, c) => acc + 1 + contarCategorias(c.subcategorias || []), 0);
+
+// Firestore devuelve Timestamp {seconds, nanoseconds}, no Date
+const aFechaMs = (f: any): number => {
+  if (!f) return 0;
+  if (typeof f.toDate === "function") return f.toDate().getTime();
+  if (f instanceof Date) return f.getTime();
+  if (typeof f === "number") return f;
+  const t = new Date(f).getTime();
+  return isNaN(t) ? 0 : t;
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
   const { usuario, loading } = useAuth();
-  const [activeTab, setActiveTab] = useState<"pre-clientes" | "clientes" | "invitar">(
+  const [activeTab, setActiveTab] = useState<"pre-clientes" | "clientes" | "invitar" | "demos">(
     "pre-clientes"
   );
+  const [demos, setDemos] = useState<DemoItem[]>([]);
+  const [demosLoading, setDemosLoading] = useState(false);
+  const [demoAbierta, setDemoAbierta] = useState<string | null>(null);
   const [preClientes, setPreClientes] = useState<(PreCliente & { id: string })[]>([]);
   const [clientes, setClientes] = useState<(Cliente & { rol?: string })[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -65,6 +91,44 @@ export default function AdminDashboard() {
       setLoadingData(false);
     }
   };
+
+  const cargarDemos = async () => {
+    setDemosLoading(true);
+    try {
+      const tiendas = await obtenerTodasLasTiendas();
+      const items = await Promise.all(
+        tiendas.map(async (tienda) => {
+          const [owner, prods, cats] = await Promise.all([
+            obtenerUsuario(tienda.ownerId).catch(() => null),
+            obtenerProductosUsuario(tienda.ownerId).catch(() => []),
+            obtenerCategoriasUsuario(tienda.ownerId, tienda.id).catch(() => []),
+          ]);
+          return {
+            tienda,
+            owner,
+            productos: prods?.length ?? 0,
+            categorias: contarCategorias(cats || []),
+          };
+        })
+      );
+      items.sort((a, b) => aFechaMs(b.tienda.fechaCreacion) - aFechaMs(a.tienda.fechaCreacion));
+      setDemos(items);
+    } catch (error) {
+      console.error("Error cargando demos:", error);
+    } finally {
+      setDemosLoading(false);
+    }
+  };
+
+  const handleTabChange = (tab: typeof activeTab) => {
+    setActiveTab(tab);
+    if (tab === "demos" && demos.length === 0 && !demosLoading) {
+      cargarDemos();
+    }
+  };
+
+  const urlDemo = (slug?: string) =>
+    slug ? `${typeof window !== "undefined" ? window.location.origin : ""}/demo/${slug}` : null;
 
   const handleInvitar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,10 +197,10 @@ export default function AdminDashboard() {
       <div className="max-w-7xl">
         {/* Tabs */}
         <div className="flex gap-3 mb-8 border-b border-white/10">
-          {(["pre-clientes", "clientes", "invitar"] as const).map((tab) => (
+          {(["pre-clientes", "clientes", "demos", "invitar"] as const).map((tab) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => handleTabChange(tab)}
               className={`px-6 py-3 font-semibold transition-all duration-200 border-b-2 ${
                 activeTab === tab
                   ? "border-cyan-500 text-cyan-300 bg-cyan-500/10 rounded-t-lg"
@@ -147,6 +211,8 @@ export default function AdminDashboard() {
                 ? "👥 Pre-clientes"
                 : tab === "clientes"
                 ? "💼 Clientes"
+                : tab === "demos"
+                ? "🖥️ Demos"
                 : "✉️ Invitar Usuario"}
             </button>
           ))}
@@ -337,6 +403,160 @@ export default function AdminDashboard() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* DEMOS */}
+          {activeTab === "demos" && (
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-white">Demos creadas</h2>
+                  <p className="text-slate-400 text-sm mt-1">
+                    Negocios que crearon su demo — candidatos para crear su web
+                  </p>
+                </div>
+                <button
+                  onClick={cargarDemos}
+                  disabled={demosLoading}
+                  className="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition-colors disabled:opacity-50"
+                >
+                  {demosLoading ? "Cargando..." : "↻ Actualizar"}
+                </button>
+              </div>
+
+              {demosLoading && demos.length === 0 ? (
+                <p className="text-slate-400 text-center py-8">Cargando demos...</p>
+              ) : demos.length === 0 ? (
+                <p className="text-slate-400 text-center py-8">No hay demos creadas todavía</p>
+              ) : (
+                <div className="space-y-4">
+                  {demos.map((item) => {
+                    const { tienda, owner } = item;
+                    const demoUrl = urlDemo(tienda.slug);
+                    const abierta = demoAbierta === tienda.id;
+                    const fechaMs = aFechaMs(tienda.fechaCreacion);
+                    const fecha = fechaMs
+                      ? new Date(fechaMs).toLocaleDateString("es-EC", {
+                          day: "numeric", month: "short", year: "numeric",
+                        })
+                      : "—";
+                    return (
+                      <div
+                        key={tienda.id}
+                        className="rounded-xl border border-white/10 bg-white/5 overflow-hidden"
+                      >
+                        <button
+                          onClick={() => setDemoAbierta(abierta ? null : tienda.id)}
+                          className="w-full flex items-center gap-4 p-4 text-left hover:bg-white/5 transition-colors"
+                        >
+                          {tienda.logo ? (
+                            <img src={tienda.logo} alt="" className="w-12 h-12 rounded-lg object-contain bg-white flex-shrink-0" />
+                          ) : (
+                            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xl flex-shrink-0">
+                              🏪
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className="font-bold text-white truncate">{tienda.nombre || "Sin nombre"}</p>
+                            <p className="text-xs text-slate-400 truncate">
+                              {tienda.slug ? `/demo/${tienda.slug}` : "sin slug"}
+                              <span className="md:hidden"> · {fecha}</span>
+                              {owner?.email ? ` · ${owner.email}` : ""}
+                            </p>
+                          </div>
+                          <div className="hidden md:flex flex-col items-end flex-shrink-0">
+                            <span className="text-xs font-semibold text-slate-300">{fecha}</span>
+                            <span className="text-[10px] text-slate-500">creada</span>
+                          </div>
+                          <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+                            <span className="px-2 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                              📦 {item.productos}
+                            </span>
+                            <span className="px-2 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                              🗂️ {item.categorias}
+                            </span>
+                            <span
+                              className={`px-2 py-1 rounded-full text-xs font-bold border ${
+                                tienda.publicado
+                                  ? "bg-green-500/20 text-green-300 border-green-500/30"
+                                  : "bg-yellow-500/20 text-yellow-300 border-yellow-500/30"
+                              }`}
+                            >
+                              {tienda.publicado ? "Publicada" : "Borrador"}
+                            </span>
+                          </div>
+                          <span className="text-slate-400 text-xs flex-shrink-0">
+                            {abierta ? "▲" : "▼"}
+                          </span>
+                        </button>
+
+                        {abierta && (
+                          <div className="border-t border-white/10 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2 text-sm">
+                              {tienda.descripcion && (
+                                <p className="text-slate-300">{tienda.descripcion}</p>
+                              )}
+                              <div className="text-slate-400 space-y-1">
+                                <p><span className="text-slate-500">Dueño:</span> {owner ? `${owner.nombre || ""} ${owner.apellido || ""}`.trim() || owner.email : "—"}</p>
+                                <p>
+                                  <span className="text-slate-500">Email:</span>{" "}
+                                  {owner?.email ? (
+                                    <a href={`mailto:${owner.email}`} className="text-cyan-300 hover:underline">{owner.email}</a>
+                                  ) : "—"}
+                                </p>
+                                <p>
+                                  <span className="text-slate-500">Teléfono tienda:</span>{" "}
+                                  {tienda.telefono ? (
+                                    <a
+                                      href={`https://wa.me/${String(tienda.telefono).replace(/\D/g, "")}`}
+                                      target="_blank" rel="noreferrer"
+                                      className="text-green-300 hover:underline"
+                                    >
+                                      {tienda.telefono}
+                                    </a>
+                                  ) : "—"}
+                                </p>
+                                {tienda.ubicacion?.direccion && (
+                                  <p><span className="text-slate-500">Dirección:</span> {tienda.ubicacion.direccion}</p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-2">
+                              {demoUrl && (
+                                <a
+                                  href={demoUrl}
+                                  target="_blank" rel="noreferrer"
+                                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold text-sm transition-all"
+                                >
+                                  🖥️ Ver demo
+                                </a>
+                              )}
+                              <button
+                                onClick={() => {
+                                  if (demoUrl) navigator.clipboard.writeText(demoUrl);
+                                }}
+                                disabled={!demoUrl}
+                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-colors disabled:opacity-40"
+                              >
+                                🔗 Copiar enlace
+                              </button>
+                              {owner?.email && (
+                                <a
+                                  href={`mailto:${owner.email}?subject=${encodeURIComponent(`Tu página web — ${tienda.nombre || "tu negocio"}`)}`}
+                                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 text-white font-semibold text-sm transition-colors"
+                                >
+                                  ✉️ Contactar por email
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -22,8 +22,6 @@ export default function RegistroPage() {
 
   const [formData, setFormData] = useState({
     email: "",
-    nombre: "",
-    apellido: "",
     password: "",
     confirmPassword: "",
   });
@@ -50,11 +48,6 @@ export default function RegistroPage() {
     e.preventDefault();
     setError("");
 
-    if (!formData.nombre.trim() || !formData.apellido.trim()) {
-      setError("Por favor completa tu nombre y apellido");
-      return;
-    }
-
     if (formData.password.length < 6) {
       setError("La contraseña debe tener al menos 6 caracteres");
       return;
@@ -70,13 +63,26 @@ export default function RegistroPage() {
       const role = await resolverRolInvitado(formData.email);
       setUserRole(role);
 
-      await registrarUsuario(
-        formData.email,
-        formData.password,
-        formData.nombre.trim(),
-        formData.apellido.trim(),
-        role
-      );
+      // Usar la parte del email como nombre para el perfil
+      const nombreDesdeEmail = formData.email.split("@")[0] || "";
+
+      // Timeout de seguridad: si la conexión es muy lenta, el registro
+      // de Firestore puede tardar demasiado y dejar el botón cargando
+      await Promise.race([
+        registrarUsuario(
+          formData.email,
+          formData.password,
+          nombreDesdeEmail,
+          "",
+          role
+        ),
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () => reject(new Error("La conexión está tardando demasiado. Verifica tu internet e intenta de nuevo.")),
+            30000
+          )
+        ),
+      ]);
 
       // Guardar información de acompañamiento si se seleccionó
       if (conAcompanamiento && sesionAgendada) {
@@ -241,44 +247,6 @@ export default function RegistroPage() {
                       <p className="text-xs text-slate-500 mt-3">
                         Cualquier persona puede crear una demo gratis.
                       </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-6">
-                      <div>
-                        <label className="block text-sm font-semibold text-slate-200 mb-3">
-                          Nombre
-                        </label>
-                        <div className="relative group">
-                          <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur opacity-0 group-focus-within:opacity-100 transition-opacity"></div>
-                          <input
-                            type="text"
-                            name="nombre"
-                            value={formData.nombre}
-                            onChange={handleChange}
-                            placeholder="Juan"
-                            required
-                            className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all backdrop-blur text-base"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-semibold text-slate-200 mb-3">
-                          Apellido
-                        </label>
-                        <div className="relative group">
-                          <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur opacity-0 group-focus-within:opacity-100 transition-opacity"></div>
-                          <input
-                            type="text"
-                            name="apellido"
-                            value={formData.apellido}
-                            onChange={handleChange}
-                            placeholder="Perez"
-                            required
-                            className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all backdrop-blur text-base"
-                          />
-                        </div>
-                      </div>
                     </div>
 
                     <div>

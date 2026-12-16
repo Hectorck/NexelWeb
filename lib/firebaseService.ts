@@ -25,6 +25,16 @@ import {
 
 type RolRegistro = "cliente" | "pre-cliente";
 
+// Firestore no tiene timeout por defecto: en redes lentas las promesas
+// pueden quedar pendientes indefinidamente. Esto evita spinners eternos.
+const withTimeout = <T>(promise: Promise<T>, ms: number, mensaje: string): Promise<T> =>
+  Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(mensaje)), ms)
+    ),
+  ]);
+
 const buscarPreClienteInvitado = async (
   email: string
 ): Promise<(PreCliente & { id: string }) | null> => {
@@ -282,7 +292,11 @@ export const verificarEmailPermitido = async (
 };
 
 export const obtenerUsuario = async (uid: string): Promise<Usuario | null> => {
-  const userDoc = await getDoc(doc(db, "usuarios", uid));
+  const userDoc = await withTimeout(
+    getDoc(doc(db, "usuarios", uid)),
+    20000,
+    "La consulta del usuario tardó demasiado"
+  );
   return userDoc.exists() ? (userDoc.data() as Usuario) : null;
 };
 
@@ -467,8 +481,22 @@ export const obtenerTiendasUsuario = async (ownerId: string): Promise<Tienda[]> 
     collection(db, "tiendas"),
     where("ownerId", "==", ownerId)
   );
-  const snapshot = await getDocs(tiendaRef);
+  const snapshot = await withTimeout(
+    getDocs(tiendaRef),
+    15000,
+    "La consulta de tiendas tardó demasiado"
+  );
   return snapshot.docs.map((doc) => doc.data() as Tienda);
+};
+
+// Solo para admin: lista todas las tiendas (demos creadas)
+export const obtenerTodasLasTiendas = async (): Promise<(Tienda & { id: string })[]> => {
+  const snapshot = await withTimeout(
+    getDocs(collection(db, "tiendas")),
+    15000,
+    "La consulta de tiendas tardó demasiado"
+  );
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Tienda & { id: string });
 };
 
 export const actualizarTienda = async (

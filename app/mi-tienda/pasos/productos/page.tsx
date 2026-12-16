@@ -36,7 +36,7 @@ export default function PasoProductos() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [orden, setOrden] = useState("newest");
-  const [vista, setVista] = useState<Vista>("productos");
+  const [vista, setVista] = useState<Vista>("categorias");
   const [filtroStock, setFiltroStock] = useState<FiltroStock>("todos");
   const [tiendas, setTiendas] = useState<any[]>([]);
   const [tiendaLoading, setTiendaLoading] = useState(false);
@@ -44,7 +44,7 @@ export default function PasoProductos() {
   const [arrastrando, setArrastrando] = useState<string | null>(null);
   const [ordenManual, setOrdenManual] = useState<string[] | null>(null);
   const [numCategorias, setNumCategorias] = useState<number | null>(null);
-  const [hintCategorias, setHintCategorias] = useState(false);
+  const [hintProductos, setHintProductos] = useState(false);
 
   const resumen = useMemo(() => {
     const total = productos.length;
@@ -85,28 +85,25 @@ export default function PasoProductos() {
   const tiendaActual = tiendas.length > 0 ? tiendas[0] : null;
   const tiendaId = tiendaActual?.id;
 
-  // Cargar categorías para el hint de "crea categorías primero"
+  // Cargar categorías para el hint de "siguiente paso: productos"
   useEffect(() => {
     if (!usuario?.uid || !tiendaId) return;
     obtenerCategoriasUsuario(usuario.uid, tiendaId)
-      .then((cats) => {
-        const lista = cats || [];
-        const total = contarCategorias(lista);
-        setNumCategorias(total);
-        const visto = localStorage.getItem(`nexel-hint-categorias-${usuario.uid}`);
-        if (total === 0 && !visto) setHintCategorias(true);
-      })
+      .then((cats) => setNumCategorias(contarCategorias(cats || [])))
       .catch(() => {});
   }, [usuario?.uid, tiendaId]);
 
-  // Ocultar el hint en cuanto existan categorías
+  // Mostrar el hint hacia "Productos" solo cuando ya hay categorías
+  // y el usuario no lo ha descartado
   useEffect(() => {
-    if (numCategorias !== null && numCategorias > 0) setHintCategorias(false);
-  }, [numCategorias]);
+    if (numCategorias === null || !usuario?.uid) return;
+    const visto = localStorage.getItem(`nexel-hint-productos-${usuario.uid}`);
+    setHintProductos(numCategorias > 0 && !visto);
+  }, [numCategorias, usuario?.uid]);
 
-  const cerrarHintCategorias = () => {
-    setHintCategorias(false);
-    if (usuario?.uid) localStorage.setItem(`nexel-hint-categorias-${usuario.uid}`, "1");
+  const cerrarHintProductos = () => {
+    setHintProductos(false);
+    if (usuario?.uid) localStorage.setItem(`nexel-hint-productos-${usuario.uid}`, "1");
   };
 
   if (!usuario || !currentColors) {
@@ -299,7 +296,7 @@ export default function PasoProductos() {
         <div className="mb-6">
           <h1 className="text-2xl lg:text-3xl font-bold mb-2">Paso 2: Productos</h1>
           <p style={{ color: currentColors?.textSecondary }}>
-            Agrega los productos que venderás en tu tienda
+            Primero crea y organiza tus categorías, luego agrega tus productos
           </p>
         </div>
 
@@ -307,13 +304,13 @@ export default function PasoProductos() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
           {navItems.map(({ key, label, emoji }) => {
             const isActive = vista === key;
-            const esCategorias = key === "categorias";
+            const esProductos = key === "productos";
             return (
               <div key={key} className="relative">
                 <button
                   onClick={() => {
                     setVista(key);
-                    if (esCategorias) cerrarHintCategorias();
+                    if (esProductos) cerrarHintProductos();
                   }}
                   style={{
                     backgroundColor: isActive ? currentColors.accentColor : currentColors.bgPrimary,
@@ -329,8 +326,8 @@ export default function PasoProductos() {
                   {emoji} {label}
                 </button>
 
-                {/* Hint flotante: crear categorías primero */}
-                {esCategorias && hintCategorias && vista !== "categorias" && (
+                {/* Hint flotante: siguiente paso → productos */}
+                {esProductos && hintProductos && vista !== "productos" && (
                   <div
                     className="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 top-full mt-2 z-50 w-52 sm:w-60 rounded-xl p-3 shadow-2xl border-2"
                     style={{
@@ -348,17 +345,17 @@ export default function PasoProductos() {
                       }}
                     />
                     <div className="flex items-start gap-2">
-                      <span className="text-base leading-none mt-0.5">🗂️</span>
+                      <span className="text-base leading-none mt-0.5">📦</span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold">Crea y organiza las categorías</p>
+                        <p className="text-xs font-bold">Siguiente paso: agrega tus productos</p>
                         <p className="text-[11px] mt-1 opacity-80 leading-snug">
-                          antes de crear tus productos.
+                          Crea tus productos aquí para tu demo.
                         </p>
                       </div>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          cerrarHintCategorias();
+                          cerrarHintProductos();
                         }}
                         className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold opacity-60 hover:opacity-100 transition-opacity"
                         style={{ backgroundColor: currentColors.bgPrimary }}

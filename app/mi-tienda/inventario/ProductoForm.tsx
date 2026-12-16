@@ -309,7 +309,7 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         nombre,
         sku: finalSku,
         stock,
-        precio,
+        precio: Number(precio) || 0,
         descuento: descuento !== "" ? Number(descuento) : undefined,
         categoria,
         subcategoria: subcategoriaRequired ? subcategoria : "",
@@ -432,11 +432,13 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
               borderColor: currentColors?.borderColor || '#fde047',
               color: currentColors?.textPrimary || '#1e293b'
             }}
-            type="number" 
-            min="0" 
-            value={precio} 
-            onChange={e => setPrecio(e.target.value)} 
-            required 
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            value={precio}
+            onChange={e => setPrecio(e.target.value)}
+            required
           />
         </label>
         <label className="font-bold flex flex-col gap-1" style={{ color: currentColors?.textPrimary || '#6b21a8' }}>

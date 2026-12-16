@@ -331,7 +331,15 @@ export default function PasoConfiguracion() {
                   onChange={(e) => { subirLogo(e.target.files?.[0]); e.target.value = ""; }} />
               </label>
               {logoUrl && (
-                <button type="button" className="text-sm underline" onClick={() => setLogoUrl("")}>Quitar logo</button>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={logoUrl}
+                    alt="Vista previa del logo"
+                    className="h-16 w-16 object-contain rounded-xl border bg-white p-1"
+                    style={{ borderColor: currentColors?.borderColor }}
+                  />
+                  <button type="button" className="text-sm underline" onClick={() => setLogoUrl("")}>Quitar logo</button>
+                </div>
               )}
             </>
           ) : (

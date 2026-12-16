@@ -27,14 +27,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
       setUser(firebaseUser);
 
-      if (firebaseUser) {
-        const usuarioData = await obtenerUsuario(firebaseUser.uid);
-        setUsuario(usuarioData);
-      } else {
+      try {
+        if (firebaseUser) {
+          const usuarioData = await obtenerUsuario(firebaseUser.uid);
+          setUsuario(usuarioData);
+        } else {
+          setUsuario(null);
+        }
+      } catch (err) {
+        console.error("Error cargando datos del usuario:", err);
         setUsuario(null);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     });
 
     return () => unsubscribe();
