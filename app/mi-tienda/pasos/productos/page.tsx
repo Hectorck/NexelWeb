@@ -723,7 +723,7 @@ export default function PasoProductos() {
                   backgroundColor: productos.length > 0 ? currentColors?.buttonBg : '#9ca3af',
                   color: currentColors?.buttonText
                 }}
-                className="w-full py-4 rounded-xl font-bold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="fixed left-4 right-4 bottom-20 z-40 py-4 rounded-xl font-bold hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed lg:static lg:w-full"
               >
                 {productos.length === 0 ? "Crea al menos un producto para continuar" : "Hecho, siguiente paso →"}
               </button>

@@ -44,44 +44,9 @@ export default function LoginPage() {
           router.push("/admin/dashboard");
           break;
         case "pre-cliente":
-          // Redireccionar inmediatamente a la tienda del usuario
-          (async () => {
-            try {
-              // Obtener tiendas del usuario para determinar su URL dinámica
-              const response = await fetch(`/api/tiendas?userId=${user.uid}`);
-              if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-              }
-              
-              // Verificar que la respuesta sea JSON antes de parsear
-              const contentType = response.headers.get('content-type');
-              if (!contentType || !contentType.includes('application/json')) {
-                throw new Error('La respuesta no es JSON');
-              }
-              
-              const data = await response.json();
-              
-              if (data.tiendas && data.tiendas.length > 0) {
-                // Generar slug para la primera tienda
-                const tienda = data.tiendas[0];
-                const tiendaSlug = tienda.nombre
-                  .toLowerCase()
-                  .replace(/[^a-z0-9\s-]/g, '')
-                  .replace(/\s+/g, '-')
-                  .replace(/-+/g, '-')
-                  .trim();
-                
-                // Redirección inmediata
-                window.location.href = `/${tiendaSlug}`;
-              } else {
-                // Si no tiene tiendas, redirigir al fallback
-                router.push("/mi-tienda");
-              }
-            } catch (error) {
-              // En caso de error, redirigir al fallback
-              router.push("/mi-tienda");
-            }
-          })();
+          // El usuario de demo siempre vuelve a sus pasos:
+          // /mi-tienda/pasos decide si va al paso actual o al formulario de creación
+          router.push("/mi-tienda/pasos");
           break;
         case "cliente":
           router.push("/cliente/dashboard");

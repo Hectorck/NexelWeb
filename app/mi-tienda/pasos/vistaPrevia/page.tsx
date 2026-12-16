@@ -313,7 +313,7 @@ export default function PasoVistaPrevia() {
 
         <button type="button" onClick={guardar} disabled={loading}
           style={{ backgroundColor: currentColors?.buttonBg, color: currentColors?.buttonText }}
-          className="w-full py-4 rounded-xl font-bold disabled:opacity-50">
+          className="fixed left-4 right-4 bottom-20 z-40 py-4 rounded-xl font-bold disabled:opacity-50 lg:static lg:w-full">
           {loading ? "Guardando..." : "Guardar y continuar"}
         </button>
       </div>

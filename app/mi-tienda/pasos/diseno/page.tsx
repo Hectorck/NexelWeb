@@ -116,17 +116,23 @@ export default function PasoDiseno() {
               <div>
                 <label className="block text-sm font-semibold mb-2">Color de fondo</label>
                 <div className="flex gap-4 items-center">
-                  <input
-                    type="color"
-                    value={diseno.colorFondo}
-                    onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
-                    className="w-16 h-12 rounded cursor-pointer"
-                  />
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorFondo, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorFondo}
+                      onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
                   <input
                     type="text"
                     value={diseno.colorFondo}
                     onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
-                    className="flex-1 px-4 py-3 border rounded-xl"
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
                     style={{
                       backgroundColor: currentColors?.bgPrimary,
                       borderColor: currentColors?.borderColor,
@@ -139,17 +145,23 @@ export default function PasoDiseno() {
               <div>
                 <label className="block text-sm font-semibold mb-2">Color de texto</label>
                 <div className="flex gap-4 items-center">
-                  <input
-                    type="color"
-                    value={diseno.colorTexto}
-                    onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
-                    className="w-16 h-12 rounded cursor-pointer"
-                  />
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorTexto, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorTexto}
+                      onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
                   <input
                     type="text"
                     value={diseno.colorTexto}
                     onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
-                    className="flex-1 px-4 py-3 border rounded-xl"
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
                     style={{
                       backgroundColor: currentColors?.bgPrimary,
                       borderColor: currentColors?.borderColor,
@@ -162,17 +174,23 @@ export default function PasoDiseno() {
               <div>
                 <label className="block text-sm font-semibold mb-2">Color de tarjeta de producto</label>
                 <div className="flex gap-4 items-center">
-                  <input
-                    type="color"
-                    value={diseno.colorProductoCard}
-                    onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
-                    className="w-16 h-12 rounded cursor-pointer"
-                  />
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorProductoCard, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorProductoCard}
+                      onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
                   <input
                     type="text"
                     value={diseno.colorProductoCard}
                     onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
-                    className="flex-1 px-4 py-3 border rounded-xl"
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
                     style={{
                       backgroundColor: currentColors?.bgPrimary,
                       borderColor: currentColors?.borderColor,
@@ -325,7 +343,7 @@ export default function PasoDiseno() {
               backgroundColor: currentColors?.buttonBg,
               color: currentColors?.buttonText
             }}
-            className="w-full py-4 rounded-xl font-bold hover:opacity-90 transition-all disabled:opacity-50"
+            className="fixed left-4 right-4 bottom-20 z-40 py-4 rounded-xl font-bold hover:opacity-90 transition-all disabled:opacity-50 lg:static lg:w-full"
           >
             {loading ? "Guardando..." : "Hecho, siguiente paso →"}
           </button>

@@ -172,7 +172,7 @@ export default function PasoPublicar() {
           <button
             onClick={handlePublicar}
             disabled={loading}
-            className="w-full py-4 rounded-xl font-bold hover:opacity-90 transition-all disabled:opacity-50"
+            className="fixed left-4 right-4 bottom-20 z-40 py-4 rounded-xl font-bold hover:opacity-90 transition-all disabled:opacity-50 lg:static lg:w-full"
             style={{
               backgroundColor: currentColors?.buttonBg,
               color: currentColors?.buttonText
@@ -183,7 +183,7 @@ export default function PasoPublicar() {
         ) : (
           <button
             onClick={() => setShowModal(true)}
-            className="w-full py-4 rounded-xl font-bold hover:opacity-90 transition-all"
+            className="fixed left-4 right-4 bottom-20 z-40 py-4 rounded-xl font-bold hover:opacity-90 transition-all lg:static lg:w-full"
             style={{
               backgroundColor: currentColors?.buttonBg,
               color: currentColors?.buttonText

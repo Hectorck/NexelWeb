@@ -60,7 +60,7 @@ function PasosLayoutContent({ children }: { children: React.ReactNode }) {
         <Navbar />
         <div className="flex">
           <PasosSidebar />
-          <main className="flex-1 min-w-0 pb-20 lg:pb-0">
+          <main className="flex-1 min-w-0 pb-24 lg:pb-0">
             <PasosTopBar />
             {children}
           </main>

@@ -40,9 +40,9 @@ interface Props {
   onChange: (lat: number, lng: number) => void;
 }
 
-// Quito, Ecuador por defecto
-const LAT_INICIAL = -0.1807;
-const LNG_INICIAL = -78.4678;
+// Guayaquil, Ecuador por defecto
+const LAT_INICIAL = -2.1708;
+const LNG_INICIAL = -79.9224;
 
 export default function MapaUbicacion({ lat, lng, onChange }: Props) {
   const contenedorRef = useRef<HTMLDivElement>(null);
@@ -60,9 +60,21 @@ export default function MapaUbicacion({ lat, lng, onChange }: Props) {
         if (cancelado || !contenedorRef.current || !window.L) return;
         const L = window.L;
 
+        // Pin SVG en línea (divIcon): no depende de imágenes externas,
+        // funciona igual en móvil, desktop y cualquier navegador
+        const iconoPin = L.divIcon({
+          className: "nexel-map-pin",
+          html: `<svg width="34" height="44" viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));">
+            <path d="M17 0C7.6 0 0 7.6 0 17c0 12.7 17 27 17 27s17-14.3 17-27C34 7.6 26.4 0 17 0z" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="17" cy="17" r="6.5" fill="#ffffff"/>
+          </svg>`,
+          iconSize: [34, 44],
+          iconAnchor: [17, 44],
+        });
+
         const mapa = L.map(contenedorRef.current, { scrollWheelZoom: false }).setView(
           [lat || LAT_INICIAL, lng || LNG_INICIAL],
-          15
+          13
         );
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: "© OpenStreetMap",
@@ -70,6 +82,7 @@ export default function MapaUbicacion({ lat, lng, onChange }: Props) {
         }).addTo(mapa);
 
         const marker = L.marker([lat || LAT_INICIAL, lng || LNG_INICIAL], {
+          icon: iconoPin,
           draggable: true,
         }).addTo(mapa);
 
@@ -86,6 +99,10 @@ export default function MapaUbicacion({ lat, lng, onChange }: Props) {
         mapRef.current = mapa;
         markerRef.current = marker;
         setListo(true);
+
+        // En móvil el contenedor puede medir 0 al crear el mapa;
+        // recalcular el tamaño una vez renderizado
+        setTimeout(() => mapa.invalidateSize(), 150);
       })
       .catch(() => setError("No se pudo cargar el mapa. Puedes escribir la dirección manualmente."));
 
