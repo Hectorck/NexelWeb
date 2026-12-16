@@ -5,7 +5,7 @@ import { obtenerCategoriasUsuario } from "@/lib/categorias-db";
 import { obtenerProductosUsuario, obtenerTiendasUsuario } from "@/lib/firebaseService";
 import { useEffect } from "react";
 import { obtenerMarcasUsuario } from "@/lib/marcas-db";
-import { obtenerBodegasUsuario } from "@/lib/bodegas-db";
+
 import { useAuth } from "@/lib/AuthContext";
 import { useTheme } from "@/lib/ThemeContext";
 import { useTiendaContext } from "@/lib/TiendaContext";
@@ -24,7 +24,6 @@ type Producto = {
   imagenes: (string | File)[];
   descripcion: string;
   caracteristicas: string[];
-  bodegaId?: string;
 };
 
 type ProductoFormProps = {
@@ -72,8 +71,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
   const [imagenesInput, setImagenesInput] = useState<File[]>([]);
   const [marca, setMarca] = useState<string>(initialData?.marca || "");
   const [marcas, setMarcas] = useState<any[]>([]);
-  const [bodegaId, setBodegaId] = useState<string>(initialData?.bodegaId || "");
-  const [bodegas, setBodegas] = useState<any[]>([]);
   const [categoryPathChanged, setCategoryPathChanged] = useState(false);
   const [draggedImageIdx, setDraggedImageIdx] = useState<number | null>(null);
 
@@ -85,10 +82,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
       setMarcas(marcasData);
     }).catch(err => {
       console.error("❌ Error cargando marcas:", err);
-    });
-    obtenerBodegasUsuario(usuario.uid).then(bodegasData => {
-      console.log("🏭 Bodegas cargadas:", bodegasData);
-      setBodegas(bodegasData);
     });
   }, [usuario?.uid]);
   //
@@ -116,12 +109,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
     const files = Array.from(e.target.files || []);
     setImagenes([...imagenes, ...files]); // Guardar File directamente
     setImagenesInput([]); // limpiar input
-  }
-  function handleAddImagenUrl() {
-    setImagenes([...imagenes, ""]);
-  }
-  function handleImagenUrlChange(idx: number, val: string) {
-    setImagenes(imagenes.map((img, i) => i === idx ? val : img));
   }
   function handleRemoveImagen(idx: number) {
     setImagenes(imagenes.filter((_, i) => i !== idx));
@@ -315,7 +302,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         subcategoria: subcategoriaRequired ? subcategoria : "",
         subsubcategoria: subsubcategoriaRequired ? subsubcategoria : "",
         marca,
-        bodegaId,
         imagenes: imagenesFinal,
         descripcion,
         caracteristicas
@@ -332,7 +318,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         setSubcategoria("");
         setSubsubcategoria("");
         setMarca("");
-        setBodegaId("");
         setImagenes([]);
         setDescripcion("");
         setCaracteristicas([""]);
@@ -502,33 +487,6 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
             {marcas.map(m => <option key={m.id} value={m.nombre}>{m.nombre}</option>)}
           </select>
         </label>
-        <label className="font-bold flex flex-col gap-1" style={{ color: currentColors?.textPrimary || '#6b21a8' }}>
-          <span className="mb-1 flex items-center gap-2">
-            <span 
-              className="w-2 h-2 rounded-full inline-block"
-              style={{ backgroundColor: '#ea580c' }}
-            ></span> 
-            Bodega (Entrega)
-          </span>
-          <select 
-            className="rounded-lg px-3 py-2 text-lg font-semibold"
-            style={{
-              backgroundColor: currentColors?.bgPrimary || '#ffffff',
-              borderColor: currentColors?.borderColor || '#fb923c',
-              color: currentColors?.textPrimary || '#1e293b'
-            }}
-            value={bodegaId} 
-            onChange={e => setBodegaId(e.target.value)} 
-            required
-          >
-            <option value="">Selecciona una bodega</option>
-            {bodegas.map(b => (
-              <option key={b.id} value={b.id}>
-                {b.nombre} ({b.tiempoEntrega}h)
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="font-bold text-purple-800 dark:text-purple-200 flex flex-col gap-1">
           <span className="mb-1 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-600 inline-block"></span> Categoría</span>
           <select
@@ -595,9 +553,9 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
           <span className="mb-1 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-400 inline-block"></span> Imágenes</span>
           <input type="file" multiple accept="image/*" onChange={handleAddImagen} className="file:bg-blue-600 file:text-white file:rounded-lg file:px-4 file:py-2 file:font-bold file:mr-4 border-2 border-blue-200 focus:border-blue-400 rounded-lg px-3 py-2 bg-white/80" />
         </label>
-        <button type="button" className="text-blue-700 underline font-semibold hover:text-blue-900 transition" onClick={handleAddImagenUrl}>Agregar por URL</button>
         {imagenes.map((img, idx) => {
           const url = typeof img === "string" ? img : (img instanceof File ? URL.createObjectURL(img) : "");
+          const nombre = img instanceof File ? img.name : "Imagen existente";
           return (
             <div
               key={idx}
@@ -610,8 +568,10 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
               {url && (url.startsWith("http") || url.startsWith("blob:")) ? (
                 <img src={url} alt="img" className="w-16 h-16 object-cover rounded shadow border-2 border-blue-200" />
               ) : null}
-              <input className="input flex-1 bg-white/80 border-2 border-blue-200 focus:border-blue-400 rounded-lg px-3 py-2 text-base text-slate-800 dark:text-slate-900" value={typeof img === "string" ? img : ""} onChange={e => handleImagenUrlChange(idx, e.target.value)} placeholder="URL de imagen" />
-              <button type="button" className="text-red-600 font-bold hover:text-red-800 transition" onClick={() => handleRemoveImagen(idx)}>Eliminar</button>
+              <span className="flex-1 min-w-0 text-sm text-slate-600 dark:text-slate-300 truncate px-1" title={nombre}>
+                {nombre}
+              </span>
+              <button type="button" className="text-red-600 font-bold hover:text-red-800 transition flex-shrink-0" onClick={() => handleRemoveImagen(idx)}>Eliminar</button>
             </div>
           );
         })}

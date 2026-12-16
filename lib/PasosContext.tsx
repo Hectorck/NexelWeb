@@ -47,10 +47,18 @@ export function PasosProvider({ children, tiendaId }: { children: ReactNode; tie
     try {
       const tienda = await obtenerTienda(tiendaId);
       if (tienda?.pasosCompletados) {
-        setPasosCompletados(tienda.pasosCompletados);
+        // Sanitizar: solo ids válidos de PASOS, sin duplicados
+        // (el array guardado puede tener pasos repetidos o ids de versiones anteriores)
+        const idsValidos = PASOS.map((p) => p.id);
+        const completados = [
+          ...new Set(
+            (tienda.pasosCompletados as PasoDemo[]).filter((id) => idsValidos.includes(id))
+          ),
+        ];
+        setPasosCompletados(completados);
         // Encontrar el primer paso no completado
         const primerPasoNoCompletado = PASOS.findIndex(
-          (paso) => !tienda.pasosCompletados?.includes(paso.id)
+          (paso) => !completados.includes(paso.id)
         );
         setPasoActual(primerPasoNoCompletado === -1 ? PASOS.length - 1 : primerPasoNoCompletado);
       }
@@ -71,7 +79,10 @@ export function PasosProvider({ children, tiendaId }: { children: ReactNode; tie
 
     setLoading(true);
     try {
-      const nuevosPasos = [...pasosCompletados, paso];
+      // Evitar duplicados si el paso ya estaba completado
+      const nuevosPasos = pasosCompletados.includes(paso)
+        ? pasosCompletados
+        : [...pasosCompletados, paso];
       setPasosCompletados(nuevosPasos);
 
       await actualizarTienda(tiendaId, {

@@ -472,6 +472,9 @@ export default function AdminDashboard() {
                             <span className="text-[10px] text-slate-500">creada</span>
                           </div>
                           <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+                            <span className="px-2 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                              👁 {tienda.visitas ?? 0}
+                            </span>
                             <span className="px-2 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                               📦 {item.productos}
                             </span>
@@ -522,6 +525,15 @@ export default function AdminDashboard() {
                                 {tienda.ubicacion?.direccion && (
                                   <p><span className="text-slate-500">Dirección:</span> {tienda.ubicacion.direccion}</p>
                                 )}
+                                <p>
+                                  <span className="text-slate-500">Visitas:</span>{" "}
+                                  <span className="text-amber-300 font-semibold">{tienda.visitas ?? 0}</span>
+                                  {aFechaMs(tienda.ultimaVisita) > 0 && (
+                                    <span className="text-slate-500">
+                                      {" "}· última: {new Date(aFechaMs(tienda.ultimaVisita)).toLocaleDateString("es-EC", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                                    </span>
+                                  )}
+                                </p>
                               </div>
                             </div>
                             <div className="flex flex-col gap-2">

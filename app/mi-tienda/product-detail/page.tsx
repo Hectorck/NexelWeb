@@ -62,8 +62,7 @@ export default function ProductDetailPage({ params }: { params?: { id?: string }
   if (loading) {
     return (
       <div style={{ backgroundColor: currentColors?.bgPrimary || "#0f172a" }} className="min-h-screen flex flex-col items-center justify-center mt-2">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4" />
-        <span style={{ color: currentColors?.textSecondary || "#94a3b8" }} className="text-sm">Cargando producto...</span>
+        <span style={{ color: currentColors?.textSecondary || "#94a3b8" }} className="text-sm">Cargando...</span>
       </div>
     );
   }

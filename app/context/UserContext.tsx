@@ -3,7 +3,6 @@ import { createContext, useContext, useState, useEffect, useRef, ReactNode } fro
 import { getInitialFavorites, getInitialCart, saveFavorites, saveCart, mergeGuestCartIntoUser } from "./userLocalStorage";
 import { auth } from "@/lib/firebase";
 import { onIdTokenChanged, getIdToken, getIdTokenResult } from "firebase/auth";
-import { Loading3DIcon } from "../components/Loading3DIcon";
 
 
 
@@ -177,7 +176,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div style={{width: '100vw', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-        <Loading3DIcon />
+        <span className="text-gray-500 dark:text-gray-400">Cargando...</span>
       </div>
     );
   }

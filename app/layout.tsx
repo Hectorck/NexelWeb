@@ -71,6 +71,13 @@ export default function RootLayout({
         
         {/* Favicon */}
         <link rel="icon" type="image/x-icon" href="/img/nl.png" />
+
+        {/* Tema oscuro inmediato en el configurador de demos (evita flash blanco) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var p=location.pathname;if(p.startsWith('/mi-tienda/pasos')||p==='/mi-tienda/config'){document.documentElement.classList.add('dark')}}catch(e){}`,
+          }}
+        />
       </head>
       <body className={`${geist.variable} ${geistMono.variable} ${audiowide.variable} ${poppins.variable}`} suppressHydrationWarning>
         <AuthProvider>

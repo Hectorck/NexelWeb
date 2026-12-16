@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import type { Producto } from "@/lib/productos-db";
 import CategoriasAdminPanel from "../../inventario/CategoriasAdminPanel";
 import MarcasAdminPanel from "../../inventario/MarcasAdminPanel";
-import BodegasAdminPanel from "../../inventario/BodegasAdminPanel";
 import ProductoFormModal from "../../inventario/ProductoFormModal";
 import {
   crearProducto,
@@ -16,10 +15,9 @@ import { obtenerCategoriasUsuario } from "@/lib/categorias-db";
 import { useAuth } from "@/lib/AuthContext";
 import { useTheme } from "@/lib/ThemeContext";
 import { usePasos } from "@/lib/PasosContext";
-import { crearBodegaDefaultUsuario } from "@/lib/bodegas-db";
 
 type FiltroStock = "todos" | "con-stock" | "poco-stock" | "sin-stock";
-type Vista = "productos" | "marcas" | "categorias" | "bodegas";
+type Vista = "productos" | "marcas" | "categorias";
 
 const contarCategorias = (cats: any[]): number =>
   cats.reduce((acc, c) => acc + 1 + contarCategorias(c.subcategorias || []), 0);
@@ -77,7 +75,6 @@ export default function PasoProductos() {
 
   useEffect(() => {
     if (!usuario?.uid) return;
-    crearBodegaDefaultUsuario(usuario.uid).catch(console.error);
     cargarProductos();
   }, [usuario?.uid]);
 
@@ -109,10 +106,7 @@ export default function PasoProductos() {
   if (!usuario || !currentColors) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: currentColors?.bgPrimary || "#0f172a" }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4" />
-          <p style={{ color: currentColors?.textSecondary || "#64748b" }}>Cargando...</p>
-        </div>
+        <p style={{ color: currentColors?.textSecondary || "#64748b" }}>Cargando...</p>
       </div>
     );
   }
@@ -239,7 +233,6 @@ export default function PasoProductos() {
     { key: "productos", label: "Productos", emoji: "📦" },
     { key: "marcas", label: "Marcas", emoji: "🏷️" },
     { key: "categorias", label: "Categorías", emoji: "🗂️" },
-    { key: "bodegas", label: "Bodegas", emoji: "🏠" },
   ];
 
   const badgeStock = (stock: number) => {
@@ -301,12 +294,12 @@ export default function PasoProductos() {
         </div>
 
         {/* NAV — 2x2 en móvil, fila en desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5">
           {navItems.map(({ key, label, emoji }) => {
             const isActive = vista === key;
             const esProductos = key === "productos";
             return (
-              <div key={key} className="relative">
+              <div key={key} className={`relative ${esProductos ? "col-span-2 sm:col-span-1" : ""}`}>
                 <button
                   onClick={() => {
                     setVista(key);
@@ -317,11 +310,11 @@ export default function PasoProductos() {
                     color: isActive ? currentColors.buttonText : currentColors.textSecondary,
                     borderColor: isActive ? currentColors.accentColor : currentColors.borderColor,
                   }}
-                  className="
+                  className={`
                     w-full flex items-center justify-center gap-1.5 sm:gap-2
                     px-2 py-2.5 sm:py-3 rounded-xl font-bold border-2 text-xs sm:text-sm
                     transition-all whitespace-nowrap
-                  "
+                  `}
                 >
                   {emoji} {label}
                 </button>
@@ -537,7 +530,6 @@ export default function PasoProductos() {
             <div className="sm:hidden space-y-3 mb-4">
               {loading ? (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow border border-slate-200 dark:border-slate-700 p-8 text-center text-slate-400">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2" />
                   Cargando...
                 </div>
               ) : productosFiltrados.length === 0 ? (
@@ -638,7 +630,6 @@ export default function PasoProductos() {
                       {loading ? (
                         <tr>
                           <td colSpan={4} className="text-center py-12 text-slate-400">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2" />
                             Cargando...
                           </td>
                         </tr>
@@ -740,7 +731,6 @@ export default function PasoProductos() {
             onCategoriasChange={(cats) => setNumCategorias(contarCategorias(cats || []))}
           />
         )}
-        {vista === "bodegas" && <BodegasAdminPanel />}
       </div>
     </div>
   );

@@ -218,20 +218,6 @@ export default function ConfigPage() {
     updateTheme(updated);
   };
 
-  const handleQuickThemeSwitch = (themeType: 'light' | 'dark') => {
-    if (!themeConfig) return;
-    
-    // Solo cambiar el tema activo, preservar los colores personalizados
-    const updated = {
-      ...themeConfig,
-      currentTheme: themeType // Solo cambiar el tema activo, no sobrescribir colores
-    };
-    
-    updateTheme(updated);
-    setMessage(`✓ Cambiado a tema ${themeType === 'light' ? 'claro' : 'oscuro'}`);
-    setTimeout(() => setMessage(""), 2000);
-  };
-
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -334,34 +320,7 @@ export default function ConfigPage() {
   if (!usuario || !currentColors) {
     return (
       <div className="flex items-center justify-center h-screen p-4" style={{ backgroundColor: currentColors?.bgPrimary || '#f3f4f6' }}>
-        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full max-w-md">
-            {/* Botones de selección de tema */}
-            <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1 w-full sm:w-auto justify-center">
-              <button
-                onClick={() => handleQuickThemeSwitch('light')}
-                className={`flex-1 sm:flex-none px-3 py-2 rounded-md text-sm font-medium transition-all ${
-                  themeConfig?.currentTheme === 'light'
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                }`}
-                title="Cambiar a tema claro"
-              >
-                <span className="hidden sm:inline">☀️ Claro</span>
-                <span className="sm:hidden">☀️</span>
-              </button>
-              <button
-                onClick={() => handleQuickThemeSwitch('dark')}
-                className={`flex-1 sm:flex-none px-3 py-2 rounded-md text-sm font-medium transition-all ${
-                  themeConfig?.currentTheme === 'dark'
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                }`}
-                title="Cambiar a tema oscuro"
-              >
-                <span className="hidden sm:inline">🌙 Oscuro</span>
-                <span className="sm:hidden">🌙</span>
-              </button>
-            </div>
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full max-w-md justify-center">
             <Link
               href={routes.base}
               className="px-4 py-2 rounded-lg font-medium transition-all w-full sm:w-auto text-center"
@@ -388,34 +347,7 @@ export default function ConfigPage() {
               Gestiona tu tienda y preferencias
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto">
-            {/* Botones de selección de tema */}
-            <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1 w-full sm:w-auto justify-center">
-              <button
-                onClick={() => handleQuickThemeSwitch('light')}
-                className={`flex-1 sm:flex-none px-3 py-2 rounded-md text-sm font-medium transition-all ${
-                  themeConfig?.currentTheme === 'light'
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                }`}
-                title="Cambiar a tema claro"
-              >
-                <span className="hidden sm:inline">☀️ Claro</span>
-                <span className="sm:hidden">☀️</span>
-              </button>
-              <button
-                onClick={() => handleQuickThemeSwitch('dark')}
-                className={`flex-1 sm:flex-none px-3 py-2 rounded-md text-sm font-medium transition-all ${
-                  themeConfig?.currentTheme === 'dark'
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                }`}
-                title="Cambiar a tema oscuro"
-              >
-                <span className="hidden sm:inline">🌙 Oscuro</span>
-                <span className="sm:hidden">🌙</span>
-              </button>
-            </div>
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto justify-center">
             <Link
               href={routes.base}
               className="px-4 py-2 rounded-lg font-medium transition-all w-full sm:w-auto text-center justify-center"

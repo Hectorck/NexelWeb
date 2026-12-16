@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthContext";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "./firebase";
@@ -67,6 +68,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { usuario } = useAuth();
+  const pathname = usePathname();
   const [themeConfig, setThemeConfig] = useState<ThemeConfig | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -111,7 +113,26 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  const currentColors = themeConfig ? themeConfig[themeConfig.currentTheme] : null;
+  // El flujo de creación de demos siempre usa tema oscuro
+  const esFlujoDemo =
+    pathname?.startsWith("/mi-tienda/pasos") ||
+    pathname === "/mi-tienda/config" ||
+    (pathname?.startsWith("/mi-tienda") && usuario?.role === "pre-cliente");
+
+  const currentColors = themeConfig
+    ? esFlujoDemo
+      ? themeConfig.dark ?? DEFAULT_DARK_THEME
+      : themeConfig[themeConfig.currentTheme]
+    : esFlujoDemo
+      ? DEFAULT_DARK_THEME
+      : null;
+
+  // Activar las variantes `dark:` de Tailwind solo en el flujo de demos,
+  // para que todo el configurador se vea oscuro de forma consistente
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.classList.toggle("dark", !!esFlujoDemo);
+  }, [esFlujoDemo]);
 
   return (
     <ThemeContext.Provider value={{ themeConfig, updateTheme, currentColors, loading }}>

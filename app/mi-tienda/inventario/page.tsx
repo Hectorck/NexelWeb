@@ -3,7 +3,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import type { Producto } from "@/lib/productos-db";
 import CategoriasAdminPanel from "./CategoriasAdminPanel";
 import MarcasAdminPanel from "./MarcasAdminPanel";
-import BodegasAdminPanel from "./BodegasAdminPanel";
 import ProductoFormModal from "./ProductoFormModal";
 import {
   crearProducto,
@@ -13,10 +12,9 @@ import {
 import { obtenerProductosUsuario, obtenerTiendasUsuario } from "@/lib/firebaseService";
 import { useAuth } from "@/lib/AuthContext";
 import { useTheme } from "@/lib/ThemeContext";
-import { crearBodegaDefaultUsuario } from "@/lib/bodegas-db";
 
 type FiltroStock = "todos" | "con-stock" | "poco-stock" | "sin-stock";
-type Vista = "productos" | "marcas" | "categorias" | "bodegas";
+type Vista = "productos" | "marcas" | "categorias";
 
 export default function AdminInventario() {
   const { usuario } = useAuth();
@@ -64,7 +62,6 @@ export default function AdminInventario() {
 
   useEffect(() => {
     if (!usuario?.uid) return;
-    crearBodegaDefaultUsuario(usuario.uid).catch(console.error);
     cargarProductos();
   }, [usuario?.uid]);
 
@@ -75,10 +72,7 @@ export default function AdminInventario() {
   if (!usuario || !currentColors) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: currentColors?.bgPrimary || "#0f172a" }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4" />
-          <p style={{ color: currentColors?.textSecondary || "#64748b" }}>Cargando...</p>
-        </div>
+        <p style={{ color: currentColors?.textSecondary || "#64748b" }}>Cargando...</p>
       </div>
     );
   }
@@ -124,7 +118,6 @@ export default function AdminInventario() {
     { key: "productos", label: "Productos", emoji: "📦" },
     { key: "marcas", label: "Marcas", emoji: "🏷️" },
     { key: "categorias", label: "Categorías", emoji: "🗂️" },
-    { key: "bodegas", label: "Bodegas", emoji: "🏠" },
   ];
 
   const badgeStock = (stock: number) => {
@@ -170,7 +163,7 @@ export default function AdminInventario() {
       <div className="flex-1 w-full max-w-5xl mx-auto py-4 sm:py-6 px-3 sm:px-4 pb-28">
 
         {/* NAV — 2x2 en móvil, fila en desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5">
           {navItems.map(({ key, label, emoji }) => {
             const isActive = vista === key;
             return (
@@ -182,11 +175,12 @@ export default function AdminInventario() {
                   color: isActive ? currentColors.buttonText : currentColors.textSecondary,
                   borderColor: isActive ? currentColors.accentColor : currentColors.borderColor,
                 }}
-                className="
+                className={`
                   flex items-center justify-center gap-2
                   py-3 rounded-xl font-bold border-2 text-sm
                   transition-all
-                "
+                  ${key === "productos" ? "col-span-2 sm:col-span-1" : ""}
+                `}
               >
                 {emoji} {label}
               </button>
@@ -310,7 +304,6 @@ export default function AdminInventario() {
                       {loading ? (
                         <tr>
                           <td colSpan={4} className="text-center py-12 text-slate-400">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2" />
                             Cargando...
                           </td>
                         </tr>
@@ -377,7 +370,6 @@ export default function AdminInventario() {
 
         {vista === "marcas" && <MarcasAdminPanel usuarioId={usuario!.uid} />}
         {vista === "categorias" && <CategoriasAdminPanel usuarioId={usuario!.uid} tiendaId={tiendaId} />}
-        {vista === "bodegas" && <BodegasAdminPanel />}
       </div>
     </div>
   );

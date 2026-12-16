@@ -77,7 +77,7 @@ export default function DemoProductoDetallePage({
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: diseno.colorFondo }}>
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+        <p style={{ color: diseno.colorTexto }}>Cargando...</p>
       </div>
     );
   }

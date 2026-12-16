@@ -244,9 +244,8 @@ export default function CartPage() {
 							{carrito.length > 0 && (
 								<>
 									{tiendaLoading ? (
-										<div className="text-center py-2">
-											<span className="material-icons-round animate-spin">refresh</span>
-											<span className="ml-2">Cargando...</span>
+										<div className="text-center py-2 text-sm opacity-70">
+											Cargando...
 										</div>
 									) : redesSociales?.whatsapp ? (
 										<button

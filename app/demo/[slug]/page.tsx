@@ -126,6 +126,21 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
     }
   };
 
+  // Registrar visita una sola vez por sesión de navegador
+  useEffect(() => {
+    if (!tienda?.id) return;
+    const key = `demo-visita-${slug}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {}
+    fetch("/api/demo/visita", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+    }).catch(() => {});
+  }, [tienda?.id, slug]);
+
   // Orden de productos: destacados primero, luego el orden manual
   // guardado en la tienda (si existe), el resto al final
   const ordenProductos = tienda?.ordenProductos || [];
@@ -303,10 +318,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: diseno.colorFondo }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p style={{ color: diseno.colorTexto }}>Cargando...</p>
-        </div>
+        <p style={{ color: diseno.colorTexto }}>Cargando...</p>
       </div>
     );
   }
