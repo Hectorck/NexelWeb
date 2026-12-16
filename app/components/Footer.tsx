@@ -77,7 +77,12 @@ export default function Footer() {
       </div>
 
       <div className={styles['footer-bottom']}>
-        <p>© 2026 Nexel. Todos los derechos reservados.</p>
+        <p>
+          © 2026 Nexel. Todos los derechos reservados.{" "}
+          <Link href="/politica-privacidad" className="underline hover:opacity-80 transition">
+            Política de privacidad
+          </Link>
+        </p>
       </div>
     </footer>
   );
