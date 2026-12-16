@@ -45,7 +45,7 @@ export default function MarcasAdminPanel({ usuarioId }: { usuarioId: string }) {
         }}
         className="text-xl font-bold mb-4"
       >Gestión de Marcas</h2>
-      <div className="flex gap-2 mb-4">
+      <div className="flex flex-wrap gap-2 mb-4">
         <input
           type="text"
           style={{
@@ -53,7 +53,7 @@ export default function MarcasAdminPanel({ usuarioId }: { usuarioId: string }) {
             borderColor: currentColors.borderColor,
             color: currentColors.textPrimary,
           }}
-          className="flex-1 border rounded px-3 py-2"
+          className="flex-1 min-w-[140px] border rounded px-3 py-2"
           placeholder="Nueva marca..."
           value={nuevaMarca}
           onChange={e => setNuevaMarca(e.target.value)}
@@ -63,7 +63,7 @@ export default function MarcasAdminPanel({ usuarioId }: { usuarioId: string }) {
             backgroundColor: currentColors.accentColor,
             color: currentColors.buttonText,
           }}
-          className="px-4 py-2 rounded font-bold"
+          className="px-4 py-2 rounded font-bold whitespace-nowrap"
           onClick={agregarMarca}
           disabled={loading}
         >
@@ -72,19 +72,19 @@ export default function MarcasAdminPanel({ usuarioId }: { usuarioId: string }) {
       </div>
       <ul className="divide-y" style={{ borderColor: currentColors.borderColor }}>
         {marcas.map(marca => (
-          <li key={marca.id} className="py-2 flex items-center justify-between">
+          <li key={marca.id} className="py-2 flex items-center justify-between gap-2">
             <span 
               style={{
                 color: currentColors.textPrimary,
               }}
-              className="font-semibold"
+              className="font-semibold min-w-0 truncate"
             >{marca.nombre}</span>
             <button
               style={{
                 backgroundColor: currentColors.bgPrimary === '#ffffff' ? '#fef2f2' : 'rgba(239, 68, 68, 0.1)',
                 color: '#ef4444',
               }}
-              className="text-xs px-2 py-1 rounded hover:opacity-80"
+              className="text-xs px-2 py-1 rounded hover:opacity-80 flex-shrink-0"
               onClick={() => eliminarMarca(marca.id)}
             >
               Eliminar

@@ -18,7 +18,7 @@ export interface Usuario {
 }
 
 export interface PreCliente {
-  uid: string;
+  uid?: string;
   email: string;
   emailNormalizado?: string;
   nombre: string;
@@ -30,6 +30,10 @@ export interface PreCliente {
   fechaRegistro?: Date;
   notas?: string;
   tiendaId?: string; // Se asigna después de registrarse
+  // Nuevos campos para el sistema de demos
+  requiereAcompanamiento?: boolean;
+  fechaSesionAgendada?: Date;
+  linkSesionMeet?: string;
 }
 
 export interface Cliente {
@@ -55,6 +59,8 @@ export interface Tienda {
   nombre: string;
   descripcion: string;
   logo?: string;
+  logoTexto?: string; // Texto alternativo para el logo
+  slug?: string; // Slug para URL pública /demo/[slug]
   dominio?: string; // ej: mitienda.nexel.com
   estado: StoreStatus;
   plan: "demo" | "basico" | "profesional" | "empresarial";
@@ -62,19 +68,57 @@ export interface Tienda {
   productos: number; // cantidad actual
   fechaCreacion: Date;
   fechaActualizacion: Date;
+  telefono?: string; // Teléfono único para toda la tienda
+  publicado?: boolean; // Indica si la demo está publicada
   tema?: {
     colorPrimario: string;
     colorSecundario: string;
   };
+  diseño?: TiendaDiseño;
+  vistaPrevia?: VistaPreviaConfig;
+  pasosCompletados?: PasoDemo[]; // Pasos completados del flujo de demo
   redesSociales?: {
     facebook?: string;
     instagram?: string;
     twitter?: string;
     linkedin?: string;
     youtube?: string;
+    tiktok?: string;
     whatsapp?: string;
     email?: string;
     website?: string;
+  };
+  horario?: string; // Horario de atención en texto libre
+  ubicacion?: {
+    lat: number;
+    lng: number;
+    direccion?: string;
+  };
+  ordenProductos?: string[]; // IDs de productos en el orden elegido para la demo
+}
+
+export type PasoDemo = "configuracion" | "productos" | "diseno" | "vistaPrevia" | "publicar";
+
+export interface TiendaDiseño {
+  colorFondo?: string;
+  colorTexto?: string;
+  colorProductoCard?: string;
+  filtrosHabilitados: {
+    busquedaNombre: boolean;
+    filtroPrecio: boolean;
+    filtroCategorias: boolean;
+    filtroOrden: boolean;
+  };
+}
+
+export interface VistaPreviaConfig {
+  dispositivo: "movil" | "laptop";
+  movil: {
+    ordenComponentes: ("inicio" | "categorias" | "busqueda" | "cart")[];
+  };
+  laptop: {
+    productosPorFila: number;
+    ordenNavbar: ("logo" | "opciones" | "busqueda-cart")[];
   };
 }
 

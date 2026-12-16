@@ -81,7 +81,7 @@ export default function BodegasAdminPanel() {
   return (
     <div className="w-full">
       {/* Encabezado */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center gap-2 mb-6 flex-wrap">
         <h2 
           style={{
             color: currentColors.textPrimary,
@@ -243,14 +243,14 @@ export default function BodegasAdminPanel() {
                 backgroundColor: currentColors.bgPrimary === '#ffffff' ? '#ffffff' : currentColors.bgSecondary,
                 borderColor: currentColors.borderColor,
               }}
-              className="p-4 rounded-lg border flex justify-between items-center"
+              className="p-4 rounded-lg border flex justify-between items-center gap-2"
             >
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <h3 
                   style={{
                     color: currentColors.textPrimary,
                   }}
-                  className="font-bold"
+                  className="font-bold truncate"
                 >
                   {bodega.nombre}
                   {bodega.id === "technothings" && (
@@ -274,7 +274,7 @@ export default function BodegasAdminPanel() {
                   Entrega: {bodega.tiempoEntrega} horas laborales
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-shrink-0">
                 {bodega.id !== "technothings" && (
                   <>
                     <button

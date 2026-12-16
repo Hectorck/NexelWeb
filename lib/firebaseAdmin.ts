@@ -17,11 +17,24 @@ if (!admin.apps.length) {
       }),
     });
   } else {
-    // Development environment - use application default credentials
+    // Development environment - use application default credentials with a warning
+    console.warn("⚠️ Firebase Admin SDK: No service account credentials found. Using project ID from environment.");
     admin.initializeApp({
-      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "nexel-web",
+      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "nexelec-9d5c1",
     });
   }
 }
 
 export const adminDb = admin.firestore();
+
+// Configure settings - only in development and only once
+if (process.env.NODE_ENV === "development" && !adminDb._settings) {
+  try {
+    adminDb.settings({
+      ignoreUndefinedProperties: true,
+    });
+  } catch (e) {
+    // Ignore if settings already applied
+    console.warn("Firestore settings already applied");
+  }
+}

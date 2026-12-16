@@ -64,20 +64,10 @@ export default function RootLayout({
         <meta name="language" content="es" />
         <meta name="revisit-after" content="7 days" />
         
-        {/* Icon fonts — carga diferida para no bloquear el render */}
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" media="print" data-deferred />
-        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" media="print" data-deferred />
-        <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" media="print" data-deferred />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('tecno-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
-          }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.querySelectorAll('link[data-deferred]').forEach(function(l){l.addEventListener('load',function(){l.media='all'})})`,
-          }}
-        />
+        {/* Icon fonts */}
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
         
         {/* Favicon */}
         <link rel="icon" type="image/x-icon" href="/img/nl.png" />

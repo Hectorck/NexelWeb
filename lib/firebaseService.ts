@@ -138,16 +138,11 @@ export const registrarUsuario = async (
 ): Promise<Usuario> => {
   const emailNormalizado = normalizarEmail(email);
   const invitacion = await resolverRolDesdePreClientes(emailNormalizado);
-  const roleResuelto = invitacion.role || role;
+  let roleResuelto = invitacion.role || role;
 
+  // SIN RESTRICCIÓN: Si no hay invitación y no se especifica rol, asignar pre-cliente por defecto
   if (!roleResuelto) {
-    throw new Error("Este email no está autorizado para registrarse");
-  }
-
-  // Primero verificar si el email está en la lista de permitidos
-  const permitido = await verificarEmailPermitido(emailNormalizado, roleResuelto);
-  if (!permitido) {
-    throw new Error("Este email no está autorizado para registrarse");
+    roleResuelto = "pre-cliente";
   }
 
   // Crear usuario en Firebase Auth
@@ -172,6 +167,17 @@ export const registrarUsuario = async (
   };
 
   await setDoc(doc(db, "usuarios", uid), usuario);
+
+  // Si no existe pre-cliente, crear uno automáticamente
+  if (!invitacion.preCliente && roleResuelto === "pre-cliente") {
+    await crearPreCliente({
+      uid,
+      email: emailNormalizado,
+      nombre,
+      apellido,
+      estado: "aprobado",
+    });
+  }
 
   if (invitacion.preCliente) {
     await updateDoc(doc(db, "pre-clientes", invitacion.preCliente.id), {

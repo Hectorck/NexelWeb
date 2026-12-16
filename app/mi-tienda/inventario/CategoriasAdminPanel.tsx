@@ -88,7 +88,7 @@ function moveCategoria(categorias: Categoria[], sourcePath: number[], destPath: 
   return copy;
 }
 
-export default function CategoriasAdminPanel({ onCategoriasChange, usuarioId, tiendaId }: { onCategoriasChange?: (cats: Categoria[]) => void; usuarioId: string; tiendaId?: string }) {
+export default function CategoriasAdminPanel({ onCategoriasChange, usuarioId, tiendaId, simple = false }: { onCategoriasChange?: (cats: Categoria[]) => void; usuarioId: string; tiendaId?: string; simple?: boolean }) {
   const { currentColors } = useTheme();
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [nuevaCategoria, setNuevaCategoria] = useState("");
@@ -315,7 +315,7 @@ export default function CategoriasAdminPanel({ onCategoriasChange, usuarioId, ti
               ) : (
                 <>
                   <span 
-                    className="font-semibold flex-1"
+                    className="font-semibold flex-1 min-w-0 truncate"
                     style={{ color: currentColors?.textPrimary || '#000000' }}
                   >
                     {cat.nombre}
@@ -343,7 +343,7 @@ export default function CategoriasAdminPanel({ onCategoriasChange, usuarioId, ti
                   >
                     ×
                   </button>
-                  {nivel < 3 && (
+                  {!simple && nivel < 3 && (
                     <button
                       className="text-xs px-2 py-1 rounded flex-shrink-0"
                       style={{
@@ -396,13 +396,13 @@ export default function CategoriasAdminPanel({ onCategoriasChange, usuarioId, ti
         className="text-sm mb-4"
         style={{ color: currentColors?.textSecondary || '#6b7280' }}
       >
-        Arrastra las categorías para reordenarlas. Las subcategorías solo pueden moverse dentro de su categoría padre. Haz clic en el botón ✎ para editar nombres.
+        Crea y arrastra las categorías a tu conveniencia.
       </p>
       
       <div className="flex gap-2 mb-4 flex-wrap">
         <input
           type="text"
-          className="flex-1 border rounded px-3 py-2 min-w-[200px]"
+          className="flex-1 min-w-[160px] border rounded px-3 py-2"
           style={{
             backgroundColor: currentColors?.bgPrimary || '#ffffff',
             borderColor: currentColors?.borderColor || '#d1d5db',
@@ -415,7 +415,7 @@ export default function CategoriasAdminPanel({ onCategoriasChange, usuarioId, ti
         />
         <input
           type="text"
-          className="w-32 border rounded px-3 py-2"
+          className="w-full sm:w-32 border rounded px-3 py-2"
           style={{
             backgroundColor: currentColors?.bgPrimary || '#ffffff',
             borderColor: currentColors?.borderColor || '#d1d5db',

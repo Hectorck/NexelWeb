@@ -159,12 +159,11 @@ export default function ConfigPage() {
         limites
       );
       
-      setMessage("✓ Tienda creada correctamente");
-      setTiendaForm({ nombre: "", descripcion: "" });
-      setShowCreateTienda(false);
-      await cargarTiendas();
-      setTimeout(() => setMessage(""), 3000);
+      // Recarga completa para que el layout de pasos detecte la
+      // nueva tienda y cargue el tiendaId en PasosProvider
+      window.location.href = "/mi-tienda/pasos/configuracion";
     } catch (error) {
+      console.error("Error creando tienda:", error);
       setMessage("✗ Error al crear tienda");
     } finally {
       setTiendaSaving(false);

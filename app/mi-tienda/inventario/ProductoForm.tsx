@@ -484,7 +484,7 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
               className="w-2 h-2 rounded-full inline-block"
               style={{ backgroundColor: '#16a34a' }}
             ></span> 
-            Marca
+            Marca (opcional)
           </span>
           <select 
             className="rounded-lg px-3 py-2 text-lg font-semibold"
@@ -494,10 +494,9 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
               color: currentColors?.textPrimary || '#1e293b'
             }}
             value={marca} 
-            onChange={e => setMarca(e.target.value)} 
-            required
+            onChange={e => setMarca(e.target.value)}
           >
-            <option value="">Selecciona</option>
+            <option value="">Sin marca</option>
             {marcas.map(m => <option key={m.id} value={m.nombre}>{m.nombre}</option>)}
           </select>
         </label>

@@ -13,9 +13,9 @@ export default function MiTiendaFallback() {
   useEffect(() => {
     const redirectToTienda = async () => {
       if (loading || redirecting) return;
-      
+
       setRedirecting(true);
-      
+
       try {
         if (!usuario) {
           router.push('/login');
@@ -29,21 +29,12 @@ export default function MiTiendaFallback() {
 
         // Obtener tiendas del usuario de forma optimizada
         const tiendas = await obtenerTiendasUsuario(usuario.uid);
-        
+
         if (tiendas && tiendas.length > 0) {
-          // Redirigir inmediatamente a la primera tienda
-          const tienda = tiendas[0];
-          const tiendaSlug = tienda.nombre
-            .toLowerCase()
-            .replace(/[^a-z0-9\s-]/g, '')
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-')
-            .trim();
-          
-          // Redirección inmediata sin delays
-          window.location.href = `/${tiendaSlug}`;
+          // Redirigir al sistema de pasos
+          router.push('/mi-tienda/pasos');
         } else {
-          // Si no tiene tiendas, ir a config
+          // Si no tiene tiendas, ir a config para crear
           router.push('/mi-tienda/config');
         }
       } catch (error) {
