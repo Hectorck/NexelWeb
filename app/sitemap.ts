@@ -4,12 +4,13 @@ import { getPublishedBlogSlugsServer } from "../lib/blogs-db-server";
 import { SITE_URL } from "../lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = SITE_URL.endsWith('/') ? SITE_URL : `${SITE_URL}/`;
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/proyectos`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/servicios`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/blogs`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/pages/aboutus`, changeFrequency: "monthly", priority: 0.5 },
+    { url: baseUrl, changeFrequency: "weekly", priority: 1 },
+    { url: `${baseUrl}proyectos/`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}servicios/`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}blogs/`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${baseUrl}pages/aboutus/`, changeFrequency: "monthly", priority: 0.5 },
   ];
 
   let portfolioRoutes: MetadataRoute.Sitemap = [];
@@ -17,12 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { projects, services } = await getPortfolioSlugsServer();
     portfolioRoutes = [
       ...projects.map((slug) => ({
-        url: `${SITE_URL}/proyectos/${slug}`,
+        url: `${baseUrl}proyectos/${slug}/`,
         changeFrequency: "monthly" as const,
         priority: 0.8,
       })),
       ...services.map((slug) => ({
-        url: `${SITE_URL}/servicios/${slug}`,
+        url: `${baseUrl}servicios/${slug}/`,
         changeFrequency: "monthly" as const,
         priority: 0.8,
       })),
@@ -35,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const slugs = await getPublishedBlogSlugsServer();
     blogRoutes = slugs.map((slug) => ({
-      url: `${SITE_URL}/blogs/${slug}`,
+      url: `${baseUrl}blogs/${slug}/`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));
