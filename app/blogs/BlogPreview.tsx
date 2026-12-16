@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import WhatsappIcon from "@/app/components/WhatsappIcon";
 import type { Blog, BlogBlock } from "@/lib/blog-types";
+import { analyticsEvents } from "@/lib/analytics";
 
 export type BlogPreviewProps = {
   blog: Blog;
@@ -21,7 +22,7 @@ function renderInline(text: string): React.ReactNode[] {
   );
 }
 
-function renderBlock(block: BlogBlock, index: number) {
+function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
   if (block.type === "subtitle") {
     const style: React.CSSProperties = {
       color: block.style?.color,
@@ -139,6 +140,7 @@ function renderBlock(block: BlogBlock, index: number) {
             rel="noopener noreferrer"
             className={className}
             style={style}
+            onClick={() => analyticsEvents.whatsappClick(`blog_preview_${blogTitle}`)}
           >
             {content}
           </a>
@@ -189,7 +191,7 @@ export default function BlogPreview({ blog, device }: BlogPreviewProps) {
 
       <section className="prose prose-sm md:prose-base dark:prose-invert max-w-none">
         {Array.isArray(blog.blocks) && blog.blocks.length > 0 ? (
-          blog.blocks.map(renderBlock)
+          blog.blocks.map((block, index) => renderBlock(block, index, blog.title || "unknown"))
         ) : (
           <div className="text-center py-12">
             <p className="text-slate-500 dark:text-slate-400">

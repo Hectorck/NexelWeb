@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import styles from '@/app/styles/footer.module.css';
 import { useAuth } from '@/lib/AuthContext';
+import { analyticsEvents } from '@/lib/analytics';
 
 export default function Footer() {
   const { usuario } = useAuth();
@@ -27,7 +28,10 @@ export default function Footer() {
                 <li><Link href="/mi-tienda/inventario">Inventario</Link></li>
                 <li><Link href="/mi-tienda/blogs">Crear Blogs</Link></li>
                 <li>
-                  <a href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20tu%20tienda">
+                  <a
+                    href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20tu%20tienda"
+                    onClick={() => analyticsEvents.whatsappClick('footer_authenticated')}
+                  >
                     Contacto
                   </a>
                 </li>
@@ -40,7 +44,10 @@ export default function Footer() {
                 <li><Link href="/proyectos">Proyectos</Link></li>
                 <li><Link href="/blogs">Blogs</Link></li>
                 <li>
-                  <a href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual">
+                  <a
+                    href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual"
+                    onClick={() => analyticsEvents.whatsappClick('footer_public')}
+                  >
                     WhatsApp
                   </a>
                 </li>

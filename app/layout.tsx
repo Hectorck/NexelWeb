@@ -4,6 +4,7 @@ import ConditionalHeader from "@/app/components/ConditionalHeader";
 import Footer from "@/app/components/Footer";
 import { AuthProvider } from "@/lib/AuthContext";
 import { SITE_URL } from "@/lib/site";
+import GoogleAnalytics from "@/app/components/GoogleAnalytics";
 import "./globals.css";
 
 const geist = Geist({
@@ -83,6 +84,7 @@ export default function RootLayout({
       </head>
       <body className={`${geist.variable} ${geistMono.variable} ${audiowide.variable} ${poppins.variable}`} suppressHydrationWarning>
         <AuthProvider>
+          <GoogleAnalytics />
           <ConditionalHeader />
           {children}
           <Footer />

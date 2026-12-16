@@ -5,6 +5,7 @@ import Link from 'next/link';
 import styles from '@/app/styles/home.module.css';
 import type { Project } from '@/lib/portfolio-types';
 import WhatsappIcon from './WhatsappIcon';
+import { analyticsEvents } from '@/lib/analytics';
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -153,6 +154,7 @@ export default function Home({ projects = [] }: { projects?: Project[] }) {
               href="https://wa.me/593963328168?text=¡Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual%20🚀"
               target="_blank"
               className={styles['cta-whatsapp']}
+              onClick={() => analyticsEvents.whatsappClick('home_admin_view')}
             >
               <WhatsappIcon size={17} /> Habla con nosotros
             </a>

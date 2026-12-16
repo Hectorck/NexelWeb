@@ -10,6 +10,7 @@ import {
 import { SITE_URL } from "../../../lib/site";
 import PortfolioDetailShell from "../../components/PortfolioDetailShell";
 import WhatsappIcon from "../../components/WhatsappIcon";
+import BlogWhatsappButton from "../../components/BlogWhatsappButton";
 
 export const revalidate = 3600;
 
@@ -273,16 +274,14 @@ export default async function BlogPage({ params }: Props) {
                       };
                       if (block.action === "whatsapp" && block.whatsappPhone) {
                         return (
-                          <a
-                            href={`https://wa.me/${block.whatsappPhone}?text=${encodeURIComponent(block.whatsappMessage || "")}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <BlogWhatsappButton
+                            phone={block.whatsappPhone}
+                            message={block.whatsappMessage || ""}
+                            label={block.label}
                             className="pd-btn"
                             style={btnStyle}
-                          >
-                            <WhatsappIcon size={20} />
-                            {block.label}
-                          </a>
+                            blogTitle={blog.title}
+                          />
                         );
                       }
                       if (block.action === "link" && block.url) {

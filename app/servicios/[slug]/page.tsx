@@ -6,6 +6,7 @@ import { SITE_URL } from "../../../lib/site";
 import PortfolioSections from "../../components/PortfolioSections";
 import PortfolioDetailShell from "../../components/PortfolioDetailShell";
 import WhatsappIcon from "../../components/WhatsappIcon";
+import ServiceWhatsappButton from "../../components/ServiceWhatsappButton";
 
 export const revalidate = 3600;
 
@@ -120,15 +121,10 @@ export default async function ServicioPage({ params }: Props) {
             Contáctanos para comenzar tu proyecto
           </p>
           <div style={{ marginTop: "36px", display: "flex", justifyContent: "center" }}>
-            <a
-              href={`https://wa.me/593963328168?text=${encodeURIComponent(`Hola! Estoy interesado en el servicio de ${servicio.title}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <ServiceWhatsappButton
+              serviceTitle={servicio.title}
               className="pd-btn"
-            >
-              <WhatsappIcon />
-              Solicitar cotización
-            </a>
+            />
           </div>
         </div>
       </section>

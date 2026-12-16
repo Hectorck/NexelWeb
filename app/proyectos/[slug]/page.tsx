@@ -7,6 +7,7 @@ import { SITE_URL } from "../../../lib/site";
 import PortfolioSections from "../../components/PortfolioSections";
 import PortfolioDetailShell from "../../components/PortfolioDetailShell";
 import WhatsappIcon from "../../components/WhatsappIcon";
+import ProjectWhatsappButton from "../../components/ProjectWhatsappButton";
 
 export const revalidate = 3600;
 
@@ -167,15 +168,10 @@ export default async function ProjectPage({ params }: Props) {
                 <span className="material-icons-round" style={{ fontSize: "18px" }}>open_in_new</span>
                 Ver proyecto en vivo
               </a>
-              <a
-                href={`https://wa.me/593963328168?text=${encodeURIComponent(`Hola! Vi el proyecto ${project.name} y me interesa`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <ProjectWhatsappButton
+                projectName={project.name}
                 className="pd-btn"
-              >
-                <WhatsappIcon />
-                Hablemos
-              </a>
+              />
             </div>
           </div>
         </section>

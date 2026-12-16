@@ -9,6 +9,7 @@ import type {
 } from "../../lib/portfolio-types";
 import { obtenerProyectos } from "../../lib/portfolio-db";
 import { PORTFOLIO_DETAIL_STYLES } from "./portfolio-detail-styles";
+import { analyticsEvents } from "@/lib/analytics";
 
 const WHATSAPP_NUMBER = "593963328168";
 
@@ -132,20 +133,27 @@ function Section({
 
 /* ───────── piezas compartidas ───────── */
 
-function CtaButton({ section }: { section: PortfolioPageSection }) {
+function CtaButton({ section, location = "portfolio_section" }: { section: PortfolioPageSection; location?: string }) {
   const href = ctaHref(section);
   if (!href || !section.ctaLabel) return null;
   const isExternal = !href.startsWith("/");
+  const isWhatsapp = section.ctaWhatsapp !== false;
   const inner = (
     <>
-      {section.ctaWhatsapp !== false ? <WhatsappIcon /> : null}
+      {isWhatsapp ? <WhatsappIcon /> : null}
       {section.ctaLabel}
       {section.ctaWhatsapp === false ? <ArrowIcon /> : null}
     </>
   );
   if (isExternal) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="pd-btn">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="pd-btn"
+        onClick={() => isWhatsapp && analyticsEvents.whatsappClick(location)}
+      >
         {inner}
       </a>
     );

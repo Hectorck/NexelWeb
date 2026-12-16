@@ -4,6 +4,7 @@ import { getServiciosPublicadosServer } from "../../lib/portfolio-db-server";
 import { SITE_URL } from "../../lib/site";
 import { PORTFOLIO_DETAIL_STYLES } from "../components/portfolio-detail-styles";
 import WhatsappIcon from "../components/WhatsappIcon";
+import GenericWhatsappButton from "../components/GenericWhatsappButton";
 
 export const revalidate = 3600;
 
@@ -124,16 +125,13 @@ export default async function ServiciosPage() {
               <p className="pd-lead" style={{ marginBottom: "8px" }}>
                 Estamos preparando nuestros servicios. Mientras tanto, escríbenos por WhatsApp.
               </p>
-              <a
-                href="https://wa.me/593963328168?text=Hola!%20Quiero%20información%20sobre%20sus%20servicios"
-                target="_blank"
-                rel="noopener noreferrer"
+              <GenericWhatsappButton
+                message="Hola! Quiero información sobre sus servicios"
+                buttonText="Contáctanos"
                 className="pd-btn"
                 style={{ marginTop: "16px" }}
-              >
-                <WhatsappIcon />
-                Contáctanos
-              </a>
+                location="services_empty"
+              />
             </div>
           )}
         </section>
@@ -146,15 +144,12 @@ export default async function ServiciosPage() {
               Cuéntanos tu idea y te proponemos la solución ideal para tu negocio.
             </p>
             <div style={{ marginTop: "36px", display: "flex", justifyContent: "center" }}>
-              <a
-                href="https://wa.me/593963328168?text=Hola!%20Quiero%20una%20cotización%20para%20un%20proyecto"
-                target="_blank"
-                rel="noopener noreferrer"
+              <GenericWhatsappButton
+                message="Hola! Quiero una cotización para un proyecto"
+                buttonText="Solicitar cotización"
                 className="pd-btn"
-              >
-                <WhatsappIcon />
-                Solicitar cotización
-              </a>
+                location="services_cta"
+              />
             </div>
           </div>
         </section>
