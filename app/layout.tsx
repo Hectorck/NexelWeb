@@ -34,18 +34,18 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Nexel | Tiendas virtuales, marketplaces y desarrollo web en Ecuador",
-    template: "%s | Nexel",
+    default: "Nexelworks | Tiendas virtuales, marketplaces y desarrollo web en Ecuador",
+    template: "%s | Nexelworks",
   },
   description:
-    "Nexel crea tiendas online, marketplaces, landing pages y sistemas web personalizados para emprendedores y empresas en Ecuador.",
+    "En Nexelworks desarrollamos páginas web, tiendas virtuales y marketplaces en Ecuador. Creamos soluciones digitales para impulsar tu negocio y aumentar tus ventas.",
   keywords: "tienda virtual, e-commerce, marketplace, tienda online, desarrollo web, diseño web Ecuador",
   authors: [{ name: "Nexel_ec25" }],
   openGraph: {
-    siteName: "Nexel",
+    siteName: "Nexelworks",
     locale: "es_EC",
     type: "website",
-    images: [{ url: "/img/nl.png", width: 512, height: 512, alt: "Nexel" }],
+    images: [{ url: "/img/nl.png", width: 512, height: 512, alt: "Nexelworks" }],
   },
   twitter: { card: "summary", images: ["/img/nl.png"] },
   robots: { index: true, follow: true },
