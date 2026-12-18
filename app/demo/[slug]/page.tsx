@@ -5,7 +5,7 @@ import { use } from "react";
 import Link from "next/link";
 import DemoProductoCard from "./DemoProductoCard";
 import DemoBottomBar from "./DemoBottomBar";
-import { getDemoCart } from "@/lib/demo-cart";
+import { getDemoCart, calcularPrecio } from "@/lib/demo-cart";
 
 export default function DemoPublicaPage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = use(params).slug;
@@ -18,6 +18,8 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
   const [isMobile, setIsMobile] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("");
+  const [ordenPrecio, setOrdenPrecio] = useState<"" | "asc" | "desc">("");
+  const [ordenGeneral, setOrdenGeneral] = useState<"" | "recientes" | "nombre" | "destacados">("");
   const [carritoCount, setCarritoCount] = useState(0);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [busquedaExpandida, setBusquedaExpandida] = useState(false);
@@ -190,6 +192,26 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
     return true;
   });
 
+  // Ordenamiento: precio tiene prioridad sobre el orden general
+  const productosMostrados = [...productosFiltrados].sort((a: any, b: any) => {
+    if (ordenPrecio === "asc") {
+      return calcularPrecio(a).precioFinal - calcularPrecio(b).precioFinal;
+    }
+    if (ordenPrecio === "desc") {
+      return calcularPrecio(b).precioFinal - calcularPrecio(a).precioFinal;
+    }
+    if (ordenGeneral === "recientes") {
+      return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+    }
+    if (ordenGeneral === "nombre") {
+      return (a.nombre || "").localeCompare(b.nombre || "", "es");
+    }
+    if (ordenGeneral === "destacados") {
+      return (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0);
+    }
+    return 0;
+  });
+
   const renderComponente = (item: string) => {
     switch (item) {
       case "logo":
@@ -336,40 +358,11 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
     );
   }
 
-  // Determinar qué configuración usar según el dispositivo
-  const configActiva = isMobile ? vistaPrevia.movil : vistaPrevia.laptop;
-  const componentesOrdenados = isMobile 
-    ? configActiva.ordenComponentes 
-    : configActiva.ordenNavbar;
-
-  // Distribuir componentes en zonas del navbar:
-  // inicio (izquierda): logo, inicio, categorías
-  // medio (centro): opciones, búsqueda
-  // final (derecha): búsqueda+carrito, carrito
-  const zonaDe = (item: string): "inicio" | "medio" | "final" => {
-    switch (item) {
-      case "logo":
-      case "inicio":
-      case "categorias":
-        return "inicio";
-      case "opciones":
-      case "busqueda":
-        return "medio";
-      case "busqueda-cart":
-      case "cart":
-      default:
-        return "final";
-    }
-  };
-
-  const zonas: Record<"inicio" | "medio" | "final", string[]> = {
-    inicio: [],
-    medio: [],
-    final: [],
-  };
-  (componentesOrdenados as string[]).forEach((item: string) => {
-    zonas[zonaDe(item)].push(item);
-  });
+  // Orden de la barra inferior móvil y del navbar de laptop (vista previa)
+  const componentesOrdenados = isMobile
+    ? vistaPrevia.movil.ordenComponentes
+    : vistaPrevia.laptop.ordenNavbar;
+  const navbarOrden = vistaPrevia.laptop.ordenNavbar as string[];
 
   return (
     <div
@@ -494,28 +487,12 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4 flex-wrap">
-                {zonas.inicio.map((item) => (
-                  <React.Fragment key={item}>
-                    {renderComponente(item)}
-                  </React.Fragment>
-                ))}
-              </div>
-              <div className="flex items-center gap-4 flex-1 justify-center px-2">
-                {zonas.medio.map((item) => (
-                  <React.Fragment key={item}>
-                    {renderComponente(item)}
-                  </React.Fragment>
-                ))}
-              </div>
-              <div className="flex items-center gap-4 flex-wrap justify-end">
-                {zonas.final.map((item) => (
-                  <React.Fragment key={item}>
-                    {renderComponente(item)}
-                  </React.Fragment>
-                ))}
-              </div>
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              {navbarOrden.map((item) => (
+                <React.Fragment key={item}>
+                  {renderComponente(item)}
+                </React.Fragment>
+              ))}
             </div>
           )}
         </div>
@@ -568,30 +545,34 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
             {diseno.filtrosHabilitados.filtroPrecio && (
               <select
                 className="px-4 py-2 rounded-lg border flex-1 min-w-[140px] sm:flex-none"
+                value={ordenPrecio}
+                onChange={(e) => setOrdenPrecio(e.target.value as "" | "asc" | "desc")}
                 style={{
                   backgroundColor: diseno.colorFondo,
                   borderColor: "rgba(0,0,0,0.2)",
                   color: diseno.colorTexto
                 }}
               >
-                <option>Filtrar por precio</option>
-                <option>Menor a mayor</option>
-                <option>Mayor a menor</option>
+                <option value="">Precio</option>
+                <option value="asc">Precio: menor a mayor</option>
+                <option value="desc">Precio: mayor a menor</option>
               </select>
             )}
             {diseno.filtrosHabilitados.filtroOrden && (
               <select
                 className="px-4 py-2 rounded-lg border flex-1 min-w-[140px] sm:flex-none"
+                value={ordenGeneral}
+                onChange={(e) => setOrdenGeneral(e.target.value as "" | "recientes" | "nombre" | "destacados")}
                 style={{
                   backgroundColor: diseno.colorFondo,
                   borderColor: "rgba(0,0,0,0.2)",
                   color: diseno.colorTexto
                 }}
               >
-                <option>Ordenar por</option>
-                <option>Más recientes</option>
-                <option>Precio: menor a mayor</option>
-                <option>Precio: mayor a menor</option>
+                <option value="">Ordenar por</option>
+                <option value="recientes">Más recientes</option>
+                <option value="nombre">Nombre A-Z</option>
+                <option value="destacados">Destacados primero</option>
               </select>
             )}
           </div>
@@ -600,7 +581,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
 
       {/* Productos */}
       <div id="productos" className="max-w-7xl mx-auto px-4 py-8 scroll-mt-4">
-        {productosFiltrados.length === 0 ? (
+        {productosMostrados.length === 0 ? (
           <div className="text-center py-12">
             <p style={{ opacity: 0.75 }}>No hay productos disponibles</p>
           </div>
@@ -611,7 +592,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
               gridTemplateColumns: `repeat(${isMobile ? 2 : vistaPrevia.laptop.productosPorFila}, 1fr)`
             }}
           >
-            {productosFiltrados.map((producto) => (
+            {productosMostrados.map((producto) => (
               <Link key={producto.id} href={`/demo/${slug}/productos/${producto.id}`} className="block">
                 <DemoProductoCard
                   producto={producto}

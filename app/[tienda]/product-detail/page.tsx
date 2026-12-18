@@ -456,7 +456,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id?: s
             </div>
 
             {/* Descripción */}
-            {producto.descripcion && (
+            {producto.descripcion?.trim() && (
               <div 
                 style={{
                   color: currentColors.textPrimary,

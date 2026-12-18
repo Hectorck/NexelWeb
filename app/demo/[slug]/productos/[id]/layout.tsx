@@ -28,7 +28,7 @@ export async function generateMetadata({
     }
 
     const descripcion = (
-      producto.descripcion ||
+      producto.descripcion?.trim() ||
       `${producto.nombre} — disponible en ${tienda.nombre}`
     ).slice(0, 160);
 

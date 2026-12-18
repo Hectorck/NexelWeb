@@ -135,7 +135,7 @@ export default function DemoProductoCard({ producto, diseno }: DemoProductoCardP
         </p>
 
         {/* Descripción corta — solo en móvil */}
-        {producto.descripcion && (
+        {producto.descripcion?.trim() && (
           <p 
             className="mt-0.5 text-xs line-clamp-2 sm:hidden"
             style={{ color: diseno.colorTexto, opacity: 0.7 }}

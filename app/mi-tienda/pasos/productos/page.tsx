@@ -132,9 +132,10 @@ export default function PasoProductos() {
   }
 
   const alternarDestacado = async (p: Producto) => {
+    const nuevoValor = !p.destacado;
     try {
-      await actualizarProducto(p.id, { destacado: !p.destacado });
-      await cargarProductos();
+      await actualizarProducto(p.id, { destacado: nuevoValor });
+      setProductos((prev) => prev.map((x) => (x.id === p.id ? { ...x, destacado: nuevoValor } : x)));
     } catch (err) {
       console.error(err);
       alert("Error al actualizar el producto");
@@ -512,12 +513,31 @@ export default function PasoProductos() {
                 try {
                   if (editData) {
                     await actualizarProducto(editData.id, data);
+                    setProductos((prev) =>
+                      prev.map((p) =>
+                        p.id === editData.id
+                          ? {
+                              ...p,
+                              ...data,
+                              precio: Number(data.precio ?? p.precio ?? 0),
+                              stock: Number(data.stock ?? p.stock ?? 0),
+                            }
+                          : p
+                      )
+                    );
                   } else {
-                    await crearProducto({ ...data, usuarioId: usuario.uid });
+                    const nuevo = await crearProducto({ ...data, usuarioId: usuario.uid });
+                    setProductos((prev) => [
+                      {
+                        ...nuevo,
+                        precio: Number(nuevo.precio ?? 0),
+                        stock: Number(nuevo.stock ?? 0),
+                      } as Producto,
+                      ...prev,
+                    ]);
                   }
                   setShowForm(false);
                   setEditData(null);
-                  await cargarProductos();
                 } catch (err) {
                   console.error(err);
                   alert("Error al guardar el producto");
@@ -590,7 +610,7 @@ export default function PasoProductos() {
                           if (!window.confirm(`¿Eliminar "${p.nombre}"?`)) return;
                           try {
                             await eliminarProducto(p.id);
-                            await cargarProductos();
+                            setProductos((prev) => prev.filter((x) => x.id !== p.id));
                           } catch (err) {
                             console.error(err);
                             alert("Error al eliminar");
@@ -678,7 +698,7 @@ export default function PasoProductos() {
                                     if (!window.confirm(`¿Eliminar "${p.nombre}"?`)) return;
                                     try {
                                       await eliminarProducto(p.id);
-                                      await cargarProductos();
+                                      setProductos((prev) => prev.filter((x) => x.id !== p.id));
                                     } catch (err) {
                                       console.error(err);
                                       alert("Error al eliminar");

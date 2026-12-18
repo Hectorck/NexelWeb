@@ -1,6 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { uploadImageAndGetUrl } from "@/lib/upload-image";
+import { comprimirImagen } from "@/lib/comprimir-imagen";
 import { obtenerCategoriasUsuario } from "@/lib/categorias-db";
 import { obtenerProductosUsuario, obtenerTiendasUsuario } from "@/lib/firebaseService";
 import { useEffect } from "react";
@@ -73,6 +74,26 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
   const [marcas, setMarcas] = useState<any[]>([]);
   const [categoryPathChanged, setCategoryPathChanged] = useState(false);
   const [draggedImageIdx, setDraggedImageIdx] = useState<number | null>(null);
+  // Caché de productos para generación de SKU (evita releer Firestore en cada cambio de categoría)
+  const productosCacheRef = useRef<any[] | null>(null);
+  // URLs de preview de imágenes nuevas, creadas una sola vez por File
+  const previewCacheRef = useRef(new Map<File, string>());
+
+  useEffect(() => {
+    return () => {
+      previewCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
+      previewCacheRef.current.clear();
+    };
+  }, []);
+
+  function getPreviewUrl(file: File): string {
+    let url = previewCacheRef.current.get(file);
+    if (!url) {
+      url = URL.createObjectURL(file);
+      previewCacheRef.current.set(file, url);
+    }
+    return url;
+  }
 
   useEffect(() => {
     if (!usuario?.uid) return;
@@ -111,6 +132,14 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
     setImagenesInput([]); // limpiar input
   }
   function handleRemoveImagen(idx: number) {
+    const img = imagenes[idx];
+    if (img instanceof File) {
+      const url = previewCacheRef.current.get(img);
+      if (url) {
+        URL.revokeObjectURL(url);
+        previewCacheRef.current.delete(img);
+      }
+    }
     setImagenes(imagenes.filter((_, i) => i !== idx));
   }
 
@@ -157,7 +186,10 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         console.error("Usuario no autenticado");
         return undefined;
       }
-      const todos = await obtenerProductosUsuario(usuario.uid);
+      if (!productosCacheRef.current) {
+        productosCacheRef.current = await obtenerProductosUsuario(usuario.uid);
+      }
+      const todos = productosCacheRef.current;
 
       // Determinar el id de la última categoría seleccionada
       const finalCategoriaId = subsubcategoria || subcategoria || categoria;
@@ -263,12 +295,13 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
           // Si es blob, ignorar (no debería ocurrir)
           return null;
         } else if (img instanceof File) {
-          // Subir archivo a Storage
-          const ext = img.name.split('.').pop();
+          // Comprimir en cliente y subir a Storage
+          const imgComprimida = await comprimirImagen(img);
+          const ext = imgComprimida.name.split('.').pop();
           const nombreArchivo = `${nombre.replace(/\s+/g, "_")}_${Date.now()}_${idx}.${ext}`;
           const path = `productos/${usuario?.uid || 'default'}/${nombreArchivo}`;
           try {
-            const url = await uploadImageAndGetUrl(img, path);
+            const url = await uploadImageAndGetUrl(imgComprimida, path);
             return url;
           } catch (err: any) {
             alert("Error subiendo imagen: " + (err?.message || err));
@@ -303,7 +336,7 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         subsubcategoria: subsubcategoriaRequired ? subsubcategoria : "",
         marca,
         imagenes: imagenesFinal,
-        descripcion,
+        descripcion: descripcion.trim() || undefined,
         caracteristicas
       });
 
@@ -543,8 +576,8 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
           </label>
         )}
         <label className="font-bold text-purple-800 dark:text-purple-200 flex flex-col gap-1">
-          <span className="mb-1 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-purple-400 inline-block"></span> Descripción</span>
-          <textarea className="input bg-white/80 border-2 border-purple-200 focus:border-purple-400 rounded-lg px-3 py-2 text-base text-slate-800 dark:text-slate-900 min-h-15" value={descripcion} onChange={e => setDescripcion(e.target.value)} required />
+          <span className="mb-1 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-purple-400 inline-block"></span> Descripción (opcional)</span>
+          <textarea className="input bg-white/80 border-2 border-purple-200 focus:border-purple-400 rounded-lg px-3 py-2 text-base text-slate-800 dark:text-slate-900 min-h-15" value={descripcion} onChange={e => setDescripcion(e.target.value)} />
         </label>
       </div>
       {/* Columna derecha: imágenes y características */}
@@ -554,7 +587,7 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
           <input type="file" multiple accept="image/*" onChange={handleAddImagen} className="file:bg-blue-600 file:text-white file:rounded-lg file:px-4 file:py-2 file:font-bold file:mr-4 border-2 border-blue-200 focus:border-blue-400 rounded-lg px-3 py-2 bg-white/80" />
         </label>
         {imagenes.map((img, idx) => {
-          const url = typeof img === "string" ? img : (img instanceof File ? URL.createObjectURL(img) : "");
+          const url = typeof img === "string" ? img : (img instanceof File ? getPreviewUrl(img) : "");
           const nombre = img instanceof File ? img.name : "Imagen existente";
           return (
             <div

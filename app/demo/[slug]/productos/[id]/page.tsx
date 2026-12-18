@@ -232,7 +232,7 @@ export default function DemoProductoDetallePage({
               {sinStock ? "Sin stock" : enCarrito ? "En el carrito — tocar para quitar" : "Añadir al carrito"}
             </button>
 
-            {producto.descripcion && (
+            {producto.descripcion?.trim() && (
               <p className="opacity-80 text-sm leading-relaxed">{producto.descripcion}</p>
             )}
 
