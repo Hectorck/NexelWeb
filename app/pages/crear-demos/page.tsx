@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import CrearDemosClient from "./CrearDemosClient";
 import { SITE_URL } from "@/lib/site";
+import { getProyectosServer } from "@/lib/portfolio-db-server";
+import type { Project } from "@/lib/portfolio-types";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Crear Demos Gratis — Visualiza tu tienda virtual con Nexel",
+  title: "Crea tu tienda virtual en Ecuador | Demo gratis",
   description:
-    "Crea una demo gratuita de tu futura tienda online. Visualiza cómo podría verse tu negocio en internet sin conocimientos técnicos. Gratis y sin compromiso.",
-  keywords:
-    "crear tienda virtual gratis, demo tienda online, visualizar ecommerce, tienda virtual Ecuador, prueba tienda online gratis, Nexel demos",
+    "Crea una demo gratis de tu tienda virtual en Ecuador. Añade tus productos, personaliza el diseño y visualiza tu negocio online antes de invertir. Sin conocimientos técnicos.",
   alternates: { canonical: `${SITE_URL}/pages/crear-demos` },
   robots: { index: true, follow: true },
   openGraph: {
-    title: "Crear Demos Gratis | Nexel",
+    title: "Crea tu tienda virtual en Ecuador | Nexel",
     description:
-      "Visualiza tu tienda virtual antes de crearla. Crea una demo gratis en minutos sin conocimientos técnicos.",
+      "Visualiza tu futura tienda online con una demo gratis. Desarrollo de tiendas virtuales para negocios en Ecuador.",
     url: `${SITE_URL}/pages/crear-demos`,
     type: "website",
     locale: "es_EC",
@@ -21,9 +23,9 @@ export const metadata: Metadata = {
     images: [{ url: `${SITE_URL}/img/nl.png`, width: 512, height: 512, alt: "Nexel" }],
   },
   twitter: {
-    card: "summary",
-    title: "Crear Demos Gratis | Nexel",
-    description: "Visualiza tu tienda virtual antes de crearla. Gratis y sin compromiso.",
+    card: "summary_large_image",
+    title: "Crea tu tienda virtual en Ecuador | Nexel",
+    description: "Crea una demo gratis de tu tienda virtual. Sin conocimientos técnicos.",
     images: [`${SITE_URL}/img/nl.png`],
   },
 };
@@ -35,9 +37,9 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": `${SITE_URL}/pages/crear-demos`,
       url: `${SITE_URL}/pages/crear-demos`,
-      name: "Crear Demos Gratis — Visualiza tu tienda virtual con Nexel",
+      name: "Crea tu tienda virtual en Ecuador | Demo gratis",
       description:
-        "Crea una demo gratuita de tu futura tienda online. Visualiza cómo podría verse tu negocio en internet sin conocimientos técnicos.",
+        "Crea una demo gratis de tu tienda virtual en Ecuador. Añade tus productos, personaliza el diseño y visualiza tu negocio online antes de invertir.",
       inLanguage: "es-EC",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
@@ -45,8 +47,8 @@ const jsonLd = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/pages/crear-demos#service`,
-      name: "Demo gratuita de tienda virtual",
-      serviceType: "Visualización de tienda virtual",
+      name: "Creación de demo de tienda virtual",
+      serviceType: "Desarrollo de tiendas virtuales y ecommerce",
       provider: { "@id": `${SITE_URL}/#organization` },
       areaServed: { "@type": "Country", name: "Ecuador" },
       offers: {
@@ -78,66 +80,66 @@ const jsonLd = {
       mainEntity: [
         {
           "@type": "Question",
-          name: "¿Crear una demo tiene algún costo?",
+          name: "¿Cuánto cuesta crear una tienda virtual en Ecuador?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No, crear una demo es completamente gratis. No hay costos ocultos ni compromisos.",
+            text: "Crear la demo es completamente gratis. El costo del desarrollo de la tienda virtual definitiva depende del alcance del proyecto y se define en una propuesta personalizada según las funcionalidades que necesite tu negocio.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Necesito conocimientos de programación?",
+          name: "¿Puedo crear una demo antes de contratar el desarrollo?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No, no necesitas conocimientos técnicos. Nuestro sistema te guía paso a paso durante todo el proceso.",
+            text: "Sí, ese es justamente el objetivo del sistema de demos: visualizar cómo podría verse tu tienda virtual antes de invertir en el desarrollo. La demo no te obliga a contratar nada.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Puedo crear mi demo desde el teléfono?",
+          name: "¿Necesito conocimientos de programación para crear mi demo?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Sí, puedes crear tu demo desde cualquier dispositivo: teléfono, tablet o computadora.",
+            text: "No. El sistema de demos te guía paso a paso y no requiere ningún conocimiento técnico. Solo necesitas información básica de tu negocio, fotos de tus productos y unos minutos para empezar.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Puedo personalizar los colores y el diseño?",
+          name: "¿La demo sirve para vender productos de verdad?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Sí, puedes personalizar colores, estilos y preferencias visuales para que representen tu marca.",
+            text: "No, la demo es una visualización previa de tu futura tienda. Para vender con carrito de compras, pasarela de pagos y gestión de pedidos necesitas el desarrollo profesional de Nexel.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Puedo compartir mi demo con otras personas?",
+          name: "¿Puedo personalizar los colores y el diseño de mi tienda?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Sí, una vez publicada obtendrás un enlace público que puedes compartir con amigos, socios o nuestro equipo.",
+            text: "Sí, puedes personalizar colores, estilos y preferencias visuales para que la demo represente la identidad de tu marca.",
           },
         },
         {
           "@type": "Question",
-          name: "¿La demo es una tienda virtual definitiva?",
+          name: "¿Cómo convierto mi demo en una tienda virtual real?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No, la demo es una visualización previa. Para tener una tienda virtual funcional, necesitas el desarrollo profesional de Nexel.",
+            text: "Contáctanos por WhatsApp o con el formulario de contacto. Analizamos tu demo y te presentamos una propuesta para convertirla en una tienda virtual profesional con todas las funcionalidades.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Cómo puedo convertir mi demo en una tienda virtual real?",
+          name: "¿En cuánto tiempo puedo tener mi tienda virtual funcionando?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Puedes contactar a nuestro equipo y convertiremos tu demo en una tienda virtual profesional con funcionalidades completas.",
+            text: "La demo la tienes en minutos. El tiempo del desarrollo definitivo depende del alcance del proyecto y se acuerda en la propuesta. Conoce nuestros servicios de desarrollo web para más detalles.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Estoy obligado a contratar el desarrollo con Nexel?",
+          name: "¿La tienda virtual estará optimizada para Google?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No, crear una demo no te obliga a contratar nada. Sin embargo, si te gusta el resultado, Nexel puede desarrollar la versión definitiva.",
+            text: "Sí. Las tiendas que desarrollamos en Nexel se construyen con estructura SEO técnica, contenido optimizado y herramientas de medición para mejorar tu visibilidad en buscadores.",
           },
         },
       ],
@@ -145,14 +147,26 @@ const jsonLd = {
   ],
 };
 
-export default function CrearDemosPage() {
+export default async function CrearDemosPage() {
+  let projects: Project[] = [];
+  try {
+    projects = await getProyectosServer();
+  } catch {
+    projects = [];
+  }
+
+  const featuredProjects = projects
+    .filter((p) => p.coverImage)
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, 4);
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <CrearDemosClient />
+      <CrearDemosClient projects={featuredProjects} />
     </>
   );
 }

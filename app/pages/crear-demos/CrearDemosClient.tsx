@@ -5,6 +5,7 @@ import Link from 'next/link';
 import styles from '@/app/styles/crear-demos.module.css';
 import WhatsappIcon from '@/app/components/WhatsappIcon';
 import { analyticsEvents } from '@/lib/analytics';
+import type { Project } from '@/lib/portfolio-types';
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,40 +48,40 @@ const steps = [
 
 const faqs = [
   {
-    question: '¿Crear una demo tiene algún costo?',
-    answer: 'No, crear una demo es completamente gratis. No hay costos ocultos ni compromisos. Puedes crear tu demo, explorar el sistema y decidir si quieres avanzar con el desarrollo de tu tienda virtual.',
+    question: '¿Cuánto cuesta crear una tienda virtual en Ecuador?',
+    answer: 'Crear la demo es completamente gratis. El costo del desarrollo de la tienda virtual definitiva depende del alcance del proyecto y se define en una propuesta personalizada según las funcionalidades que necesite tu negocio.',
   },
   {
-    question: '¿Necesito conocimientos de programación?',
-    answer: 'No, no necesitas conocimientos técnicos. Nuestro sistema te guía paso a paso durante todo el proceso. Solo necesitas información básica de tu negocio, fotografías de tus productos y unos minutos para comenzar.',
+    question: '¿Puedo crear una demo antes de contratar el desarrollo?',
+    answer: 'Sí, ese es justamente el objetivo del sistema de demos: visualizar cómo podría verse tu tienda virtual antes de invertir en el desarrollo. La demo no te obliga a contratar nada.',
   },
   {
-    question: '¿Puedo crear mi demo desde el teléfono?',
-    answer: 'Sí, puedes crear tu demo desde cualquier dispositivo: teléfono, tablet o computadora. El sistema es responsive y se adapta perfectamente a pantallas de cualquier tamaño.',
+    question: '¿Necesito conocimientos de programación para crear mi demo?',
+    answer: 'No. El sistema de demos te guía paso a paso y no requiere ningún conocimiento técnico. Solo necesitas información básica de tu negocio, fotos de tus productos y unos minutos para empezar.',
   },
   {
-    question: '¿Puedo personalizar los colores y el diseño?',
-    answer: 'Sí, puedes personalizar colores, estilos y preferencias visuales para que representen tu marca. El sistema ofrece múltiples opciones de personalización para que tu demo tenga la identidad visual que buscas.',
+    question: '¿La demo sirve para vender productos de verdad?',
+    answer: 'No, la demo es una visualización previa de tu futura tienda. Para vender con carrito de compras, pasarela de pagos y gestión de pedidos necesitas el desarrollo profesional de Nexel.',
   },
   {
-    question: '¿Puedo compartir mi demo con otras personas?',
-    answer: 'Sí, una vez publicada obtendrás un enlace público que puedes compartir con amigos, socios o nuestro equipo. Esto permite recibir opiniones y mostrar cómo podría verse tu negocio en internet.',
+    question: '¿Puedo personalizar los colores y el diseño de mi tienda?',
+    answer: 'Sí, puedes personalizar colores, estilos y preferencias visuales para que la demo represente la identidad de tu marca.',
   },
   {
-    question: '¿La demo es una tienda virtual definitiva?',
-    answer: 'No, la demo es una visualización previa de cómo podría verse tu tienda. Para tener una tienda virtual funcional con carrito de compras, pasarela de pagos y gestión de pedidos, necesitas el desarrollo profesional de Nexel.',
+    question: '¿Cómo convierto mi demo en una tienda virtual real?',
+    answer: 'Contáctanos por WhatsApp o con el formulario de contacto. Analizamos tu demo y te presentamos una propuesta para convertirla en una tienda virtual profesional con todas las funcionalidades.',
   },
   {
-    question: '¿Cómo puedo convertir mi demo en una tienda virtual real?',
-    answer: 'Puedes contactar a nuestro equipo a través de WhatsApp o el formulario de contacto. Analizaremos tu demo y te ofreceremos una propuesta para convertirla en una tienda virtual profesional con todas las funcionalidades que necesitas.',
+    question: '¿En cuánto tiempo puedo tener mi tienda virtual funcionando?',
+    answer: 'La demo la tienes en minutos. El tiempo del desarrollo definitivo depende del alcance del proyecto y se acuerda en la propuesta. Conoce nuestros servicios de desarrollo web para más detalles.',
   },
   {
-    question: '¿Estoy obligado a contratar el desarrollo con Nexel?',
-    answer: 'No, crear una demo no te obliga a contratar nada. La demo es una herramienta gratuita para que visualices las posibilidades. Sin embargo, si te gusta el resultado, Nexel puede desarrollar la versión definitiva de tu tienda virtual.',
+    question: '¿La tienda virtual estará optimizada para Google?',
+    answer: 'Sí. Las tiendas que desarrollamos en Nexel se construyen con estructura SEO técnica, contenido optimizado y herramientas de medición para mejorar tu visibilidad en buscadores.',
   },
 ];
 
-export default function CrearDemosClient() {
+export default function CrearDemosClient({ projects = [] }: { projects?: Project[] }) {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   return (
@@ -89,12 +90,12 @@ export default function CrearDemosClient() {
       <section className={styles.hero}>
         <div className={styles['hero-container']}>
           <div className={styles['hero-content']}>
-            <span className={styles['hero-eyebrow']}>Imagina tu negocio con su propia tienda virtual</span>
+            <span className={styles['hero-eyebrow']}>Desarrollo de tiendas virtuales para negocios en Ecuador</span>
             <h1 className={styles['hero-title']}>
-              Tu negocio merece su propia tienda virtual. <span className={styles['highlight']}>Visualízala antes de crearla.</span>
+              Crea tu tienda virtual en Ecuador. <span className={styles['highlight']}>Visualiza tu demo gratis.</span>
             </h1>
             <p className={styles['hero-description']}>
-              Crea una demo de tu futura tienda online, añade tus productos, personaliza su apariencia y descubre cómo podría verse tu negocio en internet. Sin conocimientos técnicos y completamente gratis.
+              Imagina tu negocio con su propia tienda online: añade tus productos, personaliza el diseño y descubre cómo podría verse en internet. Crea una demo gratis, sin conocimientos técnicos y sin compromiso.
             </p>
             <div className={styles['hero-ctas']}>
               <Link href="/registro" className={styles['btn-primary']}>
@@ -126,10 +127,10 @@ export default function CrearDemosClient() {
       <section id="como-funciona" className={styles.steps}>
         <div className={styles['section-container']}>
           <div className={styles['section-header']}>
-            <span className={styles['section-eyebrow']}>De tu negocio a una demo funcional</span>
-            <h2 className={styles['section-title']}>En 5 simples pasos</h2>
+            <span className={styles['section-eyebrow']}>De tu negocio a una tienda online</span>
+            <h2 className={styles['section-title']}>Cómo crear tu tienda virtual en 5 pasos</h2>
             <p className={styles['section-subtitle']}>
-              Eliminamos la percepción de que crear una demo será complicado
+              El proceso para crear tu demo es sencillo y no requiere conocimientos técnicos
             </p>
           </div>
           <div className={styles['steps-grid']}>
@@ -147,15 +148,58 @@ export default function CrearDemosClient() {
         </div>
       </section>
 
+      {/* 3. Tiendas virtuales reales */}
+      {projects.length > 0 && (
+        <section className={styles.projects}>
+          <div className={styles['section-container']}>
+            <div className={styles['section-header']}>
+              <span className={styles['section-eyebrow']}>Trabajo real, no mockups</span>
+              <h2 className={styles['section-title']}>Tiendas virtuales creadas por Nexel en Ecuador</h2>
+              <p className={styles['section-subtitle']}>
+                Estos son algunos de los negocios que ya tienen su tienda online desarrollada por nuestro equipo
+              </p>
+            </div>
+            <div className={styles['projects-grid']}>
+              {projects.map((project) => (
+                <Link key={project.id} href={`/proyectos/${project.slug}`} className={styles['project-card']}>
+                  <div className={styles['project-card-img']}>
+                    <picture>
+                      {project.coverImageMobile && (
+                        <source media="(max-width: 768px)" srcSet={project.coverImageMobile} />
+                      )}
+                      <img src={project.coverImage} alt={project.name} loading="lazy" />
+                    </picture>
+                  </div>
+                  <div className={styles['project-card-body']}>
+                    <h3 className={styles['project-card-name']}>{project.name}</h3>
+                    <p className={styles['project-card-meta']}>
+                      {[project.category, project.tags?.slice(0, 2).join(' · ')].filter(Boolean).join(' · ')}
+                    </p>
+                    <span className={styles['project-card-link']}>
+                      Ver proyecto <ArrowIcon />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <div className={styles['projects-cta']}>
+              <Link href="/proyectos" className={styles['btn-secondary']}>
+                Ver todos los proyectos
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 4. Sin conocimientos técnicos */}
       <section className={styles['no-tech']}>
         <div className={styles['section-container']}>
           <div className={styles['no-tech-content']}>
             <div className={styles['no-tech-text']}>
               <span className={styles['section-eyebrow']}>Cero barreras técnicas</span>
-              <h2 className={styles['section-title']}>No necesitas conocimientos de programación</h2>
+              <h2 className={styles['section-title']}>No necesitas saber programar para crear tu demo</h2>
               <p className={styles['section-subtitle']}>
-                No necesitas saber de tecnología para imaginar tu tienda online. Nuestro sistema te guía durante el proceso. Solo necesitas información básica de tu negocio, fotografías de tus productos y unos minutos para comenzar.
+                La demo es solo una prueba visual de cómo podría verse tu negocio: no necesitas conocimientos técnicos ni contratar a un diseñador. Solo necesitas información básica de tu negocio, fotografías de tus productos y unos minutos para comenzar.
               </p>
               <div className={styles['benefits-list']}>
                 <div className={styles.benefit}>
@@ -164,7 +208,7 @@ export default function CrearDemosClient() {
                 </div>
                 <div className={styles.benefit}>
                   <i className="fa-solid fa-code"></i>
-                  <span>No necesitas conocimientos técnicos</span>
+                  <span>No necesitas conocimientos técnicos ni de programación</span>
                 </div>
                 <div className={styles.benefit}>
                   <i className="fa-solid fa-mobile-screen"></i>
@@ -185,9 +229,9 @@ export default function CrearDemosClient() {
           <div className={styles['next-step-content']}>
             <div className={styles['next-step-text']}>
               <span className={styles['section-eyebrow']}>Convierte tu idea en realidad</span>
-              <h2 className={styles['section-title']}>¿Te gustó cómo se ve? <span className={styles.highlight}>Hagámosla realidad.</span></h2>
+              <h2 className={styles['section-title']}>De tu demo a tu <span className={styles.highlight}>tienda virtual profesional</span></h2>
               <p className={styles['section-subtitle']}>
-                Tu demo es una primera aproximación a cómo podría verse tu negocio en internet. En Nexel podemos convertir esa idea en una tienda virtual profesional, diseñada y desarrollada según las necesidades de tu negocio.
+                Tu demo es una primera aproximación a cómo podría verse tu negocio en internet. En Nexel, agencia de desarrollo web en Ecuador, convertimos esa idea en una tienda virtual profesional, diseñada y desarrollada según las necesidades de tu negocio.
               </p>
               <div className={styles['next-steps-list']}>
                 <div className={styles['next-step-item']}>
@@ -226,6 +270,10 @@ export default function CrearDemosClient() {
               >
                 <WhatsappIcon size={18} /> Quiero desarrollar mi tienda virtual
               </a>
+              <p className={styles['next-step-note']}>
+                ¿Quieres conocer todo lo que incluye?{' '}
+                <Link href="/servicios">Explora nuestros servicios de desarrollo web</Link>
+              </p>
             </div>
           </div>
         </div>
@@ -240,7 +288,7 @@ export default function CrearDemosClient() {
             </div>
             <div className={styles['share-text']}>
               <span className={styles['section-eyebrow']}>Difusión orgánica</span>
-              <h2 className={styles['section-title']}>Comparte tu demo y recibe opiniones</h2>
+              <h2 className={styles['section-title']}>Comparte la demo de tu tienda online</h2>
               <p className={styles['section-subtitle']}>
                 Tu tienda no tiene que quedarse solo contigo. Una vez publicada tu demo, podrás compartir el enlace para que otras personas visualicen tu propuesta.
               </p>
@@ -272,7 +320,7 @@ export default function CrearDemosClient() {
         <div className={styles['section-container']}>
           <div className={styles['section-header']}>
             <span className={styles['section-eyebrow']}>Resolvemos tus dudas</span>
-            <h2 className={styles['section-title']}>Preguntas frecuentes</h2>
+            <h2 className={styles['section-title']}>Preguntas sobre crear una tienda virtual</h2>
           </div>
           <div className={styles['faq-list']}>
             {faqs.map((faq, index) => (
@@ -305,7 +353,7 @@ export default function CrearDemosClient() {
               Tu próxima tienda virtual comienza con una idea
             </h2>
             <p className={styles['final-cta-subtitle']}>
-              Dale forma a esa idea. Crea una demo de tu negocio y descubre cómo podría verse en internet.
+              Dale forma a esa idea. Crea una demo de tu negocio y descubre cómo podría verse tu tienda virtual en internet. Desarrollo de ecommerce para negocios en Ecuador.
             </p>
             <Link href="/registro" className={styles['btn-primary']}>
               Crear mi demo gratis
