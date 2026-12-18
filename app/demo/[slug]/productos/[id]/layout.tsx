@@ -15,7 +15,7 @@ export async function generateMetadata({
 
   try {
     const tienda: any = await obtenerTiendaPorSlugAdmin(slug);
-    if (!tienda) return { title: "Demo no encontrada" };
+    if (!tienda) return { title: "Demo no encontrada", robots: { index: false, follow: false } };
 
     const productos = await obtenerProductosDeTiendaAdmin(tienda.ownerId);
     const producto: any = productos.find((p: any) => p.id === id);
@@ -23,6 +23,7 @@ export async function generateMetadata({
     if (!producto) {
       return {
         title: { absolute: `Producto no encontrado | ${tienda.nombre}` },
+        robots: { index: false, follow: false },
       };
     }
 
@@ -42,7 +43,8 @@ export async function generateMetadata({
       title: { absolute: `${producto.nombre} | ${tienda.nombre}` },
       description: descripcion,
       alternates: { canonical: url },
-      robots: { index: true, follow: true },
+      // Productos de demos: no indexables (contenido de muestra)
+      robots: { index: false, follow: false },
       openGraph: {
         title: `${producto.nombre} | ${tienda.nombre}`,
         description: descripcion,

@@ -47,25 +47,16 @@ export default function Header() {
             <li><Link href="/proyectos" onClick={closeMenu}>Proyectos</Link></li>
             <li><Link href="/servicios" onClick={closeMenu}>Servicios</Link></li>
             <li><Link href="/blogs" onClick={closeMenu}>Blogs</Link></li>
-            <li><Link href="/pages/aboutus" onClick={closeMenu}>Sobre Nosotros</Link></li>
-            <li>
-              <a 
-                href="https://wa.me/593963328168?text=Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual" 
-                onClick={closeMenu}
-              >
-                Contacto
-              </a>
-            </li>
-            <li>
-              <Link 
-                href="/registro" 
-                onClick={closeMenu}
-                className="bg-blue-900 hover:bg-blue-1000 text-white px-4 py-2 rounded-lg transition-all"
-              >
-                Prueba Gratuita
-              </Link>
-            </li>
           </ul>
+          <div className={styles['cta-nav']}>
+            <Link 
+              href="/pages/crear-demos" 
+              onClick={closeMenu}
+              className="bg-blue-900 hover:bg-blue-1000 text-white px-4 py-2 rounded-lg transition-all"
+            >
+              Crear Demos
+            </Link>
+          </div>
         </div>
       </nav>
     </header>

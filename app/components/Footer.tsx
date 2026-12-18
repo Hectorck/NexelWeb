@@ -39,9 +39,9 @@ export default function Footer() {
             ) : (
               <>
                 <li><Link href="/">Inicio</Link></li>
-                <li><Link href="/pages/aboutus">Quiénes somos</Link></li>
-                <li><Link href="/servicios">Nuestros servicios</Link></li>
+                <li><Link href="/pages/crear-demos">Crear Demos</Link></li>
                 <li><Link href="/proyectos">Proyectos</Link></li>
+                <li><Link href="/servicios">Servicios</Link></li>
                 <li><Link href="/blogs">Blogs</Link></li>
                 <li>
                   <a

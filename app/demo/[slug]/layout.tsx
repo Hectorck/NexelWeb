@@ -13,7 +13,7 @@ export async function generateMetadata({
     const tienda: any = await obtenerTiendaPorSlugAdmin(slug);
 
     if (!tienda) {
-      return { title: "Demo no encontrada" };
+      return { title: "Demo no encontrada", robots: { index: false, follow: false } };
     }
 
     const descripcion = (
@@ -36,7 +36,10 @@ export async function generateMetadata({
         ...(Array.isArray(tienda.categorias) ? tienda.categorias.slice(0, 5) : []),
       ].filter(Boolean),
       alternates: { canonical: url },
-      robots: { index: true, follow: true },
+      // Las demos son contenido de muestra: no deben indexarse en Google
+      // para no competir con el sitio real del negocio ni restar
+      // profesionalismo a Nexel. OG/Twitter se mantienen para compartir.
+      robots: { index: false, follow: false },
       openGraph: {
         title: tienda.nombre,
         description: descripcion,

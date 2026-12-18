@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import styles from '@/app/styles/home.module.css';
 import type { Project } from '@/lib/portfolio-types';
+import type { Blog } from '@/lib/blog-types';
 import WhatsappIcon from './WhatsappIcon';
 import { analyticsEvents } from '@/lib/analytics';
 
@@ -13,135 +14,233 @@ const ArrowIcon = () => (
   </svg>
 );
 
-export default function Home({ projects = [] }: { projects?: Project[] }) {
-  const [activeAdminView, setActiveAdminView] = useState('productos');
+const clients = [
+  { name: 'TecnoThings', icon: 'fa-microchip' },
+  { name: 'MarcaEstilo', icon: 'fa-shirt' },
+  { name: 'Juliana Basics', icon: 'fa-star' },
+  { name: 'MillyStore', icon: 'fa-bag-shopping' },
+  { name: 'IMWEC', icon: 'fa-gear' },
+];
+
+const solutions = [
+  {
+    icon: 'fa-store',
+    title: 'Tiendas virtuales personalizadas',
+    description: 'Ecommerce adaptados a la identidad visual, productos y necesidades comerciales de cada negocio.',
+  },
+  {
+    icon: 'fa-gauge-high',
+    title: 'Panel administrativo',
+    description: 'Administra productos, inventario, banners, categorías, pedidos y contenido desde un solo lugar.',
+  },
+  {
+    icon: 'fa-cart-shopping',
+    title: 'Experiencias de compra',
+    description: 'Catálogos, variantes, opciones de compra, integración con WhatsApp y métodos de pago.',
+  },
+  {
+    icon: 'fa-magnifying-glass-chart',
+    title: 'SEO y posicionamiento',
+    description: 'Estructura optimizada para buscadores, contenido, blogs y herramientas de medición.',
+  },
+  {
+    icon: 'fa-mobile-screen',
+    title: 'Diseño responsive',
+    description: 'Experiencias adaptadas a computadoras, tablets y teléfonos, cuidando la navegación.',
+  },
+];
+
+const technologies = [
+  {
+    name: 'Next.js y TypeScript',
+    icon: 'fa-code',
+    benefit: 'Rendimiento y código mantenible',
+  },
+  {
+    name: 'Arquitecturas modernas',
+    icon: 'fa-layer-group',
+    benefit: 'Estructura escalable y segura',
+  },
+  {
+    name: 'Bases de datos Firebase',
+    icon: 'fa-database',
+    benefit: 'Datos en tiempo real',
+  },
+  {
+    name: 'Integraciones comerciales',
+    icon: 'fa-plug',
+    benefit: 'Pagos, WhatsApp y más',
+  },
+  {
+    name: 'Paneles administrativos',
+    icon: 'fa-sliders',
+    benefit: 'Gestión completa de tu tienda',
+  },
+  {
+    name: 'Optimización SEO',
+    icon: 'fa-chart-line',
+    benefit: 'Mejor visibilidad en Google',
+  },
+];
+
+const processSteps = [
+  {
+    number: '01',
+    title: 'Conocemos tu negocio',
+    description: 'Analizamos tus productos, marca, necesidades y objetivos comerciales.',
+  },
+  {
+    number: '02',
+    title: 'Diseñamos la propuesta',
+    description: 'Definimos la estructura, identidad visual y experiencia de compra.',
+  },
+  {
+    number: '03',
+    title: 'Desarrollamos tu ecommerce',
+    description: 'Construimos la tienda y sus funcionalidades personalizadas.',
+  },
+  {
+    number: '04',
+    title: 'Probamos y optimizamos',
+    description: 'Revisamos navegación, dispositivos, funcionalidades y rendimiento.',
+  },
+  {
+    number: '05',
+    title: 'Publicamos tu tienda',
+    description: 'Tu negocio comienza a tener presencia comercial propia en internet.',
+  },
+];
+
+const whyChoose = [
+  {
+    icon: 'fa-wand-magic-sparkles',
+    title: 'Desarrollo personalizado',
+    description: 'Soluciones construidas según las necesidades del negocio.',
+  },
+  {
+    icon: 'fa-gears',
+    title: 'Control administrativo',
+    description: 'Herramientas para gestionar el contenido de la tienda.',
+  },
+  {
+    icon: 'fa-search',
+    title: 'Enfoque SEO',
+    description: 'Estructura técnica pensada para la visibilidad orgánica.',
+  },
+  {
+    icon: 'fa-handshake',
+    title: 'Acompañamiento',
+    description: 'Un equipo que acompaña el desarrollo de tu proyecto.',
+  },
+];
+
+const sectors = [
+  { name: 'Moda y accesorios', icon: 'fa-shirt' },
+  { name: 'Tecnología', icon: 'fa-microchip' },
+  { name: 'Flores y regalos', icon: 'fa-fan' },
+  { name: 'Belleza y cuidado personal', icon: 'fa-spa' },
+  { name: 'Hogar y decoración', icon: 'fa-couch' },
+  { name: 'Comercio minorista', icon: 'fa-store' },
+];
+
+const faqs = [
+  {
+    question: '¿Cuánto cuesta desarrollar una tienda virtual?',
+    answer: 'El costo depende de la complejidad del proyecto, las funcionalidades requeridas y el nivel de personalización. Cada tienda es única, por lo que ofrecemos propuestas personalizadas según las necesidades de tu negocio.',
+  },
+  {
+    question: '¿Cuánto tiempo tarda el desarrollo?',
+    answer: 'El tiempo de desarrollo varía según el alcance del proyecto. En promedio, una tienda virtual se entrega en 5-7 días hábiles, con comunicación constante durante todo el proceso.',
+  },
+  {
+    question: '¿Puedo administrar mi tienda después de publicarla?',
+    answer: 'Sí. Una vez entregada, la tienda queda totalmente bajo tu control. Te enseñamos cómo subir productos, cambiar precios, revisar pedidos y gestionar el contenido desde tu panel administrativo.',
+  },
+  {
+    question: '¿Puedo integrar pagos y WhatsApp?',
+    answer: 'Sí. Podemos integrar pasarelas de pagos como PayPal, y también incorporar WhatsApp como canal de comunicación y ventas directa según las necesidades de tu negocio.',
+  },
+  {
+    question: '¿Las tiendas están optimizadas para Google?',
+    answer: 'Sí. Desarrollamos las tiendas con una estructura técnica optimizada para SEO, incluyendo metadatos, estructura semántica, rendimiento y herramientas de medición para mejorar la visibilidad orgánica.',
+  },
+  {
+    question: '¿Puedo crear una demo antes de contratar?',
+    answer: 'Sí. Ofrecemos un sistema de demos gratuitas donde puedes configurar una primera versión visual de tu futura tienda, añadir productos y personalizar el diseño antes de comenzar el desarrollo. <Link href="/pages/crear-demos" className="text-cyan-400 hover:underline">Crear mi demo gratis</Link>.',
+  },
+];
+
+function getBlogCover(blog: Blog): string | null {
+  const img = blog.blocks?.find((b) => b.type === 'image');
+  return img && img.type === 'image' ? img.url : null;
+}
+
+export default function Home({ projects = [], blogs = [] }: { projects?: Project[]; blogs?: Blog[] }) {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   const featured = projects.filter((p) => p.featured);
-  const shownProjects = (featured.length > 0 ? featured : projects).slice(0, 6);
-
-  const adminViews = {
-    productos: { id: 'img-productos', img: '/img/vistaProducto1.webp', alt: 'Vista de Productos' },
-    inventario: { id: 'img-inventario', img: '/img/vistaInventarios.webp', alt: 'Vista de Inventario' },
-    pedidos: { id: 'img-pedidos', img: '/img/vistaPedido.webp', alt: 'Vista de Pedidos' },
-  };
-
-
-
-  const faqs = [
-    {
-      question: '¿Lo que desarrollan tiene algún límite?',
-      answer: 'No, lo que creamos no tiene límite. Desarrollamos la tienda virtual que usted desea, completamente personalizada a sus ideas, estilo y objetivos de venta. Para esto le sugiero revisar la sección "Servicio" que se encuentra en la misma página'
-    },
-    {
-      question: '¿Cuánto tiempo tarda en entregarse una tienda virtual?',
-      answer: 'El tiempo depende de la complejidad del proyecto. En promedio, una tienda virtual se entrega en 5-7 días hábiles, con comunicación constante durante el proceso.'
-    },
-    {
-      question: '¿Puedo administrar mi tienda yo mismo después?',
-      answer: 'Sí. Una vez entregada, la tienda queda totalmente bajo su control. Además, le enseñamos cómo subir productos, cambiar precios, revisar pedidos fácilmente e incluso crear blogs desde su panel de administración.'
-    },
-    {
-      question: '¿Ofrecen soporte técnico luego de la entrega?',
-      answer: 'Claro. Incluimos un período de soporte gratuito de una semana posterior a la entrega para asegurarnos de que todo funcione correctamente y resolver cualquier duda que tenga. Pasado ese tiempo si se cobra un monto adicional al mes.'
-    },
-    {
-      question: '¿Puedo pedir funciones extra más adelante?',
-      answer: 'Por supuesto. Podemos añadir nuevas funciones en cualquier momento: integración con pagos, chat en vivo, análisis de ventas y mucho más. Eso sí, esas funciones requieren un pago extra.'
-    }
-  ];
+  const shownProjects = (featured.length > 0 ? featured : projects).slice(0, 4);
+  const shownBlogs = blogs.slice(0, 3);
 
   return (
     <main className={styles.main}>
-      {/* Hero Section */}
-      <section className={`${styles.section} ${styles['main-section']}`}>
-        <div className={styles['text-main']}>
-          <span className={styles['featured-eyebrow']}>Tu negocio al siguiente nivel</span>
-          <h1>Crea tu demo gratis</h1>
-          <p>
-            La gran noticia: ahora cualquier persona puede crear su demo de tienda virtual
-            gratis y en minutos. Sube tus productos, elige tus colores y comparte tu enlace
-            con el mundo.
-          </p>
-          <Link href="/registro" className={styles['main-btn']}>
-            Crear mi demo gratis
-          </Link>
-        </div>
-
-        <div className={styles['role-content']}>
-          <div className={styles['role']}>
-            <h2>Tu demo en 5 pasos</h2>
-            <div className={styles['role1-content']}>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-sliders"></i><h2>Configura</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-box"></i><h2>Productos</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-palette"></i><h2>Diseño</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-eye"></i><h2>Vista previa</h2></a>
-              </div>
-              <div className={styles['role-item']}>
-                <a href="#"><i className="fa-solid fa-rocket"></i><h2>Publica</h2></a>
-              </div>
+      {/* 1. Hero Section - Desarrollo de tiendas virtuales */}
+      <section className={styles.hero}>
+        <div className={styles['hero-container']}>
+          <div className={styles['hero-content']}>
+            <span className={styles['hero-eyebrow']}>Tu negocio al siguiente nivel</span>
+            <h1 className={styles['hero-title']}>
+              Llevamos tu negocio al siguiente nivel con una tienda virtual hecha para vender.
+            </h1>
+            <p className={styles['hero-description']}>
+              Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet.
+              Diseñamos experiencias de compra profesionales, con tecnología moderna y funcionalidades
+              adaptadas a cada negocio.
+            </p>
+            <div className={styles['hero-ctas']}>
+              <a
+                href="https://wa.me/593963328168?text=¡Hola!%20Quiero%20solicitar%20mi%20tienda%20virtual%20🚀"
+                target="_blank"
+                className={styles['btn-primary']}
+                onClick={() => analyticsEvents.whatsappClick('home_hero')}
+              >
+                <WhatsappIcon size={18} /> Solicitar mi tienda virtual
+              </a>
+              <Link href="/proyectos" className={styles['btn-secondary']}>
+                Explorar proyectos
+              </Link>
+            </div>
+            <div className={styles['hero-secondary']}>
+              <p className={styles['hero-secondary-text']}>
+                ¿Quieres visualizar cómo podría verse tu negocio?{' '}
+                <Link href="/pages/crear-demos" className={styles['hero-secondary-link']}>
+                  Crea una demo gratis
+                </Link>
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Admin View Section */}
-      <section className={styles['admin-view-section']}>
-        <div className={styles['admin-view-container']}>
-          <div className={styles['admin-view-buttons']}>
-            {Object.entries(adminViews).map(([key]) => (
-              <button
-                key={key}
-                className={`${styles['view-btn']} ${activeAdminView === key ? styles.active : ''}`}
-                onClick={() => setActiveAdminView(key)}
-              >
-                Vista {key.charAt(0).toUpperCase() + key.slice(1)}
-              </button>
+      {/* 2. Marcas y negocios que han confiado en Nexel */}
+      <section className={styles.clients}>
+        <div className={styles['section-container']}>
+          <div className={styles['clients-header']}>
+            <span className={styles['section-eyebrow']}>Confianza</span>
+            <h2 className={styles['section-title']}>Marcas y negocios que han confiado en Nexel</h2>
+          </div>
+          <div className={styles['clients-grid']}>
+            {clients.map((client, index) => (
+              <div key={index} className={styles['client-card']}>
+                <i className={`fa-solid ${client.icon}`}></i>
+                <span>{client.name}</span>
+              </div>
             ))}
-          </div>
-
-          <div className={styles['admin-view-images']}>
-            {Object.entries(adminViews).map(([key, view]) =>
-              activeAdminView === key ? (
-                <img
-                  key={key}
-                  id={view.id}
-                  src={view.img}
-                  alt={view.alt}
-                  className={`${styles['view-image']} ${styles.active}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : null
-            )}
-          </div>
-
-          <div className={styles['admin-view-text']}>
-            <h2>Con tu tienda virtual, tendrás el control total de tu negocio.</h2>
-            <p>
-              Crea, gestiona y haz crecer tus ventas sin depender de nadie.
-              Todo desde una plataforma intuitiva, moderna y adaptada a ti.
-            </p>
-            <a
-              href="https://wa.me/593963328168?text=¡Hola!%20Estoy%20interesado%20en%20una%20tienda%20virtual%20🚀"
-              target="_blank"
-              className={styles['cta-whatsapp']}
-              onClick={() => analyticsEvents.whatsappClick('home_admin_view')}
-            >
-              <WhatsappIcon size={17} /> Habla con nosotros
-            </a>
           </div>
         </div>
       </section>
 
-      {/* Featured Projects Section */}
+      {/* 3. Proyectos - Resultados reales */}
       {shownProjects.length > 0 && (
         <section className={styles['featured-section']}>
           <div className={styles['featured-inner']}>
@@ -152,7 +251,7 @@ export default function Home({ projects = [] }: { projects?: Project[] }) {
                   Proyectos <span>destacados</span>
                 </h2>
                 <p className={styles['featured-sub']}>
-                  Una selección de lo mejor que hemos construido para nuestros clientes.
+                  Resultados reales, no solo diseños. Una selección de lo mejor que hemos construido.
                 </p>
               </div>
               <Link href="/proyectos" className={styles['featured-all']}>
@@ -224,45 +323,285 @@ export default function Home({ projects = [] }: { projects?: Project[] }) {
         </section>
       )}
 
-      {/* About Section */}
-      <section className={styles['about-section']}>
-        <div className={styles['about-container']}>
-          <div className={styles['about-text']}>
-            <h2>¿Quiénes somos?</h2>
-            <p>
-              Somos un grupo de <strong>3 desarrolladores</strong> con amplia experiencia creando
-              <strong> tiendas virtuales</strong> para emprendedores que buscan vender más,
-              atraer nuevos clientes y llevar su marca al siguiente nivel.
+      {/* 4. Soluciones para impulsar tu negocio */}
+      <section className={styles.solutions}>
+        <div className={styles['section-container']}>
+          <div className={styles['section-header']}>
+            <span className={styles['section-eyebrow']}>Servicios</span>
+            <h2 className={styles['section-title']}>Soluciones para impulsar tu negocio</h2>
+            <p className={styles['section-subtitle']}>
+              Desarrollamos herramientas comerciales, no solo páginas bonitas.
             </p>
           </div>
-          <div className={styles['about-icon']}>
-            <i className="fa-solid fa-users"></i>
+          <div className={styles['solutions-grid']}>
+            {solutions.map((solution, index) => (
+              <div key={index} className={styles['solution-card']}>
+                <div className={styles['solution-icon']}>
+                  <i className={`fa-solid ${solution.icon}`}></i>
+                </div>
+                <h3 className={styles['solution-title']}>{solution.title}</h3>
+                <p className={styles['solution-description']}>{solution.description}</p>
+              </div>
+            ))}
           </div>
-          <Link href="/pages/aboutus" className={styles['about-btn']}>
-            Conoce más sobre nosotros
-          </Link>
         </div>
       </section>
 
-      {/* FAQ Section */}
+      {/* 5. Tecnología y desarrollo a medida */}
+      <section className={styles.technology}>
+        <div className={styles['section-container']}>
+          <div className={styles['section-header']}>
+            <span className={styles['section-eyebrow']}>Diferenciador</span>
+            <h2 className={styles['section-title']}>
+              No trabajamos con soluciones genéricas. Desarrollamos para las necesidades de tu negocio.
+            </h2>
+            <p className={styles['section-subtitle']}>
+              Cada negocio tiene procesos, productos y objetivos diferentes. Por eso desarrollamos
+              soluciones ecommerce personalizadas, utilizando tecnologías modernas y funcionalidades
+              construidas de acuerdo con cada proyecto.
+            </p>
+          </div>
+          <div className={styles['tech-grid']}>
+            {technologies.map((tech, index) => (
+              <div key={index} className={styles['tech-item']}>
+                <div className={styles['tech-icon']}>
+                  <i className={`fa-solid ${tech.icon}`}></i>
+                </div>
+                <div className={styles['tech-info']}>
+                  <h3 className={styles['tech-name']}>{tech.name}</h3>
+                  <p className={styles['tech-benefit']}>{tech.benefit}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Tu tienda comienza con una demo */}
+      <section className={styles['demo-cta']}>
+        <div className={styles['section-container']}>
+          <div className={styles['demo-cta-content']}>
+            <div className={styles['demo-cta-text']}>
+              <span className={styles['section-eyebrow']}>Diferenciador</span>
+              <h2 className={styles['section-title']}>
+                Antes de desarrollar tu tienda, descubre cómo podría verse.
+              </h2>
+              <p className={styles['section-subtitle']}>
+                Con nuestro sistema de demos automáticas puedes configurar una primera versión visual
+                de tu futura tienda virtual. Añade tus productos, personaliza sus colores y explora
+                el resultado antes de comenzar el desarrollo con nuestro equipo.
+              </p>
+              <div className={styles['demo-steps']}>
+                <div className={styles['demo-step']}>
+                  <i className="fa-solid fa-sliders"></i>
+                  <span>Configura tu negocio y añade productos</span>
+                </div>
+                <div className={styles['demo-step']}>
+                  <i className="fa-solid fa-palette"></i>
+                  <span>Personaliza el diseño de tu futura tienda</span>
+                </div>
+                <div className={styles['demo-step']}>
+                  <i className="fa-solid fa-share-nodes"></i>
+                  <span>Publica y comparte tu demo</span>
+                </div>
+              </div>
+              <div className={styles['demo-ctas']}>
+                <Link href="/registro" className={styles['btn-primary']}>
+                  Crear mi demo gratis
+                </Link>
+                <Link href="/pages/crear-demos#como-funciona" className={styles['btn-secondary']}>
+                  Cómo funciona
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Cómo trabajamos */}
+      <section className={styles.process}>
+        <div className={styles['section-container']}>
+          <div className={styles['section-header']}>
+            <span className={styles['section-eyebrow']}>Proceso</span>
+            <h2 className={styles['section-title']}>Cómo trabajamos</h2>
+            <p className={styles['section-subtitle']}>
+              Un proceso profesional y organizado para llevar tu proyecto adelante.
+            </p>
+          </div>
+          <div className={styles['process-grid']}>
+            {processSteps.map((step, index) => (
+              <div key={index} className={styles['process-card']}>
+                <div className={styles['process-number']}>{step.number}</div>
+                <h3 className={styles['process-title']}>{step.title}</h3>
+                <p className={styles['process-description']}>{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. ¿Por qué elegir Nexel? */}
+      <section className={styles['why-choose']}>
+        <div className={styles['section-container']}>
+          <div className={styles['section-header']}>
+            <span className={styles['section-eyebrow']}>Ventajas</span>
+            <h2 className={styles['section-title']}>¿Por qué elegir Nexel?</h2>
+          </div>
+          <div className={styles['why-grid']}>
+            {whyChoose.map((item, index) => (
+              <div key={index} className={styles['why-card']}>
+                <div className={styles['why-icon']}>
+                  <i className={`fa-solid ${item.icon}`}></i>
+                </div>
+                <h3 className={styles['why-title']}>{item.title}</h3>
+                <p className={styles['why-description']}>{item.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Sectores en los que trabajamos */}
+      <section className={styles.sectors}>
+        <div className={styles['section-container']}>
+          <div className={styles['section-header']}>
+            <span className={styles['section-eyebrow']}>Industrias</span>
+            <h2 className={styles['section-title']}>Sectores en los que trabajamos</h2>
+            <p className={styles['section-subtitle']}>
+              Versatilidad para adaptarnos a diferentes tipos de negocios.
+            </p>
+          </div>
+          <div className={styles['sectors-grid']}>
+            {sectors.map((sector, index) => (
+              <div key={index} className={styles['sector-card']}>
+                <i className={`fa-solid ${sector.icon}`}></i>
+                <span>{sector.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Blog y recursos */}
+      <section className={styles.blog}>
+        <div className={styles['section-container']}>
+          <div className={styles['blog-header']}>
+            <div className={styles['section-header']}>
+              <span className={styles['section-eyebrow']}>Recursos</span>
+              <h2 className={styles['section-title']}>Blog y recursos</h2>
+              <p className={styles['section-subtitle']}>
+                Artículos sobre ecommerce, desarrollo web y estrategias para tu negocio.
+              </p>
+            </div>
+            <Link href="/blogs" className={styles['btn-secondary']}>
+              Explorar el blog
+            </Link>
+          </div>
+          {shownBlogs.length > 0 ? (
+            <div className={styles['blog-grid']}>
+              {shownBlogs.map((blog) => {
+                const cover = getBlogCover(blog);
+                return (
+                  <Link
+                    key={blog.id}
+                    href={`/blogs/${blog.slug || blog.id}`}
+                    className={styles['blog-card']}
+                  >
+                    <div className={styles['blog-image']}>
+                      {cover ? (
+                        <img src={cover} alt={blog.title} loading="lazy" decoding="async" />
+                      ) : (
+                        <i className="fa-solid fa-newspaper"></i>
+                      )}
+                    </div>
+                    <div className={styles['blog-content']}>
+                      {blog.featured && (
+                        <span className={styles['blog-featured']}>Destacado</span>
+                      )}
+                      <h3 className={styles['blog-title']}>{blog.title}</h3>
+                      <p className={styles['blog-excerpt']}>{blog.description}</p>
+                      <span className={styles['blog-read']}>
+                        Leer artículo <ArrowIcon />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={styles['blog-empty']}>
+              <i className="fa-solid fa-newspaper"></i>
+              <h3>Próximamente</h3>
+              <p>Estamos escribiendo nuestros primeros artículos. Vuelve pronto.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 11. Preguntas frecuentes */}
       <section className={styles['faq-section']}>
         <div className={styles['faq-container']}>
-          <h2>Preguntas Frecuentes</h2>
+          <div className={styles['section-header']}>
+            <span className={styles['section-eyebrow']}>Dudas</span>
+            <h2 className={styles['section-title']}>Preguntas frecuentes</h2>
+          </div>
           <div className={styles['faq-list']}>
             {faqs.map((faq, index) => (
-              <div key={index} className={styles['faq-item']}>
-                <h3
-                  className={styles['faq-question']}
-                  onClick={() => setActiveFaq(activeFaq === index ? null : index)}
-                >
-                  {faq.question}
+              <div
+                key={index}
+                className={`${styles['faq-item']} ${activeFaq === index ? styles.active : ''}`}
+                onClick={() => setActiveFaq(activeFaq === index ? null : index)}
+              >
+                <div className={styles['faq-question']}>
+                  <h3>{faq.question}</h3>
                   <i className={`fa-solid fa-chevron-${activeFaq === index ? 'up' : 'down'}`}></i>
-                </h3>
+                </div>
                 {activeFaq === index && (
-                  <p className={styles['faq-answer']}>{faq.answer}</p>
+                  <div className={styles['faq-answer']}>
+                    <p dangerouslySetInnerHTML={{ __html: faq.answer }}></p>
+                  </div>
                 )}
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 12. CTA final y contacto */}
+      <section className={styles['final-cta']}>
+        <div className={styles['section-container']}>
+          <div className={styles['final-cta-content']}>
+            <div className={styles['final-cta-icon']}>
+              <i className="fa-solid fa-rocket"></i>
+            </div>
+            <h2 className={styles['final-cta-title']}>
+              Es momento de llevar TU NEGOCIO AL SIGUIENTE NIVEL
+            </h2>
+            <p className={styles['final-cta-subtitle']}>
+              Cuéntanos qué necesitas y trabajemos juntos para construir una tienda virtual que
+              represente tu marca y acompañe el crecimiento de tu negocio.
+            </p>
+            <div className={styles['final-cta-buttons']}>
+              <a
+                href="https://wa.me/593963328168?text=¡Hola!%20Quiero%20solicitar%20una%20propuesta%20🚀"
+                target="_blank"
+                className={styles['btn-primary']}
+                onClick={() => analyticsEvents.whatsappClick('home_final_cta')}
+              >
+                <WhatsappIcon size={18} /> Solicitar una propuesta
+              </a>
+              <Link href="/registro" className={styles['btn-secondary']}>
+                Crear una demo gratis
+              </Link>
+            </div>
+            <div className={styles['contact-info']}>
+              <p>
+                También puedes contactarnos por:{' '}
+                <a href="https://wa.me/593963328168" className={styles['contact-link']}>
+                  WhatsApp
+                </a>
+              </p>
+            </div>
           </div>
         </div>
       </section>

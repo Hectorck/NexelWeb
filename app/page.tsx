@@ -2,24 +2,26 @@ import type { Metadata } from "next";
 import HomePage from "@/app/components/HomePage";
 import { SITE_URL } from "@/lib/site";
 import { getProyectosServer } from "@/lib/portfolio-db-server";
+import { getPublishedBlogsServer } from "@/lib/blogs-db-server";
 import type { Project } from "@/lib/portfolio-types";
+import type { Blog } from "@/lib/blog-types";
 
 // Re-genera la home cada hora para reflejar proyectos destacados nuevos
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Nexel | Tiendas virtuales, marketplaces y desarrollo web en Ecuador",
+    absolute: "Nexel | Tu negocio al siguiente nivel - Tiendas virtuales en Ecuador",
   },
   description:
-    "Nexel crea tiendas online, marketplaces, landing pages y sistemas web personalizados para emprendedores y empresas en Ecuador. Diseño moderno, administración fácil y soporte cercano.",
+    "Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet. Diseño profesional, tecnología moderna y funcionalidades adaptadas a cada negocio.",
   keywords:
-    "tienda virtual Ecuador, crear tienda online, marketplace, landing page, desarrollo web Ecuador, diseño web, Nexel",
+    "tienda virtual Ecuador, desarrollo ecommerce, tienda online personalizada, Nexel, desarrollo web Ecuador",
   alternates: { canonical: SITE_URL },
   openGraph: {
     title: "Nexel | Tu negocio al siguiente nivel",
     description:
-      "Creamos tiendas virtuales, marketplaces y sitios web personalizados para negocios de Ecuador.",
+      "Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet.",
     url: SITE_URL,
     type: "website",
     locale: "es_EC",
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Nexel | Tu negocio al siguiente nivel",
     description:
-      "Tiendas virtuales, marketplaces y desarrollo web personalizado para Ecuador.",
+      "Tiendas virtuales personalizadas para negocios de Ecuador.",
     images: [`${SITE_URL}/img/nl.png`],
   },
 };
@@ -45,7 +47,7 @@ const jsonLd = {
       url: SITE_URL,
       logo: `${SITE_URL}/img/nl.png`,
       description:
-        "Agencia de desarrollo web enfocada en tiendas virtuales, marketplaces y landing pages para negocios de Ecuador.",
+        "Agencia de desarrollo web enfocada en tiendas virtuales personalizadas para negocios de Ecuador.",
       address: {
         "@type": "PostalAddress",
         addressCountry: "EC",
@@ -60,47 +62,65 @@ const jsonLd = {
       inLanguage: "es-EC",
     },
     {
+      "@type": "Service",
+      "@id": `${SITE_URL}/#service`,
+      name: "Desarrollo de tiendas virtuales personalizadas",
+      serviceType: "Desarrollo de ecommerce",
+      provider: { "@id": `${SITE_URL}/#organization` },
+      areaServed: { "@type": "Country", name: "Ecuador" },
+      description:
+        "Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet: diseño profesional, panel administrativo, SEO y tecnología moderna.",
+    },
+    {
       "@type": "FAQPage",
       "@id": `${SITE_URL}/#faq`,
       mainEntity: [
         {
           "@type": "Question",
-          name: "¿Lo que desarrollan tiene algún límite?",
+          name: "¿Cuánto cuesta desarrollar una tienda virtual?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No, lo que creamos no tiene límite. Desarrollamos la tienda virtual que usted desea, completamente personalizada a sus ideas, estilo y objetivos de venta.",
+            text: "El costo depende de la complejidad del proyecto, las funcionalidades requeridas y el nivel de personalización. Cada tienda es única, por lo que ofrecemos propuestas personalizadas según las necesidades de tu negocio.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Cuánto tiempo tarda en entregarse una tienda virtual?",
+          name: "¿Cuánto tiempo tarda el desarrollo?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "El tiempo depende de la complejidad del proyecto. En promedio, una tienda virtual se entrega en 5-7 días hábiles, con comunicación constante durante el proceso.",
+            text: "El tiempo de desarrollo varía según el alcance del proyecto. En promedio, una tienda virtual se entrega en 5-7 días hábiles, con comunicación constante durante todo el proceso.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Puedo administrar mi tienda yo mismo después?",
+          name: "¿Puedo administrar mi tienda después de publicarla?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Sí. Una vez entregada, la tienda queda totalmente bajo su control. Además, le enseñamos cómo subir productos, cambiar precios, revisar pedidos fácilmente e incluso crear blogs desde su panel de administración.",
+            text: "Sí. Una vez entregada, la tienda queda totalmente bajo tu control. Te enseñamos cómo subir productos, cambiar precios, revisar pedidos y gestionar el contenido desde tu panel administrativo.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Ofrecen soporte técnico luego de la entrega?",
+          name: "¿Puedo integrar pagos y WhatsApp?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Claro. Incluimos un período de soporte gratuito de una semana posterior a la entrega para asegurarnos de que todo funcione correctamente y resolver cualquier duda que tenga.",
+            text: "Sí. Podemos integrar pasarelas de pagos como PayPal, y también incorporar WhatsApp como canal de comunicación y ventas directa según las necesidades de tu negocio.",
           },
         },
         {
           "@type": "Question",
-          name: "¿Puedo pedir funciones extra más adelante?",
+          name: "¿Las tiendas están optimizadas para Google?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Por supuesto. Podemos añadir nuevas funciones en cualquier momento: integración con pagos, chat en vivo, análisis de ventas y mucho más.",
+            text: "Sí. Desarrollamos las tiendas con una estructura técnica optimizada para SEO, incluyendo metadatos, estructura semántica, rendimiento y herramientas de medición para mejorar la visibilidad orgánica.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "¿Puedo crear una demo antes de contratar?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Sí. Ofrecemos un sistema de demos gratuitas donde puedes configurar una primera versión visual de tu futura tienda, añadir productos y personalizar el diseño antes de comenzar el desarrollo.",
           },
         },
       ],
@@ -110,10 +130,16 @@ const jsonLd = {
 
 export default async function Home() {
   let projects: Project[] = [];
+  let blogs: Blog[] = [];
   try {
     projects = await getProyectosServer();
   } catch (error) {
     console.error("Error cargando proyectos para home:", error);
+  }
+  try {
+    blogs = await getPublishedBlogsServer();
+  } catch (error) {
+    console.error("Error cargando blogs para home:", error);
   }
 
   return (
@@ -122,7 +148,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomePage projects={projects} />
+      <HomePage projects={projects} blogs={blogs} />
     </>
   );
 }

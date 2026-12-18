@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}servicios/`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}blogs/`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}pages/aboutus/`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}pages/crear-demos/`, changeFrequency: "monthly", priority: 0.8 },
   ];
 
   let portfolioRoutes: MetadataRoute.Sitemap = [];

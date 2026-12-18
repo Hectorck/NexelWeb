@@ -183,54 +183,68 @@ export default function RegistroPage() {
                   Crea tu Demo
                 </h1>
                 <p className="text-xl text-slate-300 leading-relaxed">
-                  Gratis y sin restricciones. Empieza a crear tu tienda virtual hoy
+                  Gratis y sin restricciones. En 5 simples pasos tendrás tu demo lista
                 </p>
               </div>
 
-              <div className="space-y-4 pt-4">
+              <div className="space-y-5 pt-4">
                 <div className="flex gap-4 group cursor-pointer">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-xl transform group-hover:scale-110 transition-transform">
-                    ✨
+                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-xl font-bold transform group-hover:scale-110 transition-transform">
+                    01
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg">Fácil de usar</h3>
+                    <h3 className="font-bold text-lg">Registra tu negocio</h3>
                     <p className="text-slate-400">
-                      Interfaz intuitiva, sin necesidad de código
+                      Crea tu cuenta y proporciona la información básica
                     </p>
                   </div>
                 </div>
 
                 <div className="flex gap-4 group cursor-pointer">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-xl transform group-hover:scale-110 transition-transform">
-                    🎁
+                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-xl font-bold transform group-hover:scale-110 transition-transform">
+                    02
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg">Gratis</h3>
+                    <h3 className="font-bold text-lg">Añade tus productos</h3>
                     <p className="text-slate-400">
-                      Crea tu demo sin costo alguno
+                      Incorpora fotografías, nombres, precios y descripciones
                     </p>
                   </div>
                 </div>
 
                 <div className="flex gap-4 group cursor-pointer">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-xl transform group-hover:scale-110 transition-transform">
-                    🚀
+                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-xl font-bold transform group-hover:scale-110 transition-transform">
+                    03
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg">Lanza rápido</h3>
+                    <h3 className="font-bold text-lg">Personaliza tu diseño</h3>
                     <p className="text-slate-400">
-                      Tu demo lista en minutos, no semanas
+                      Elige colores, estilos y preferencias visuales
                     </p>
                   </div>
                 </div>
 
                 <div className="flex gap-4 group cursor-pointer">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl transform group-hover:scale-110 transition-transform">
-                    💬
+                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-bold transform group-hover:scale-110 transition-transform">
+                    04
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg">Acompañamiento opcional</h3>
-                    <p className="text-slate-400">Agenda una sesión con nuestro equipo</p>
+                    <h3 className="font-bold text-lg">Genera tu demo</h3>
+                    <p className="text-slate-400">
+                      Visualiza tu tienda virtual en cuestión de minutos
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-4 group cursor-pointer">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center text-xl font-bold transform group-hover:scale-110 transition-transform">
+                    05
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg">Comparte tu resultado</h3>
+                    <p className="text-slate-400">
+                      Obtén un enlace público y comparte tu demo
+                    </p>
                   </div>
                 </div>
               </div>
@@ -254,11 +268,8 @@ export default function RegistroPage() {
                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-green-500/0 via-cyan-500/5 to-green-500/0 pointer-events-none"></div>
 
                 <div className="relative z-10">
-                  <div className="mb-10 space-y-3">
+                  <div className="mb-10">
                     <h2 className="text-3xl font-black text-white">Crear Cuenta</h2>
-                    <p className="text-sm text-slate-400">
-                      Sin restricciones. Crea tu demo gratis hoy mismo.
-                    </p>
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
@@ -281,9 +292,6 @@ export default function RegistroPage() {
                           ✉️
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-3">
-                        Cualquier persona puede crear una demo gratis.
-                      </p>
                     </div>
 
                     <div>
@@ -350,7 +358,7 @@ export default function RegistroPage() {
                     </button>
                   </form>
 
-                  <div className="mt-10 pt-8 border-t border-white/10 space-y-3">
+                  <div className="mt-10 pt-8 border-t border-white/10">
                     <p className="text-center text-slate-400 text-sm">
                       ¿Ya tienes cuenta?{" "}
                       <Link
@@ -359,9 +367,6 @@ export default function RegistroPage() {
                       >
                         Inicia sesión
                       </Link>
-                    </p>
-                    <p className="text-xs text-center text-slate-500">
-                      Crea tu demo gratis sin restricciones
                     </p>
                   </div>
                 </div>
