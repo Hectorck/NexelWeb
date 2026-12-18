@@ -202,102 +202,6 @@
   margin: 0 auto;
 }
 
-/* ===== EXAMPLES SECTION ===== */
-.examples {
-  padding: 100px 5%;
-  background-color: #1a1919;
-}
-
-.examples-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-  margin-bottom: 40px;
-}
-
-.example-card {
-  background: #262424;
-  border-radius: 16px;
-  border: 1px solid #2d2b2b;
-  overflow: hidden;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.example-card:hover,
-.example-card.active {
-  border-color: rgba(0, 191, 255, 0.4);
-  transform: translateY(-4px);
-  box-shadow: 0 0 30px rgba(0, 191, 255, 0.15);
-}
-
-.example-image {
-  aspect-ratio: 16/10;
-  background: linear-gradient(135deg, #1a1919, #141313);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.example-image i {
-  font-size: 3rem;
-  color: #00bfff;
-  opacity: 0.3;
-}
-
-.example-content {
-  padding: 20px;
-}
-
-.example-content h3 {
-  font-family: var(--font-audiowide), sans-serif;
-  font-size: 1.2rem;
-  color: #fff;
-  margin: 0 0 8px;
-}
-
-.example-content p {
-  font-size: 0.95rem;
-  color: #9a9695;
-  margin: 0 0 16px;
-  line-height: 1.5;
-}
-
-.example-expand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: #00bfff;
-  font-weight: 500;
-}
-
-.examples-cta {
-  text-align: center;
-}
-
-.btn-demo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: linear-gradient(90deg, #00bfff, #00ff99);
-  color: #000;
-  padding: 14px 32px;
-  border-radius: 50px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 20px rgba(0, 191, 255, 0.4);
-}
-
-.btn-demo:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 30px rgba(0, 191, 255, 0.6);
-  background: linear-gradient(90deg, #00ff99, #00bfff);
-}
-
 /* ===== STEPS SECTION ===== */
 .steps {
   padding: 100px 5%;
@@ -723,12 +627,10 @@
   }
 
   .btn-primary,
-  .btn-secondary,
-  .btn-demo {
+  .btn-secondary {
     width: 100%;
   }
 
-  .examples,
   .steps,
   .no-tech,
   .next-step,
@@ -750,10 +652,6 @@
     grid-template-columns: 1fr;
   }
 
-  .hero-image-placeholder {
-    max-width: 100%;
-  }
-
   .no-tech-icon i {
     font-size: 5rem;
   }
@@ -764,15 +662,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .example-card,
   .step-card,
   .btn-primary,
-  .btn-secondary,
-  .btn-demo {
+  .btn-secondary {
     transition: none;
   }
 
-  .example-card:hover,
   .step-card:hover {
     transform: none;
   }

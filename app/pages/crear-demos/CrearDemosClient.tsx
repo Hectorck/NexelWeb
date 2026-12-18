@@ -45,34 +45,6 @@ const steps = [
   },
 ];
 
-const examples = [
-  {
-    category: 'Moda y accesorios',
-    image: '/img/demo-fashion.jpg',
-    description: 'Tienda de ropa con catálogo visual y estilo moderno',
-  },
-  {
-    category: 'Tecnología',
-    image: '/img/demo-tech.jpg',
-    description: 'Electrónica con fichas técnicas detalladas',
-  },
-  {
-    category: 'Belleza',
-    image: '/img/demo-beauty.jpg',
-    description: 'Cosméticos con imágenes elegantes y premium',
-  },
-  {
-    category: 'Flores y regalos',
-    image: '/img/demo-flowers.jpg',
-    description: 'Floristería con diseño colorido y vibrante',
-  },
-  {
-    category: 'Hogar y decoración',
-    image: '/img/demo-home.jpg',
-    description: 'Decoración con estilo minimalista y acogedor',
-  },
-];
-
 const faqs = [
   {
     question: '¿Crear una demo tiene algún costo?',
@@ -109,7 +81,6 @@ const faqs = [
 ];
 
 export default function CrearDemosClient() {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   return (
@@ -151,51 +122,7 @@ export default function CrearDemosClient() {
         </div>
       </section>
 
-      {/* 2. Ejemplos de tiendas */}
-      <section className={styles.examples}>
-        <div className={styles['section-container']}>
-          <div className={styles['section-header']}>
-            <span className={styles['section-eyebrow']}>Así podría verse tu negocio en internet</span>
-            <h2 className={styles['section-title']}>Explora ejemplos por categoría</h2>
-            <p className={styles['section-subtitle']}>
-              Encuentra un ejemplo de tu sector y piensa: «Así podría verse mi negocio»
-            </p>
-          </div>
-          <div className={styles['examples-grid']}>
-            {examples.map((example, index) => (
-              <div
-                key={index}
-                className={`${styles['example-card']} ${activeCategory === example.category ? styles.active : ''}`}
-                onClick={() => setActiveCategory(activeCategory === example.category ? null : example.category)}
-              >
-                <div className={styles['example-image']}>
-                  <i className="fa-solid fa-image"></i>
-                </div>
-                <div className={styles['example-content']}>
-                  <h3>{example.category}</h3>
-                  <p>{example.description}</p>
-                  <span className={styles['example-expand']}>
-                    {activeCategory === example.category ? 'Cerrar' : 'Ver ejemplo'}
-                    <i className={`fa-solid fa-chevron-${activeCategory === example.category ? 'up' : 'down'}`}></i>
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className={styles['examples-cta']}>
-            <a
-              href="https://wa.me/593963328168?text=¡Hola!%20Quiero%20ver%20una%20demo%20de%20ejemplo"
-              target="_blank"
-              className={styles['btn-demo']}
-              onClick={() => analyticsEvents.whatsappClick('crear_demos_example')}
-            >
-              <WhatsappIcon size={18} /> Explorar una demo interactiva
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Cómo funciona en 5 pasos */}
+      {/* 2. Cómo funciona en 5 pasos */}
       <section id="como-funciona" className={styles.steps}>
         <div className={styles['section-container']}>
           <div className={styles['section-header']}>
