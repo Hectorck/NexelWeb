@@ -127,11 +127,21 @@ export default async function ProjectPage({ params }: Props) {
           {project.coverLinkSlug ? (
             <Link href={`/proyectos/${project.coverLinkSlug}`} className="pd-img-link">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+              <picture>
+                {project.coverImageMobile && (
+                  <source media="(max-width: 768px)" srcSet={project.coverImageMobile} />
+                )}
+                <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+              </picture>
             </Link>
           ) : (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+            <picture>
+              {project.coverImageMobile && (
+                <source media="(max-width: 768px)" srcSet={project.coverImageMobile} />
+              )}
+              <img src={project.coverImage} alt={project.name} loading="lazy" decoding="async" />
+            </picture>
           )}
         </div>
       )}

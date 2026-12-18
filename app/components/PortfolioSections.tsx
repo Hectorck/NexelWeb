@@ -559,7 +559,12 @@ function RelatedCard({ p }: { p: Project }) {
       <div className="pd-related-media">
         {p.coverImage && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.coverImage} alt={p.name} loading="lazy" decoding="async" />
+          <picture>
+            {p.coverImageMobile && (
+              <source media="(max-width: 768px)" srcSet={p.coverImageMobile} />
+            )}
+            <img src={p.coverImage} alt={p.name} loading="lazy" decoding="async" />
+          </picture>
         )}
         <span className="pd-badge pd-related-chip">{p.category}</span>
       </div>

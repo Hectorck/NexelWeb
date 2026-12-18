@@ -55,6 +55,7 @@ export interface Project {
   description: string;
   url: string;
   coverImage: string;
+  coverImageMobile?: string; // Versión vertical de la portada para móvil (opcional, fallback a coverImage)
   coverLinkSlug?: string; // Slug de proyecto al que enlaza la portada
   category: string; // E-commerce, MarketPlace, Landing Page, Corporate, etc.
   tags: string[]; // Tecnologías: Next.js, React, Firebase, etc.
@@ -76,6 +77,7 @@ export interface ProjectFormData {
   description: string;
   url: string;
   coverImage: string;
+  coverImageMobile?: string;
   coverLinkSlug?: string;
   category: string;
   tags: string[];

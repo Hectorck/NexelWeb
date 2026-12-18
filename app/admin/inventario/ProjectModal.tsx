@@ -45,6 +45,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
     description: "",
     url: "",
     coverImage: "",
+    coverImageMobile: "",
     category: "E-commerce",
     tags: [],
     status: "production",
@@ -84,6 +85,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
         description: "",
         url: "",
         coverImage: "",
+        coverImageMobile: "",
         category: "E-commerce",
         tags: [],
         status: "production",
@@ -273,6 +275,17 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
               required
               uploadPath="projects"
             />
+            <div className="mt-3">
+              <ImageUploadInput
+                label="Imagen de portada móvil (opcional)"
+                value={formData.coverImageMobile || ""}
+                onChange={(value) => setFormData({ ...formData, coverImageMobile: value })}
+                uploadPath="projects"
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                Versión vertical/completa para ver en celulares. Si no la subes, se usa la imagen de portada original.
+              </p>
+            </div>
             {projects.length > 1 && (
               <div className="mt-3">
                 <label className="block text-sm font-medium mb-2 text-slate-300">

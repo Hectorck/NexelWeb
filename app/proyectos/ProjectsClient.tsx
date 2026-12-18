@@ -894,13 +894,18 @@ export default function ProjectsClient({ initialProjects }: ProjectsClientProps)
                     <CardMain proj={proj}>
                       <div className="proj-media">
                         {proj.coverImage ? (
-                          <img
-                            className="proj-media-bg"
-                            src={proj.coverImage}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                          />
+                          <picture>
+                            {proj.coverImageMobile && (
+                              <source media="(max-width: 768px)" srcSet={proj.coverImageMobile} />
+                            )}
+                            <img
+                              className="proj-media-bg"
+                              src={proj.coverImage}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </picture>
                         ) : (
                           <div className="proj-media-bg" />
                         )}

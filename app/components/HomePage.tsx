@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import styles from '@/app/styles/home.module.css';
 import type { Project } from '@/lib/portfolio-types';
@@ -177,15 +177,52 @@ function getBlogCover(blog: Blog): string | null {
 
 export default function Home({ projects = [], blogs = [] }: { projects?: Project[]; blogs?: Blog[] }) {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [heroIndex, setHeroIndex] = useState(0);
 
   const featured = projects.filter((p) => p.featured);
   const shownProjects = (featured.length > 0 ? featured : projects).slice(0, 4);
   const shownBlogs = blogs.slice(0, 3);
 
+  // Portadas de proyectos como fondo animado del hero
+  const heroImages = useMemo(
+    () =>
+      projects
+        .filter((p) => p.coverImage)
+        .map((p) => ({ src: p.coverImage, mobile: p.coverImageMobile }))
+        .slice(0, 6),
+    [projects]
+  );
+
+  useEffect(() => {
+    if (heroImages.length < 2) return;
+    const timer = setInterval(() => {
+      setHeroIndex((i) => (i + 1) % heroImages.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [heroImages.length]);
+
   return (
     <main className={styles.main}>
       {/* 1. Hero Section - Desarrollo de tiendas virtuales */}
       <section className={styles.hero}>
+        {heroImages.length > 0 && (
+          <div className={styles['hero-bg']} aria-hidden="true">
+            {heroImages.map((img, i) => (
+              <picture key={img.src}>
+                {img.mobile && (
+                  <source media="(max-width: 768px)" srcSet={img.mobile} />
+                )}
+                <img
+                  src={img.src}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className={i === heroIndex % heroImages.length ? styles['hero-img-on'] : ''}
+                />
+              </picture>
+            ))}
+          </div>
+        )}
         <div className={styles['hero-container']}>
           <div className={styles['hero-content']}>
             <span className={styles['hero-eyebrow']}>Tu negocio al siguiente nivel</span>
@@ -268,7 +305,12 @@ export default function Home({ projects = [], blogs = [] }: { projects?: Project
                   <>
                     <div className={styles['fmedia']}>
                       {proj.coverImage && (
-                        <img src={proj.coverImage} alt={proj.name} loading="lazy" decoding="async" />
+                        <picture>
+                          {proj.coverImageMobile && (
+                            <source media="(max-width: 768px)" srcSet={proj.coverImageMobile} />
+                          )}
+                          <img src={proj.coverImage} alt={proj.name} loading="lazy" decoding="async" />
+                        </picture>
                       )}
                       <span className={styles['fchip']}>{proj.category}</span>
                       <span className={styles['fyear']}>{proj.year}</span>
