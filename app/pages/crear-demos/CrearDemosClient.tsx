@@ -285,11 +285,9 @@ export default function CrearDemosClient() {
                   <h3>{faq.question}</h3>
                   <i className={`fa-solid fa-chevron-${activeFaq === index ? 'up' : 'down'}`}></i>
                 </div>
-                {activeFaq === index && (
-                  <div className={styles['faq-answer']}>
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
+                <div className={styles['faq-answer']}>
+                  <p>{faq.answer}</p>
+                </div>
               </div>
             ))}
           </div>

@@ -509,6 +509,10 @@
   transform: rotate(180deg);
 }
 
+.faq-item:not(.active) .faq-answer {
+  display: none;
+}
+
 .faq-answer {
   padding: 0 24px 24px;
   border-top: 1px solid #2d2b2b;
