@@ -6,7 +6,9 @@ import type {
 	BlogBlock,
 	BlogBlockType,
 	BlogFieldStyle,
+	BlogCategory,
 } from "../../../lib/blog-types";
+import { BLOG_CATEGORIES } from "../../../lib/blog-types";
 
 import { uploadImageAndGetUrl } from "../../../lib/upload-image";
 import { auth } from "../../../lib/firebase";
@@ -23,6 +25,7 @@ function createEmptyBlog(): EditableBlog {
 		blocks: [],
 		status: "draft",
 		featured: false,
+		category: "tutoriales",
 	};
 }
 
@@ -40,6 +43,7 @@ function toPreviewBlog(blog: EditableBlog): Blog {
 		blocks: (blog.blocks as BlogBlock[]) || [],
 		featured: blog.featured || false,
 		status: (blog.status as any) || "draft",
+		category: blog.category as BlogCategory,
 	};
 }
 
@@ -104,7 +108,7 @@ export default function AdminEditBlogsPage() {
 
 	const updateEditingField = (
 		field: keyof EditableBlog,
-		value: string | boolean | "draft" | "published"
+		value: string | boolean | "draft" | "published" | BlogCategory
 	) => {
 		setEditingBlog((prev) => (prev ? { ...prev, [field]: value } : prev));
 	};
@@ -348,6 +352,7 @@ export default function AdminEditBlogsPage() {
 				status: statusOverride || (editingBlog.status as any) || "draft",
 				featured: editingBlog.featured || false,
 				author: (editingBlog as any).author || "",
+				category: editingBlog.category as BlogCategory,
 			};
 
 			const res = await fetch("/api/blogs/blog", {
@@ -573,6 +578,29 @@ export default function AdminEditBlogsPage() {
 											className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm min-h-[60px]"
 											placeholder="Resumen breve del contenido del blog."
 										/>
+									</div>
+
+									<div>
+										<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+											Categoría del blog
+										</label>
+										<div className="grid grid-cols-2 gap-2">
+											{BLOG_CATEGORIES.map((cat) => (
+												<button
+													key={cat.id}
+													type="button"
+													onClick={() => updateEditingField("category", cat.id as BlogCategory)}
+													className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm hover:opacity-80 transition-colors ${
+														editingBlog.category === cat.id
+															? "bg-purple-50 dark:bg-purple-900/30 border-purple-500 text-purple-700 dark:text-purple-300"
+															: "bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100"
+													}`}
+												>
+													<span className="material-icons-round text-base">{cat.icon}</span>
+													<span>{cat.label}</span>
+												</button>
+											))}
+										</div>
 									</div>
 
 									<div>

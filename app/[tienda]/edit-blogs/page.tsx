@@ -6,7 +6,9 @@ import type {
 	BlogBlock,
 	BlogBlockType,
 	BlogFieldStyle,
+	BlogCategory,
 } from "@/lib/blog-types";
+import { BLOG_CATEGORIES } from "@/lib/blog-types";
 import {
 	getBlogsByUsuario,
 	saveBlog,
@@ -30,6 +32,7 @@ function createEmptyBlog(): EditableBlog {
 		blocks: [],
 		status: "draft",
 		featured: false,
+		category: "tutoriales",
 	};
 }
 
@@ -275,6 +278,7 @@ export default function AdminEditBlogsPage() {
 			status: statusOverride || (editingBlog.status as any) || "draft",
 			featured: editingBlog.featured || false,
 			usuarioId: usuario.uid,
+			category: editingBlog.category as BlogCategory,
 		};
 
 		const saved = await saveBlog(payload as any);
@@ -589,6 +593,38 @@ export default function AdminEditBlogsPage() {
 											className="w-full px-3 py-2 rounded-lg border text-sm min-h-[60px]"
 											placeholder="Resumen breve del contenido del blog."
 										/>
+									</div>
+
+									<div>
+										<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+											Categoría del blog
+										</label>
+										<div className="grid grid-cols-2 gap-2">
+											{BLOG_CATEGORIES.map((cat) => (
+												<button
+													key={cat.id}
+													type="button"
+													onClick={() => updateEditingField("category", cat.id as BlogCategory)}
+													style={{
+														backgroundColor: editingBlog.category === cat.id
+															? currentColors.accentColor + '20'
+															: currentColors.bgPrimary === '#ffffff'
+															? '#f1f5f9'
+															: currentColors.bgSecondary,
+														borderColor: editingBlog.category === cat.id
+															? currentColors.accentColor
+															: currentColors.borderColor,
+														color: editingBlog.category === cat.id
+															? currentColors.accentColor
+															: currentColors.textPrimary,
+													}}
+													className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm hover:opacity-80 transition-colors"
+												>
+													<span className="material-icons-round text-base">{cat.icon}</span>
+													<span>{cat.label}</span>
+												</button>
+											))}
+										</div>
 									</div>
 
 									<div className="flex flex-wrap gap-2 text-xs">

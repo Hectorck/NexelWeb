@@ -44,6 +44,15 @@ export type BlogBlock =
       style?: BlogFieldStyle;
     };
 
+export type BlogCategory = "tutoriales" | "casos-de-exito" | "novedades" | "tips-consejos";
+
+export const BLOG_CATEGORIES: { id: BlogCategory; label: string; icon: string; description: string }[] = [
+  { id: "tutoriales", label: "Tutoriales", icon: "school", description: "Guías paso a paso para aprender" },
+  { id: "casos-de-exito", label: "Casos de Éxito", icon: "star", description: "Historias de clientes reales" },
+  { id: "novedades", label: "Novedades", icon: "campaign", description: "Noticias y actualizaciones" },
+  { id: "tips-consejos", label: "Tips y Consejos", icon: "lightbulb", description: "Recomendaciones y mejores prácticas" },
+];
+
 export interface Blog {
   id: string;
   type: "blog"; // Campo para diferenciar blogs de otros contenidos
@@ -56,6 +65,7 @@ export interface Blog {
   status: "draft" | "published";
   position?: number;
   usuarioId?: string; // ID del usuario pre-cliente que creó el blog
+  category?: BlogCategory; // Categoría del blog
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
