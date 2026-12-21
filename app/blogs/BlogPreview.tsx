@@ -13,6 +13,7 @@ export type BlogPreviewProps = {
 };
 
 function renderInline(text: string): React.ReactNode[] {
+  if (!text) return [];
   return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
     part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
       <strong key={i}>{part.slice(1, -1)}</strong>

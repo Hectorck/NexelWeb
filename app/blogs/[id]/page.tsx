@@ -20,6 +20,7 @@ interface Props {
 
 /** Convierte *texto* en <strong> negrita dentro de párrafos/subtítulos. */
 function renderInline(text: string): ReactNode[] {
+  if (!text) return [];
   return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
     part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
       <strong key={i}>{part.slice(1, -1)}</strong>
