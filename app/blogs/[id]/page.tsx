@@ -30,6 +30,21 @@ function renderInline(text: string): ReactNode[] {
   );
 }
 
+/** Convierte saltos de línea en múltiples párrafos. */
+function renderParagraphs(text: string, style: CSSProperties, className: string, keyBase: string): ReactNode[] {
+  if (!text) return [];
+  const paragraphs = text.split(/\n+/).filter(p => p.trim() !== "");
+  return paragraphs.map((para, i) => (
+    <p
+      key={`${keyBase}-${i}`}
+      className={className}
+      style={style}
+    >
+      {renderInline(para)}
+    </p>
+  ));
+}
+
 function toISODate(value: unknown): string | undefined {
   if (!value) return undefined;
   if (typeof value === "string") return value;
@@ -201,17 +216,19 @@ export default async function BlogPage({ params }: Props) {
                 })()}
 
                 {block.type === "paragraph" && (
-                  <p
-                    className="pd-body"
-                    style={{
-                      fontSize: block.style?.fontSize || "1.02rem",
-                      color: block.style?.color || "#b9b5b4",
-                      paddingBlock: block.style?.paddingBlock || "8px",
-                      backgroundColor: block.style?.backgroundColor || "transparent",
-                    }}
-                  >
-                    {renderInline(block.text)}
-                  </p>
+                  <div>
+                    {renderParagraphs(
+                      block.text,
+                      {
+                        fontSize: block.style?.fontSize || "1.02rem",
+                        color: block.style?.color || "#b9b5b4",
+                        paddingBlock: block.style?.paddingBlock || "8px",
+                        backgroundColor: block.style?.backgroundColor || "transparent",
+                      },
+                      "pd-body",
+                      `${block.id || index}`
+                    )}
+                  </div>
                 )}
 
                 {block.type === "image" && (

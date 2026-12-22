@@ -23,6 +23,20 @@ function renderInline(text: string): React.ReactNode[] {
   );
 }
 
+function renderParagraphs(text: string, style: React.CSSProperties, className: string, keyBase: string): React.ReactNode[] {
+  if (!text) return [];
+  const paragraphs = text.split(/\n+/).filter(p => p.trim() !== "");
+  return paragraphs.map((para, i) => (
+    <p
+      key={`${keyBase}-${i}`}
+      className={className}
+      style={style}
+    >
+      {renderInline(para)}
+    </p>
+  ));
+}
+
 function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
   if (block.type === "subtitle") {
     const style: React.CSSProperties = {
@@ -51,13 +65,14 @@ function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
       backgroundColor: block.style?.backgroundColor,
     };
     return (
-      <p
-        key={block.id || index}
-        className="text-base leading-7 mb-6 text-slate-700 dark:text-slate-300"
-        style={style}
-      >
-        {renderInline(block.text)}
-      </p>
+      <div key={block.id || index}>
+        {renderParagraphs(
+          block.text,
+          style,
+          "text-base leading-7 mb-6 text-slate-700 dark:text-slate-300",
+          `${block.id || index}`
+        )}
+      </div>
     );
   }
 

@@ -9,6 +9,31 @@ export type BlogPreviewProps = {
   device: "desktop" | "mobile";
 };
 
+function renderInline(text: string): React.ReactNode[] {
+  if (!text) return [];
+  return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
+    part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
+      <strong key={i}>{part.slice(1, -1)}</strong>
+    ) : (
+      part
+    )
+  );
+}
+
+function renderParagraphs(text: string, style: React.CSSProperties, className: string, keyBase: string): React.ReactNode[] {
+  if (!text) return [];
+  const paragraphs = text.split(/\n+/).filter(p => p.trim() !== "");
+  return paragraphs.map((para, i) => (
+    <p
+      key={`${keyBase}-${i}`}
+      className={className}
+      style={style}
+    >
+      {renderInline(para)}
+    </p>
+  ));
+}
+
 function renderBlock(block: BlogBlock, index: number) {
   if (block.type === "subtitle") {
     const style: React.CSSProperties = {
@@ -23,11 +48,11 @@ function renderBlock(block: BlogBlock, index: number) {
         className="font-semibold mt-8 mb-4 text-slate-900 dark:text-white scroll-m-20"
         style={style}
       >
-        {block.text}
+        {renderInline(block.text)}
       </h2>
     );
   }
-  
+
   if (block.type === "paragraph") {
     const style: React.CSSProperties = {
       color: block.style?.color,
@@ -36,13 +61,14 @@ function renderBlock(block: BlogBlock, index: number) {
       backgroundColor: block.style?.backgroundColor,
     };
     return (
-      <p
-        key={block.id || index}
-        className="text-base leading-7 mb-6 text-slate-700 dark:text-slate-300"
-        style={style}
-      >
-        {block.text}
-      </p>
+      <div key={block.id || index}>
+        {renderParagraphs(
+          block.text,
+          style,
+          "text-base leading-7 mb-6 text-slate-700 dark:text-slate-300",
+          `${block.id || index}`
+        )}
+      </div>
     );
   }
   
