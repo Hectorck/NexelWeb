@@ -68,4 +68,9 @@ export interface Blog {
   category?: BlogCategory; // Categoría del blog
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
+  // SEO fields
+  seoTitle?: string; // Meta title personalizado
+  seoDescription?: string; // Meta description personalizada
+  seoKeywords?: string; // Keyword principal
+  seoSecondaryKeywords?: string[]; // Keywords secundarias
 }

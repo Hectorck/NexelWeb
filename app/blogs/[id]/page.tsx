@@ -93,13 +93,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const imageBlock = blog.blocks?.find((b) => b.type === "image" && b.url);
   const authorName = blog.author || "Nexel";
 
+  // Use SEO fields if available, otherwise fall back to blog title/description
+  const seoTitle = (blog as any).seoTitle || blog.title;
+  const seoDescription = (blog as any).seoDescription || blog.description;
+
   return {
-    title: blog.title,
-    description: blog.description,
+    title: seoTitle,
+    description: seoDescription,
     alternates: { canonical: url },
     openGraph: {
-      title: blog.title,
-      description: blog.description,
+      title: seoTitle,
+      description: seoDescription,
       url,
       type: "article",
       ...(imageBlock?.type === "image" ? { images: [imageBlock.url] } : {}),
@@ -109,8 +113,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: blog.title,
-      description: blog.description,
+      title: seoTitle,
+      description: seoDescription,
     },
   };
 }

@@ -63,6 +63,7 @@ export default function AdminEditBlogsPage() {
 	const [proyectos, setProyectos] = useState<any[]>([]);
 	const [projectPickerIndex, setProjectPickerIndex] = useState<number | null>(null);
 	const [projectSearch, setProjectSearch] = useState("");
+	const [showSeoConfig, setShowSeoConfig] = useState(false);
 
 	useEffect(() => {
 		obtenerProyectos()
@@ -353,6 +354,10 @@ export default function AdminEditBlogsPage() {
 				featured: editingBlog.featured || false,
 				author: (editingBlog as any).author || "",
 				category: editingBlog.category as BlogCategory,
+				seoTitle: (editingBlog as any).seoTitle || "",
+				seoDescription: (editingBlog as any).seoDescription || "",
+				seoKeywords: (editingBlog as any).seoKeywords || "",
+				seoSecondaryKeywords: (editingBlog as any).seoSecondaryKeywords || [],
 			};
 
 			const res = await fetch("/api/blogs/blog", {
@@ -535,14 +540,13 @@ export default function AdminEditBlogsPage() {
 									<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 										<div className="flex-1 min-w-0">
 											<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-												Título del blog
+												Título
 											</label>
 											<input
 												type="text"
 												value={editingBlog.title || ""}
 												onChange={(e) => updateEditingField("title", e.target.value)}
 												className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
-												placeholder="Ej. Novedades en tecnología para este mes"
 											/>
 										</div>
 										<div className="flex flex-col items-start gap-2 mt-3 md:mt-0 md:ml-4">
@@ -570,19 +574,18 @@ export default function AdminEditBlogsPage() {
 
 									<div>
 										<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-											Descripción corta (se muestra en la lista de artículos)
+											Descripción
 										</label>
 										<textarea
 											value={editingBlog.description || ""}
 											onChange={(e) => updateEditingField("description", e.target.value)}
 											className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm min-h-[60px]"
-											placeholder="Resumen breve del contenido del blog."
 										/>
 									</div>
 
 									<div>
 										<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-											Categoría del blog
+											Categoría
 										</label>
 										<div className="grid grid-cols-2 gap-2">
 											{BLOG_CATEGORIES.map((cat) => (
@@ -605,34 +608,103 @@ export default function AdminEditBlogsPage() {
 
 									<div>
 										<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-											Autor (se muestra en el artículo y en Google)
+											Autor
 										</label>
 										<input
 											type="text"
 											value={(editingBlog as any).author || ""}
 											onChange={(e) => updateEditingField("author", e.target.value)}
 											className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
-											placeholder="Ej. Nexel, Héctor, Equipo Nexel..."
 										/>
-										<p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-											Si lo dejas vacío, se mostrará &quot;Nexel&quot; como autor.
-										</p>
+									</div>
+
+									{/* SEO Configuration */}
+									<div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+										<button
+											type="button"
+											onClick={() => setShowSeoConfig(!showSeoConfig)}
+											className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+										>
+											<div className="flex items-center gap-2">
+												<span className="material-icons-round text-slate-500">search</span>
+												<span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+													Configuración SEO
+												</span>
+											</div>
+											<span className="material-icons-round text-slate-500 transition-transform">
+												{showSeoConfig ? "expand_less" : "expand_more"}
+											</span>
+										</button>
+
+										{showSeoConfig && (
+											<div className="p-4 space-y-4 bg-white dark:bg-slate-900">
+												<div>
+													<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+														Keyword principal
+													</label>
+													<input
+														type="text"
+														value={(editingBlog as any).seoKeywords || ""}
+														onChange={(e) => updateEditingField("seoKeywords", e.target.value)}
+														className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+													/>
+												</div>
+
+												<div>
+													<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+														Keywords secundarias
+													</label>
+													<input
+														type="text"
+														value={(editingBlog as any).seoSecondaryKeywords?.join(", ") || ""}
+														onChange={(e) => {
+															const keywords = e.target.value
+																.split(",")
+																.map(k => k.trim())
+																.filter(k => k.length > 0);
+															updateEditingField("seoSecondaryKeywords", keywords);
+														}}
+														className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+														placeholder="Separadas por comas"
+													/>
+												</div>
+
+												<div>
+													<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+														Meta title
+													</label>
+													<input
+														type="text"
+														value={(editingBlog as any).seoTitle || ""}
+														onChange={(e) => updateEditingField("seoTitle", e.target.value)}
+														className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+													/>
+												</div>
+
+												<div>
+													<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+														Meta description
+													</label>
+													<textarea
+														value={(editingBlog as any).seoDescription || ""}
+														onChange={(e) => updateEditingField("seoDescription", e.target.value)}
+														className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm min-h-[80px]"
+													/>
+												</div>
+											</div>
+										)}
 									</div>
 
 									<div>
 										<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-											Slug (URL del blog, se genera automáticamente desde el título pero puedes editarlo)
+											Slug
 										</label>
 										<input
 											type="text"
 											value={editingBlog.slug || ""}
 											onChange={(e) => updateEditingField("slug", e.target.value)}
 											className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
-											placeholder="ej: novedades-en-tecnologia"
 										/>
-										<p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-											El slug se usa en la URL del blog. Se genera automáticamente desde el título pero puedes personalizarlo.
-										</p>
 									</div>
 
 									<div className="flex flex-wrap gap-2 text-xs">
@@ -763,10 +835,10 @@ export default function AdminEditBlogsPage() {
 																		}))
 																	}
 																>
-																	<option value="1">H1 — Título principal</option>
-																	<option value="2">H2 — Título de sección</option>
-																	<option value="3">H3 — Subtítulo</option>
-																	<option value="4">H4 — Subtítulo menor</option>
+																	<option value="1">H1</option>
+																	<option value="2">H2</option>
+																	<option value="3">H3</option>
+																	<option value="4">H4</option>
 																</select>
 															</div>
 															<div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300">

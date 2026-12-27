@@ -66,6 +66,7 @@ export default function AdminEditBlogsPage() {
 	const [uploadingBlockId, setUploadingBlockId] = useState<string | null>(null);
 	const [draggedBlockIndex, setDraggedBlockIndex] = useState<number | null>(null);
 	const [draggedBlogIndex, setDraggedBlogIndex] = useState<number | null>(null);
+	const [showSeoConfig, setShowSeoConfig] = useState(false);
 
 	useEffect(() => {
 		async function load() {
@@ -279,6 +280,10 @@ export default function AdminEditBlogsPage() {
 			featured: editingBlog.featured || false,
 			usuarioId: usuario.uid,
 			category: editingBlog.category as BlogCategory,
+			seoTitle: (editingBlog as any).seoTitle || "",
+			seoDescription: (editingBlog as any).seoDescription || "",
+			seoKeywords: (editingBlog as any).seoKeywords || "",
+			seoSecondaryKeywords: (editingBlog as any).seoSecondaryKeywords || [],
 		};
 
 		const saved = await saveBlog(payload as any);
@@ -534,7 +539,7 @@ export default function AdminEditBlogsPage() {
 									<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 										<div className="flex-1 min-w-0">
 											<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
-												Título del blog
+												Título
 											</label>
 											<input
 												type="text"
@@ -546,7 +551,6 @@ export default function AdminEditBlogsPage() {
 													color: currentColors.textPrimary,
 												}}
 												className="w-full px-3 py-2 rounded-lg border text-sm"
-												placeholder="Ej. Novedades en tecnología para este mes"
 											/>
 										</div>
 										<div className="flex flex-col items-start gap-2 mt-3 md:mt-0 md:ml-4">
@@ -580,7 +584,7 @@ export default function AdminEditBlogsPage() {
 
 									<div>
 										<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
-											Descripción corta (se muestra en la lista de artículos)
+											Descripción
 										</label>
 										<textarea
 											value={editingBlog.description || ""}
@@ -591,13 +595,12 @@ export default function AdminEditBlogsPage() {
 												color: currentColors.textPrimary,
 											}}
 											className="w-full px-3 py-2 rounded-lg border text-sm min-h-[60px]"
-											placeholder="Resumen breve del contenido del blog."
 										/>
 									</div>
 
 									<div>
 										<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
-											Categoría del blog
+											Categoría
 										</label>
 										<div className="grid grid-cols-2 gap-2">
 											{BLOG_CATEGORIES.map((cat) => (
@@ -625,6 +628,106 @@ export default function AdminEditBlogsPage() {
 												</button>
 											))}
 										</div>
+									</div>
+
+									{/* SEO Configuration */}
+									<div className="border rounded-xl overflow-hidden" style={{ borderColor: currentColors.borderColor }}>
+										<button
+											type="button"
+											onClick={() => setShowSeoConfig(!showSeoConfig)}
+											style={{
+												backgroundColor: currentColors.bgPrimary === '#ffffff' ? '#f8fafc' : currentColors.bgSecondary,
+											}}
+											className="w-full flex items-center justify-between px-4 py-3 hover:opacity-80 transition-colors"
+										>
+											<div className="flex items-center gap-2">
+												<span className="text-sm" style={{ color: currentColors.textSecondary }}>{Icons.search}</span>
+												<span className="text-sm font-semibold" style={{ color: currentColors.textPrimary }}>
+													Configuración SEO
+												</span>
+											</div>
+											<span className="text-sm transition-transform" style={{ color: currentColors.textSecondary }}>
+												{showSeoConfig ? Icons.expand_less : Icons.expand_more}
+											</span>
+										</button>
+
+										{showSeoConfig && (
+											<div className="p-4 space-y-4" style={{ backgroundColor: currentColors.bgPrimary }}>
+												<div>
+													<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+														Keyword principal
+													</label>
+													<input
+														type="text"
+														value={(editingBlog as any).seoKeywords || ""}
+														onChange={(e) => updateEditingField("seoKeywords", e.target.value)}
+														style={{
+															backgroundColor: currentColors.bgPrimary,
+															borderColor: currentColors.borderColor,
+															color: currentColors.textPrimary,
+														}}
+														className="w-full px-3 py-2 rounded-lg border text-sm"
+													/>
+												</div>
+
+												<div>
+													<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+														Keywords secundarias
+													</label>
+													<input
+														type="text"
+														value={(editingBlog as any).seoSecondaryKeywords?.join(", ") || ""}
+														onChange={(e) => {
+															const keywords = e.target.value
+																.split(",")
+																.map(k => k.trim())
+																.filter(k => k.length > 0);
+															updateEditingField("seoSecondaryKeywords", keywords);
+														}}
+														style={{
+															backgroundColor: currentColors.bgPrimary,
+															borderColor: currentColors.borderColor,
+															color: currentColors.textPrimary,
+														}}
+														className="w-full px-3 py-2 rounded-lg border text-sm"
+														placeholder="Separadas por comas"
+													/>
+												</div>
+
+												<div>
+													<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+														Meta title
+													</label>
+													<input
+														type="text"
+														value={(editingBlog as any).seoTitle || ""}
+														onChange={(e) => updateEditingField("seoTitle", e.target.value)}
+														style={{
+															backgroundColor: currentColors.bgPrimary,
+															borderColor: currentColors.borderColor,
+															color: currentColors.textPrimary,
+														}}
+														className="w-full px-3 py-2 rounded-lg border text-sm"
+													/>
+												</div>
+
+												<div>
+													<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+														Meta description
+													</label>
+													<textarea
+														value={(editingBlog as any).seoDescription || ""}
+														onChange={(e) => updateEditingField("seoDescription", e.target.value)}
+														style={{
+															backgroundColor: currentColors.bgPrimary,
+															borderColor: currentColors.borderColor,
+															color: currentColors.textPrimary,
+														}}
+														className="w-full px-3 py-2 rounded-lg border text-sm min-h-[80px]"
+													/>
+												</div>
+											</div>
+										)}
 									</div>
 
 									<div className="flex flex-wrap gap-2 text-xs">
