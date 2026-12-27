@@ -105,12 +105,23 @@ export default function AdminEditBlogsPage() {
 	};
 
 	const addBlock = (type: BlogBlockType) => {
-		const newBlock: BlogBlock = {
-			id: createBlockId(),
-			type,
-			content: type === "subtitle" ? "Nuevo subtítulo" : "",
-			style: {},
-		};
+		const id = createBlockId();
+		let newBlock: BlogBlock;
+		
+		if (type === "subtitle") {
+			newBlock = { id, type: "subtitle", text: "Nuevo subtítulo" };
+		} else if (type === "paragraph") {
+			newBlock = { id, type: "paragraph", text: "Nuevo párrafo" };
+		} else if (type === "image") {
+			newBlock = { id, type: "image", url: "", alt: "", caption: "" };
+		} else if (type === "button") {
+			newBlock = { id, type: "button", label: "Botón", action: "whatsapp", whatsappPhone: "", whatsappMessage: "" };
+		} else if (type === "table") {
+			newBlock = { id, type: "table", headers: ["Columna 1", "Columna 2"], rows: [["Valor 1", "Valor 2"]], showBorders: true, backgroundColor: "#ffffff" };
+		} else {
+			newBlock = { id, type: "paragraph", text: "" };
+		}
+		
 		setEditingBlog((prev) =>
 			prev ? { ...prev, blocks: [...(prev.blocks || []), newBlock] } : prev
 		);
@@ -767,6 +778,18 @@ export default function AdminEditBlogsPage() {
 											<span className="text-sm">{Icons.image}</span>
 											Imagen
 										</button>
+										<button
+											type="button"
+											onClick={() => addBlock("table")}
+											style={{
+												backgroundColor: currentColors.bgPrimary === '#ffffff' ? '#f1f5f9' : currentColors.bgSecondary,
+												color: currentColors.textPrimary,
+											}}
+											className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full hover:opacity-80"
+										>
+											<span className="text-sm">{Icons.table_chart || Icons.grid_view}</span>
+											Tabla
+										</button>
 									</div>
 
 									<div className="space-y-3 max-h-[420px] overflow-auto pr-1">
@@ -808,6 +831,8 @@ export default function AdminEditBlogsPage() {
 																	? "Subtítulo"
 																	: block.type === "paragraph"
 																	? "Párrafo"
+																	: block.type === "table"
+																	? "Tabla"
 																	: "Imagen"}
 															</span>
 														</div>
@@ -914,6 +939,227 @@ export default function AdminEditBlogsPage() {
 																onChange={(e) => handleImageFileChange(index, e)}
 																className="w-full text-sm"
 															/>
+														</div>
+													)}
+
+													{block.type === "table" && (
+														<div className="space-y-3">
+															<div>
+																<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+																	Encabezados (columnas)
+																</label>
+																<div className="space-y-2">
+																	{(block as any).headers?.map((header: string, hIndex: number) => (
+																		<div key={hIndex} className="flex gap-2">
+																			<input
+																				type="text"
+																				className="flex-1 px-2 py-1.5 rounded border text-sm"
+																				style={{
+																					backgroundColor: currentColors.bgPrimary,
+																					borderColor: currentColors.borderColor,
+																					color: currentColors.textPrimary,
+																				}}
+																				value={header}
+																				onChange={(e) => {
+																					const newHeaders = [...(block as any).headers];
+																					newHeaders[hIndex] = e.target.value;
+																					updateBlock(index, (b) => ({ ...(b as any), headers: newHeaders }));
+																				}}
+																			/>
+																			<button
+																				type="button"
+																				onClick={() => {
+																					const newHeaders = (block as any).headers.filter((_: any, i: number) => i !== hIndex);
+																					const newRows = (block as any).rows.map((row: string[]) => row.filter((_: any, i: number) => i !== hIndex));
+																					updateBlock(index, (b) => ({ ...(b as any), headers: newHeaders, rows: newRows }));
+																				}}
+																				className="px-2 py-1 rounded bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-300 text-xs hover:bg-red-200 dark:hover:bg-red-900/60"
+																			>
+																				Eliminar
+																			</button>
+																		</div>
+																	))}
+																	<button
+																		type="button"
+																		onClick={() => {
+																			const newHeaders = [...((block as any).headers || []), "Nueva columna"];
+																			const newRows = (block as any).rows.map((row: string[]) => [...row, ""]);
+																			updateBlock(index, (b) => ({ ...(b as any), headers: newHeaders, rows: newRows }));
+																		}}
+																		className="px-3 py-1.5 rounded border text-xs hover:opacity-80"
+																		style={{ borderColor: currentColors.borderColor }}
+																	>
+																		+ Agregar columna
+																	</button>
+																</div>
+															</div>
+
+															<div>
+																<label style={{ color: currentColors.textSecondary }} className="block text-xs font-semibold mb-1">
+																	Filas de datos
+																</label>
+																<div className="space-y-2">
+																	{(block as any).rows?.map((row: string[], rIndex: number) => (
+																		<div key={rIndex} className="border rounded-lg p-2" style={{ borderColor: currentColors.borderColor }}>
+																			<div className="flex justify-between items-center mb-2">
+																				<span className="text-xs" style={{ color: currentColors.textSecondary }}>Fila {rIndex + 1}</span>
+																				<button
+																					type="button"
+																					onClick={() => {
+																						const newRows = (block as any).rows.filter((_: any, i: number) => i !== rIndex);
+																						updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
+																					}}
+																					className="text-xs text-red-500 hover:text-red-600"
+																				>
+																					Eliminar fila
+																				</button>
+																			</div>
+																			<div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${(block as any).headers?.length || 2}, 1fr)` }}>
+																				{row.map((cell: string, cIndex: number) => (
+																					<input
+																						key={cIndex}
+																						type="text"
+																						className="px-2 py-1.5 rounded border text-sm"
+																						style={{
+																							backgroundColor: currentColors.bgPrimary,
+																							borderColor: currentColors.borderColor,
+																							color: currentColors.textPrimary,
+																						}}
+																						value={cell}
+																						onChange={(e) => {
+																							const newRows = [...(block as any).rows];
+																							newRows[rIndex][cIndex] = e.target.value;
+																							updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
+																						}}
+																					/>
+																				))}
+																			</div>
+																		</div>
+																	))}
+																	<button
+																		type="button"
+																		onClick={() => {
+																			const newRow = new Array((block as any).headers?.length || 2).fill("");
+																			updateBlock(index, (b) => ({ ...(b as any), rows: [...((block as any).rows || []), newRow] }));
+																		}}
+																		className="px-3 py-1.5 rounded border text-xs hover:opacity-80"
+																		style={{ borderColor: currentColors.borderColor }}
+																	>
+																		+ Agregar fila
+																	</button>
+																</div>
+															</div>
+
+															<div className="flex items-center gap-2">
+																<input
+																	type="checkbox"
+																	id={`showBorders-${index}`}
+																	checked={(block as any).showBorders || false}
+																	onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), showBorders: e.target.checked }))}
+																	className="rounded"
+																/>
+																<label htmlFor={`showBorders-${index}`} className="text-xs" style={{ color: currentColors.textPrimary }}>
+																	Mostrar bordes
+																</label>
+															</div>
+
+															<div className="grid grid-cols-2 gap-2 text-xs">
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Color bordes</label>
+																	<input
+																		type="color"
+																		className="w-full h-8 rounded cursor-pointer bg-transparent"
+																		value={(block as any).borderColor || "#e5e7eb"}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), borderColor: e.target.value }))}
+																	/>
+																</div>
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Grosor bordes (px)</label>
+																	<input
+																		type="number"
+																		step="0.1"
+																		min="0"
+																		className="w-full px-2 py-1.5 rounded border text-sm"
+																		style={{
+																			backgroundColor: currentColors.bgPrimary,
+																			borderColor: currentColors.borderColor,
+																			color: currentColors.textPrimary,
+																		}}
+																		value={parseFloat((block as any).borderWidth || "1")}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), borderWidth: `${e.target.value}px` }))}
+																		placeholder="1"
+																	/>
+																</div>
+															</div>
+
+															<div className="grid grid-cols-2 gap-2 text-xs">
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Color fondo tabla</label>
+																	<input
+																		type="color"
+																		className="w-full h-8 rounded cursor-pointer bg-transparent"
+																		value={(block as any).backgroundColor || "#ffffff"}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), backgroundColor: e.target.value }))}
+																	/>
+																</div>
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Color fondo encabezados</label>
+																	<input
+																		type="color"
+																		className="w-full h-8 rounded cursor-pointer bg-transparent"
+																		value={(block as any).headerStyle?.backgroundColor || "#f9fafb"}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), headerStyle: { ...(b as any).headerStyle, backgroundColor: e.target.value } }))}
+																	/>
+																</div>
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Color texto encabezados</label>
+																	<input
+																		type="color"
+																		className="w-full h-8 rounded cursor-pointer bg-transparent"
+																		value={(block as any).headerStyle?.color || "#000000"}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), headerStyle: { ...(b as any).headerStyle, color: e.target.value } }))}
+																	/>
+																</div>
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Tamaño encabezados</label>
+																	<input
+																		type="text"
+																		className="w-full px-2 py-1 rounded border text-sm"
+																		style={{
+																			backgroundColor: currentColors.bgPrimary,
+																			borderColor: currentColors.borderColor,
+																			color: currentColors.textPrimary,
+																		}}
+																		placeholder="p.ej. 14px"
+																		value={(block as any).headerStyle?.fontSize || ""}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), headerStyle: { ...(b as any).headerStyle, fontSize: e.target.value } }))}
+																	/>
+																</div>
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Color texto celdas</label>
+																	<input
+																		type="color"
+																		className="w-full h-8 rounded cursor-pointer bg-transparent"
+																		value={(block as any).cellStyle?.color || "#000000"}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), cellStyle: { ...(b as any).cellStyle, color: e.target.value } }))}
+																	/>
+																</div>
+																<div>
+																	<label className="block mb-1" style={{ color: currentColors.textSecondary }}>Tamaño celdas</label>
+																	<input
+																		type="text"
+																		className="w-full px-2 py-1 rounded border text-sm"
+																		style={{
+																			backgroundColor: currentColors.bgPrimary,
+																			borderColor: currentColors.borderColor,
+																			color: currentColors.textPrimary,
+																		}}
+																		placeholder="p.ej. 13px"
+																		value={(block as any).cellStyle?.fontSize || ""}
+																		onChange={(e) => updateBlock(index, (b) => ({ ...(b as any), cellStyle: { ...(b as any).cellStyle, fontSize: e.target.value } }))}
+																	/>
+																</div>
+															</div>
 														</div>
 													)}
 												</div>

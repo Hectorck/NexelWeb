@@ -12,25 +12,25 @@ interface TeamMember {
 
 export default function AboutUsPage() {
   const teamMembers: TeamMember[] = [
-    {
-      name: 'Héctor Cobeña',
-      role: 'Fundador & Desarrollador Web',
-      bio: 'Apasionado por la tecnología y el diseño digital. Su enfoque es crear sitios web modernos, funcionales y optimizados para resultados reales.',
-      image: '/img/int_01.webp'
-    },
-    {
-      name: 'Abraham Cedeño',
-      role: 'Desarrollador Backend',
-      bio: 'Encargado de crear la base de datos y de que los datos de los clientes se mantengan seguros.',
-      image: '/img/int2.webp'
-    },
-    {
-      name: 'Alexander Nieves',
-      role: 'Diseñador UI/UX',
-      bio: 'Encargado de la experiencia visual y la interacción. Cada tienda virtual es pensada para ser estética, intuitiva y memorable.',
-      image: '/img/iint3.webp'
-    }
-  ];
+  {
+    name: 'Héctor Cobeña',
+    role: 'Founder, Tech Lead & Client Relations',
+    bio: 'Lidera la arquitectura técnica y la atención directa con cada cliente, transformando sus ideas en tiendas virtuales modernas y optimizadas para resultados reales.',
+    image: '/img/int_01.webp'
+  },
+  {
+    name: 'Alexander Nieves',
+    role: 'UI/UX Designer & Mobile Developer',
+    bio: 'Encargado de la experiencia visual y del desarrollo de aplicaciones móviles, llevando tiendas virtuales al ecosistema móvil con interfaces estéticas e intuitivas.',
+    image: '/img/iint3.webp'
+  },
+  {
+    name: 'Noemí García',
+    role: 'Content & Operations Specialist',
+    bio: 'Encargada de la estrategia de contenidos digitales, la gestión operativa y la comunicación de nuestros servicios para conectar con nuevos clientes.',
+    image: '/img/int_02.webp'
+  }
+]
 
   return (
     <main className={styles.aboutus} style={{backgroundColor: "black"}}>

@@ -1,7 +1,7 @@
 import type { Timestamp } from "firebase/firestore";
 import type { LandingFieldStyle } from "./landing-types";
 
-export type BlogBlockType = "subtitle" | "paragraph" | "image" | "button";
+export type BlogBlockType = "subtitle" | "paragraph" | "image" | "button" | "table";
 
 export type BlogFieldStyle = LandingFieldStyle;
 
@@ -42,6 +42,19 @@ export type BlogBlock =
       whatsappMessage?: string;
       url?: string;
       style?: BlogFieldStyle;
+    }
+  | {
+      id: string;
+      type: "table";
+      headers: string[]; // Nombres de las columnas
+      rows: string[][]; // Datos de cada fila (array de arrays)
+      style?: BlogFieldStyle; // Estilos generales de la tabla
+      headerStyle?: BlogFieldStyle; // Estilos específicos para los encabezados
+      cellStyle?: BlogFieldStyle; // Estilos específicos para las celdas de datos
+      showBorders?: boolean; // Mostrar o no bordes
+      backgroundColor?: string; // Color de fondo de la tabla
+      borderColor?: string; // Color de los bordes
+      borderWidth?: string; // Grosor de los bordes (ej: "1px", "2px")
     };
 
 export type BlogCategory = "tutoriales" | "casos-de-exito" | "novedades" | "tips-consejos";

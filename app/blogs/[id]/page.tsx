@@ -134,6 +134,46 @@ export default async function BlogPage({ params }: Props) {
   const dateModified = toISODate(blog.updatedAt) || datePublished;
   const authorName = blog.author || "Nexel";
 
+  // Extraer todas las imágenes del blog para JSON-LD
+  const blogImages = blog.blocks
+    ?.filter((b: any) => b.type === "image" && b.url)
+    .map((b: any, index: number) => ({
+      "@type": "ImageObject",
+      url: b.url,
+      caption: b.caption || `Imagen ${index + 1} del blog`,
+      alt: b.alt || blog.title,
+    })) || [];
+
+  // Extraer botones con acciones para JSON-LD
+  const blogActions = blog.blocks
+    ?.filter((b: any) => b.type === "button")
+    .map((b: any) => {
+      if (b.action === "whatsapp" && b.whatsappPhone) {
+        return {
+          "@type": "Action",
+          name: b.label || "Contactar por WhatsApp",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `https://wa.me/${b.whatsappPhone}${b.whatsappMessage ? `?text=${encodeURIComponent(b.whatsappMessage)}` : ""}`,
+            actionPlatform: ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"],
+          },
+        };
+      }
+      if (b.action === "link" && b.url) {
+        return {
+          "@type": "Action",
+          name: b.label || "Visitar enlace",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: b.url,
+            actionPlatform: ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"],
+          },
+        };
+      }
+      return null;
+    })
+    .filter(Boolean) || [];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -145,6 +185,7 @@ export default async function BlogPage({ params }: Props) {
         mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
         inLanguage: "es-EC",
         ...(imageBlock?.type === "image" ? { image: imageBlock.url } : {}),
+        ...(blogImages.length > 0 ? { image: blogImages.map((img: any) => img.url) } : {}),
         ...(datePublished ? { datePublished } : {}),
         ...(dateModified ? { dateModified } : {}),
         author:
@@ -157,6 +198,8 @@ export default async function BlogPage({ params }: Props) {
           url: SITE_URL,
           logo: { "@type": "ImageObject", url: `${SITE_URL}/img/nl.png` },
         },
+        ...(blogImages.length > 0 ? { about: blogImages } : {}),
+        ...(blogActions.length > 0 ? { potentialAction: blogActions } : {}),
       },
       {
         "@type": "BreadcrumbList",
@@ -166,6 +209,13 @@ export default async function BlogPage({ params }: Props) {
           { "@type": "ListItem", position: 3, name: blog.title, item: pageUrl },
         ],
       },
+      ...(blogImages.map((img: any, index: number) => ({
+        "@type": "ImageObject",
+        "@id": `${pageUrl}#image-${index}`,
+        url: img.url,
+        caption: img.caption,
+        contentUrl: img.url,
+      }))),
     ],
   };
 
@@ -249,7 +299,8 @@ export default async function BlogPage({ params }: Props) {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={block.url}
-                          alt={block.alt || ""}
+                          alt={block.alt || block.caption || `Imagen relacionada con ${blog.title}`}
+                          title={block.caption || block.alt || blog.title}
                           loading="lazy"
                           decoding="async"
                           style={{
@@ -263,7 +314,8 @@ export default async function BlogPage({ params }: Props) {
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={block.url}
-                        alt={block.alt || ""}
+                        alt={block.alt || block.caption || `Imagen del blog: ${blog.title}`}
+                        title={block.caption || block.alt || blog.title}
                         loading="lazy"
                         decoding="async"
                         style={{
@@ -311,7 +363,9 @@ export default async function BlogPage({ params }: Props) {
                           <a
                             href={block.url}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="noopener noreferrer nofollow"
+                            aria-label={block.label || "Enlace externo"}
+                            title={block.label || "Abrir enlace en nueva pestaña"}
                             className="pd-btn"
                             style={btnStyle}
                           >
@@ -326,6 +380,64 @@ export default async function BlogPage({ params }: Props) {
                     })()}
                   </div>
                 )}
+
+                {block.type === "table" && (() => {
+                  const borderColor = block.borderColor || "#e5e7eb";
+                  const borderWidth = block.borderWidth || "1px";
+                  const borderStyle = block.showBorders ? `${borderWidth} solid ${borderColor}` : "none";
+
+                  return (
+                    <table
+                      style={{
+                        width: "100%",
+                        borderCollapse: "collapse",
+                        margin: "28px 0",
+                        backgroundColor: block.backgroundColor || "#ffffff",
+                        ...(block.showBorders ? { border: borderStyle } : {}),
+                      }}
+                    >
+                      <thead>
+                        <tr>
+                          {(block.headers || []).map((header: string, hIndex: number) => (
+                            <th
+                              key={hIndex}
+                              style={{
+                                padding: "12px",
+                                textAlign: "left",
+                                ...(block.showBorders ? { border: borderStyle } : {}),
+                                backgroundColor: block.headerStyle?.backgroundColor || "#f9fafb",
+                                color: block.headerStyle?.color || "#111827",
+                                fontSize: block.headerStyle?.fontSize || "14px",
+                                fontWeight: "600",
+                              }}
+                            >
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(block.rows || []).map((row: string[], rIndex: number) => (
+                          <tr key={rIndex}>
+                            {row.map((cell: string, cIndex: number) => (
+                              <td
+                                key={cIndex}
+                                style={{
+                                  padding: "12px",
+                                  ...(block.showBorders ? { border: borderStyle } : {}),
+                                  color: block.cellStyle?.color || "#374151",
+                                  fontSize: block.cellStyle?.fontSize || "13px",
+                                }}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  );
+                })()}
               </div>
             ))
           ) : (

@@ -77,6 +77,7 @@ function renderBlock(block: BlogBlock, index: number) {
       borderRadius: block.style?.borderRadius,
       padding: block.style?.paddingBlock,
     };
+    const altText = block.alt || block.caption || "Imagen del blog";
     return (
       <figure
         key={block.id || index}
@@ -86,7 +87,8 @@ function renderBlock(block: BlogBlock, index: number) {
         {block.url && (
           <Image
             src={block.url}
-            alt={block.alt || "Imagen del blog"}
+            alt={altText}
+            title={block.caption || block.alt}
             width={800}
             height={400}
             className="w-full rounded-lg max-h-96 object-cover shadow-md"
@@ -100,6 +102,62 @@ function renderBlock(block: BlogBlock, index: number) {
           </figcaption>
         )}
       </figure>
+    );
+  }
+
+  if (block.type === "table") {
+    const borderColor = (block as any).borderColor || "#e5e7eb";
+    const borderWidth = (block as any).borderWidth || "1px";
+    const borderStyle = block.showBorders ? `${borderWidth} solid ${borderColor}` : "none";
+
+    const tableStyle: React.CSSProperties = {
+      width: "100%",
+      borderCollapse: "collapse",
+      margin: "28px 0",
+      backgroundColor: (block as any).backgroundColor || "#ffffff",
+      ...(block.showBorders ? { border: borderStyle } : {}),
+    };
+
+    const headerStyle: React.CSSProperties = {
+      padding: "12px",
+      textAlign: "left",
+      ...(block.showBorders ? { border: borderStyle } : {}),
+      backgroundColor: (block as any).headerStyle?.backgroundColor || "#f9fafb",
+      color: (block as any).headerStyle?.color || "#111827",
+      fontSize: (block as any).headerStyle?.fontSize || "14px",
+      fontWeight: "600",
+    };
+
+    const cellStyle: React.CSSProperties = {
+      padding: "12px",
+      ...(block.showBorders ? { border: borderStyle } : {}),
+      color: (block as any).cellStyle?.color || "#374151",
+      fontSize: (block as any).cellStyle?.fontSize || "13px",
+    };
+
+    return (
+      <table key={block.id || index} style={tableStyle}>
+        <thead>
+          <tr>
+            {(block as any).headers?.map((header: string, hIndex: number) => (
+              <th key={hIndex} style={headerStyle}>
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {(block as any).rows?.map((row: string[], rIndex: number) => (
+            <tr key={rIndex}>
+              {row.map((cell: string, cIndex: number) => (
+                <td key={cIndex} style={cellStyle}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     );
   }
   
