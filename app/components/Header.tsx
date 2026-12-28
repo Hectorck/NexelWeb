@@ -46,6 +46,7 @@ export default function Header() {
             <li><Link href="/" onClick={closeMenu}>Inicio</Link></li>
             <li><Link href="/proyectos" onClick={closeMenu}>Proyectos</Link></li>
             <li><Link href="/servicios" onClick={closeMenu}>Servicios</Link></li>
+            <li><Link href="/pages/aboutus" onClick={closeMenu}>Sobre Nosotros</Link></li>
             <li><Link href="/blogs" onClick={closeMenu}>Blogs</Link></li>
           </ul>
           <div className={styles['cta-nav']}>
