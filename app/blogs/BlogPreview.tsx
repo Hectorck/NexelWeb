@@ -37,6 +37,80 @@ function renderParagraphs(text: string, style: React.CSSProperties, className: s
   ));
 }
 
+/**
+ * Tabla adaptable según el ancho REAL de su contenedor (container queries),
+ * así funciona igual en la vista previa "mobile" y en un teléfono de verdad.
+ * - En móvil: tabla con scroll horizontal, muestra 2.5 columnas
+ * - En desktop: tabla normal sin restricciones
+ */
+function ResponsiveTable({ block }: { block: any }) {
+  const headers: string[] = block.headers || [];
+  const rows: string[][] = block.rows || [];
+  const columns = Math.max(headers.length, ...rows.map((row) => row.length), 0);
+  if (columns === 0) return null;
+
+  const line = `${block.borderWidth || "1px"} solid ${block.borderColor || "#e5e7eb"}`;
+  const cellBorder = block.showBorders ? line : undefined;
+  const background = block.backgroundColor || "#ffffff";
+  const headBackground = block.headerStyle?.backgroundColor || "#f9fafb";
+  const headColor = block.headerStyle?.color || "#111827";
+  const headSize = block.headerStyle?.fontSize || "14px";
+  const textColor = block.cellStyle?.color || "#374151";
+  const textSize = block.cellStyle?.fontSize || "13px";
+  const wrap: React.CSSProperties = { overflowWrap: "anywhere" };
+
+  return (
+    <div className="not-prose my-7 w-full min-w-0 max-w-full [container-type:inline-size]">
+      <div
+        className="w-full max-w-full overflow-x-auto rounded-xl [@container(min-width:540px)]:overflow-x-visible"
+        style={{
+          border: cellBorder,
+          backgroundColor: background
+        }}
+      >
+        <table
+          className="m-0 border-collapse"
+          style={{
+            width: columns > 2 ? "auto" : "100%",
+            minWidth: columns > 2 ? "100%" : "auto"
+          }}
+        >
+          {headers.length > 0 && (
+            <thead>
+              <tr>
+                {headers.map((header, hIndex) => (
+                  <th
+                    key={hIndex}
+                    className="p-3 text-left align-bottom font-semibold"
+                    style={{ border: cellBorder, backgroundColor: headBackground, color: headColor, fontSize: headSize }}
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {rows.map((row, rIndex) => (
+              <tr key={rIndex}>
+                {row.map((cell, cIndex) => (
+                  <td
+                    key={cIndex}
+                    className="p-3 align-top"
+                    style={{ ...wrap, border: cellBorder, color: textColor, fontSize: textSize }}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
   if (block.type === "subtitle") {
     const style: React.CSSProperties = {
@@ -64,11 +138,18 @@ function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
       paddingBlock: block.style?.paddingBlock,
       backgroundColor: block.style?.backgroundColor,
     };
+    // Aplicar estilos inline con !important para sobrescribir clases de Tailwind
+    const inlineStyle: React.CSSProperties = {
+      ...style,
+      ...(block.style?.fontSize && { fontSize: `${block.style.fontSize} !important` }),
+      ...(block.style?.color && { color: `${block.style.color} !important` }),
+      ...(block.style?.backgroundColor && { backgroundColor: `${block.style.backgroundColor} !important` }),
+    };
     return (
       <div key={block.id || index}>
         {renderParagraphs(
           block.text,
-          style,
+          inlineStyle,
           "text-base leading-7 mb-6 text-slate-700 dark:text-slate-300",
           `${block.id || index}`
         )}
@@ -187,59 +268,7 @@ function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
   }
 
   if (block.type === "table") {
-    const borderColor = (block as any).borderColor || "#e5e7eb";
-    const borderWidth = (block as any).borderWidth || "1px";
-    const borderStyle = block.showBorders ? `${borderWidth} solid ${borderColor}` : "none";
-
-    const tableStyle: React.CSSProperties = {
-      width: "100%",
-      borderCollapse: "collapse",
-      margin: "28px 0",
-      backgroundColor: (block as any).backgroundColor || "#ffffff",
-      ...(block.showBorders ? { border: borderStyle } : {}),
-    };
-
-    const headerStyle: React.CSSProperties = {
-      padding: "12px",
-      textAlign: "left",
-      ...(block.showBorders ? { border: borderStyle } : {}),
-      backgroundColor: (block as any).headerStyle?.backgroundColor || "#f9fafb",
-      color: (block as any).headerStyle?.color || "#111827",
-      fontSize: (block as any).headerStyle?.fontSize || "14px",
-      fontWeight: "600",
-    };
-
-    const cellStyle: React.CSSProperties = {
-      padding: "12px",
-      ...(block.showBorders ? { border: borderStyle } : {}),
-      color: (block as any).cellStyle?.color || "#374151",
-      fontSize: (block as any).cellStyle?.fontSize || "13px",
-    };
-
-    return (
-      <table key={block.id || index} style={tableStyle}>
-        <thead>
-          <tr>
-            {(block as any).headers?.map((header: string, hIndex: number) => (
-              <th key={hIndex} style={headerStyle}>
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {(block as any).rows?.map((row: string[], rIndex: number) => (
-            <tr key={rIndex}>
-              {row.map((cell: string, cIndex: number) => (
-                <td key={cIndex} style={cellStyle}>
-                  {cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    );
+    return <ResponsiveTable key={block.id || index} block={block} />;
   }
 
   return null;
@@ -248,8 +277,8 @@ function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
 export default function BlogPreview({ blog, device }: BlogPreviewProps) {
   const wrapperClass =
     device === "mobile"
-      ? "w-[390px] max-w-full mx-auto px-4 py-8"
-      : "w-full max-w-3xl mx-auto px-4 py-12 lg:px-0";
+      ? "w-full min-w-0 max-w-[390px] mx-auto px-4 py-8"
+      : "w-full min-w-0 max-w-3xl mx-auto px-4 py-12 lg:px-0";
 
   return (
     <article className={wrapperClass}>
@@ -264,7 +293,7 @@ export default function BlogPreview({ blog, device }: BlogPreviewProps) {
         )}
       </header>
 
-      <section className="prose prose-sm md:prose-base dark:prose-invert max-w-none">
+      <section className={device === "mobile" ? "prose prose-sm md:prose-base dark:prose-invert min-w-0 max-w-full" : "prose prose-sm md:prose-base dark:prose-invert min-w-0 max-w-none"}>
         {Array.isArray(blog.blocks) && blog.blocks.length > 0 ? (
           blog.blocks.map((block, index) => renderBlock(block, index, blog.title || "unknown"))
         ) : (

@@ -1485,38 +1485,68 @@ export default function AdminEditBlogsPage() {
 																	Filas de datos
 																</label>
 																<div className="space-y-2">
-																	{(block as any).rows?.map((row: string[], rIndex: number) => (
-																		<div key={rIndex} className="border border-slate-200 dark:border-slate-700 rounded-lg p-2">
-																			<div className="flex justify-between items-center mb-2">
-																				<span className="text-xs text-slate-500">Fila {rIndex + 1}</span>
-																				<button
-																					type="button"
-																					onClick={() => {
-																						const newRows = (block as any).rows.filter((_: any, i: number) => i !== rIndex);
-																						updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
-																					}}
-																					className="text-xs text-red-500 hover:text-red-600"
-																				>
-																					Eliminar fila
-																				</button>
-																			</div>
-																			<div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${(block as any).headers?.length || 2}, 1fr)` }}>
-																				{row.map((cell: string, cIndex: number) => (
-																					<input
-																						key={cIndex}
-																						type="text"
-																						className="px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
-																						value={cell}
-																						onChange={(e) => {
-																							const newRows = [...(block as any).rows];
-																							newRows[rIndex][cIndex] = e.target.value;
-																							updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
+																	{(block as any).rows?.map((row: string[], rIndex: number) => {
+																		const columnCount = (block as any).headers?.length || 0;
+																		const needsScroll = columnCount > 3;
+																		return (
+																			<div key={rIndex} className="border border-slate-200 dark:border-slate-700 rounded-lg p-2">
+																				<div className="flex justify-between items-center mb-2">
+																					<span className="text-xs text-slate-500">Fila {rIndex + 1}</span>
+																					<button
+																						type="button"
+																						onClick={() => {
+															const newRows = (block as any).rows.filter((_: any, i: number) => i !== rIndex);
+															updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
 																						}}
-																					/>
-																				))}
+																						className="text-xs text-red-500 hover:text-red-600"
+																					>
+																						Eliminar fila
+																					</button>
+																				</div>
+																				{needsScroll ? (
+																					<div 
+																						style={{ 
+																							overflowX: "auto", 
+																							WebkitOverflowScrolling: "touch",
+																							maxWidth: "100%"
+																						}}
+																					>
+																						<div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(120px, 1fr))` }}>
+																							{row.map((cell: string, cIndex: number) => (
+																								<input
+																											key={cIndex}
+																											type="text"
+																											className="px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+																											value={cell}
+																											onChange={(e) => {
+																								const newRows = [...(block as any).rows];
+																								newRows[rIndex][cIndex] = e.target.value;
+																								updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
+																											}}
+																								/>
+																							))}
+																						</div>
+																					</div>
+																				) : (
+																					<div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columnCount}, 1fr)` }}>
+																						{row.map((cell: string, cIndex: number) => (
+																								<input
+																											key={cIndex}
+																											type="text"
+																											className="px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+																											value={cell}
+																											onChange={(e) => {
+																								const newRows = [...(block as any).rows];
+																								newRows[rIndex][cIndex] = e.target.value;
+																								updateBlock(index, (b) => ({ ...(b as any), rows: newRows }));
+																											}}
+																								/>
+																						))}
+																					</div>
+																				)}
 																			</div>
-																		</div>
-																	))}
+																		);
+																	})}
 																	<button
 																		type="button"
 																		onClick={() => {
