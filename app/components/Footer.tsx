@@ -1,13 +1,18 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import styles from '@/app/styles/footer.module.css';
 import { useAuth } from '@/lib/AuthContext';
 import { analyticsEvents } from '@/lib/analytics';
 
 export default function Footer() {
-  const { usuario } = useAuth();
+  const { usuario } = useAuth;
+  const pathname = usePathname();
   const isAuthenticated = !!usuario;
+
+  // Ocultar Footer en demos y rutas relacionadas
+  if (pathname?.startsWith("/demo")) return null;
 
   return (
     <footer className={styles['main-footer']}>

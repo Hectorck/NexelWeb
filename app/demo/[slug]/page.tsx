@@ -42,6 +42,8 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
   // Aplicar estilos del diseño (mezclando con valores por defecto
   // por si el diseño guardado está incompleto)
   const disenoDefault = {
+    colorHeaderFondo: "#1f2937",
+    colorHeaderTexto: "#ffffff",
     colorFondo: "#ffffff",
     colorTexto: "#1f2937",
     colorProductoCard: "#ffffff",
@@ -382,18 +384,83 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
     >
       {/* Banner de expectativa - marquee arriba del navbar */}
       <div className="fixed top-0 inset-x-0 z-50 overflow-hidden bg-amber-50 dark:bg-amber-900/90 border-b border-amber-200 dark:border-amber-800">
-        <div className="flex whitespace-nowrap animate-marquee py-1.5">
-          <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4">
-            👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
-          </span>
-          <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4">
-            👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
-          </span>
+        <div className={`flex whitespace-nowrap py-1.5 ${isMobile ? 'animate-marquee-mobile' : 'animate-marquee'}`}>
+          {/* Primera mitad */}
+          {isMobile ? (
+            <>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              {/* Segunda mitad - duplicada para loop perfecto */}
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Demo: Vista previa — Contacta a Nexel para tu tienda virtual
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              {/* Segunda mitad - duplicada para loop perfecto */}
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-200 px-4 inline-block">
+                👀 Vista previa — No es la tienda final • Esta demo muestra cómo podría verse tu tienda • Para pagos, pedidos y más funcionalidades, contacta a Nexel
+              </span>
+            </>
+          )}
         </div>
       </div>
 
       {/* Navbar/Header */}
-      <nav className="px-4 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.1)" }}>
+      <nav
+        className="px-4 py-4 border-b"
+        style={{
+          backgroundColor: diseno.colorHeaderFondo,
+          color: diseno.colorHeaderTexto,
+          borderColor: "rgba(0,0,0,0.1)"
+        }}
+      >
         <div className="max-w-7xl mx-auto">
           {isMobile ? (
             /* ── Navbar móvil: ☰ izquierda + logo centro + búsqueda/carrito derecha ── */
@@ -403,7 +470,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
                 <button
                   onClick={() => setMenuAbierto((v) => !v)}
                   className="p-2 rounded-lg hover:bg-black/5 transition text-xl leading-none"
-                  style={{ color: diseno.colorTexto }}
+                  style={{ color: diseno.colorHeaderTexto }}
                   aria-label="Menú"
                 >
                   ☰
@@ -488,7 +555,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
                     id="busqueda-toggle"
                     onClick={() => setBusquedaExpandida(true)}
                     className="p-2 rounded-lg hover:bg-black/5 transition"
-                    style={{ color: diseno.colorTexto }}
+                    style={{ color: diseno.colorHeaderTexto }}
                     aria-label="Buscar"
                   >
                     🔍
@@ -497,7 +564,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
                 <Link
                   href={`/demo/${slug}/carrito`}
                   className="relative p-2 rounded-lg hover:bg-black/5 transition"
-                  style={{ color: diseno.colorTexto }}
+                  style={{ color: diseno.colorHeaderTexto }}
                   aria-label="Carrito"
                 >
                   🛒

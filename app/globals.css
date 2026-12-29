@@ -179,6 +179,11 @@ a {
   animation: marquee 20s linear infinite;
 }
 
-.animate-marquee:hover {
+.animate-marquee-mobile {
+  animation: marquee 8s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee-mobile:hover {
   animation-play-state: paused;
 }

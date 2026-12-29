@@ -105,7 +105,7 @@ function Ordenable({
             if (e.key === "ArrowRight") { e.preventDefault(); mover(id, i + 1); }
           }}
           aria-label={`${NOMBRES[id] ?? id}, posición ${i + 1}. Usa las flechas para moverlo`}
-          className={`touch-none select-none cursor-grab rounded-lg border border-dashed border-current px-2 py-2 text-xs sm:text-sm transition ${
+          className={`touch-none select-none cursor-grab rounded-lg border border-dashed border-current px-3 py-2 text-xs sm:text-sm transition ${
             activo === id ? "cursor-grabbing scale-105 bg-blue-500 text-white shadow-lg" : "hover:bg-blue-500/10"
           }`}
         >
@@ -135,6 +135,22 @@ export default function PasoVistaPrevia() {
     Promise.all([obtenerTiendasUsuario(usuario.uid), obtenerProductosUsuario(usuario.uid)])
       .then(async ([tiendas, prods]) => {
         const t: any = tiendas?.[0];
+        // Mezclar el diseño guardado con valores por defecto para asegurar que todos los campos existan
+        if (t?.diseño) {
+          t.diseño = {
+            colorHeaderFondo: t.diseño.colorHeaderFondo || "#1f2937",
+            colorHeaderTexto: t.diseño.colorHeaderTexto || "#ffffff",
+            colorFondo: t.diseño.colorFondo || "#ffffff",
+            colorTexto: t.diseño.colorTexto || "#1f2937",
+            colorProductoCard: t.diseño.colorProductoCard || "#ffffff",
+            filtrosHabilitados: {
+              busquedaNombre: t.diseño.filtrosHabilitados?.busquedaNombre ?? true,
+              filtroPrecio: t.diseño.filtrosHabilitados?.filtroPrecio ?? true,
+              filtroCategorias: t.diseño.filtrosHabilitados?.filtroCategorias ?? true,
+              filtroOrden: t.diseño.filtrosHabilitados?.filtroOrden ?? true,
+            },
+          };
+        }
         setTienda(t ?? null);
         if (t?.vistaPrevia) setConfig(t.vistaPrevia);
         setProductos(prods ?? []);
@@ -177,8 +193,16 @@ export default function PasoVistaPrevia() {
     return <p className="p-10 text-center">{error || "Cargando..."}</p>;
   }
 
-  const diseno = tienda.diseño ?? { colorFondo: "#ffffff", colorTexto: "#1f2937", colorProductoCard: "#ffffff" };
+  const diseno = tienda.diseño ?? { colorHeaderFondo: "#1f2937", colorHeaderTexto: "#ffffff", colorFondo: "#ffffff", colorTexto: "#1f2937", colorProductoCard: "#ffffff" };
   const columnas = esMovil ? 2 : config.laptop.productosPorFila;
+
+  // Debug: Verificar los colores del header
+  console.log("Colores del header en vista previa:", {
+    colorHeaderFondo: diseno.colorHeaderFondo,
+    colorHeaderTexto: diseno.colorHeaderTexto,
+    colorFondo: diseno.colorFondo,
+    colorTexto: diseno.colorTexto,
+  });
 
   // Mismo orden que la demo pública: destacados primero, luego orden manual
   const ordenGuardado: string[] = tienda.ordenProductos || [];
@@ -280,11 +304,25 @@ export default function PasoVistaPrevia() {
           style={{ backgroundColor: diseno.colorFondo, color: diseno.colorTexto }}
         >
           {esMovil ? (
-            <div className="p-3 text-center font-bold border-b border-black/10">{logo}</div>
+            <div
+              className="p-3 text-center font-bold border-b border-black/10"
+              style={{ backgroundColor: diseno.colorHeaderFondo, color: diseno.colorHeaderTexto }}
+            >
+              {logo}
+            </div>
           ) : (
-            <Ordenable grupo="laptop" items={config.laptop.ordenNavbar} render={pieza}
-              className="flex items-center justify-between gap-2 p-3 border-b border-black/10"
-              onChange={(o) => setConfig((c) => ({ ...c, laptop: { ...c.laptop, ordenNavbar: o } }))} />
+            <div
+              className="flex items-center justify-around p-3 border-b border-black/10"
+              style={{ backgroundColor: diseno.colorHeaderFondo, color: diseno.colorHeaderTexto }}
+            >
+              <Ordenable
+                grupo="laptop"
+                items={config.laptop.ordenNavbar}
+                render={pieza}
+                className="flex items-center justify-around w-full gap-8"
+                onChange={(o) => setConfig((c) => ({ ...c, laptop: { ...c.laptop, ordenNavbar: o } }))}
+              />
+            </div>
           )}
 
           <div className="grid gap-2 p-3" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>

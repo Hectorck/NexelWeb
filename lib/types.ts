@@ -113,6 +113,8 @@ export interface Tienda {
 export type PasoDemo = "configuracion" | "productos" | "diseno" | "vistaPrevia" | "publicar";
 
 export interface TiendaDiseño {
+  colorHeaderFondo?: string;
+  colorHeaderTexto?: string;
   colorFondo?: string;
   colorTexto?: string;
   colorProductoCard?: string;

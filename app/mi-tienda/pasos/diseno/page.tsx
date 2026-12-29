@@ -25,6 +25,8 @@ export default function PasoDiseno() {
   const [simboloMoneda, setSimboloMoneda] = useState("$");
 
   const [diseno, setDiseno] = useState<TiendaDiseño>({
+    colorHeaderFondo: "#1f2937",
+    colorHeaderTexto: "#ffffff",
     colorFondo: "#ffffff",
     colorTexto: "#1f2937",
     colorProductoCard: "#ffffff",
@@ -72,7 +74,20 @@ export default function PasoDiseno() {
         const tiendaData = tiendas[0];
         setTienda(tiendaData);
         if (tiendaData.diseño) {
-          setDiseno(tiendaData.diseño);
+          // Mezclar el diseño guardado con valores por defecto para asegurar que todos los campos existan
+          setDiseno({
+            colorHeaderFondo: tiendaData.diseño.colorHeaderFondo || "#1f2937",
+            colorHeaderTexto: tiendaData.diseño.colorHeaderTexto || "#ffffff",
+            colorFondo: tiendaData.diseño.colorFondo || "#ffffff",
+            colorTexto: tiendaData.diseño.colorTexto || "#1f2937",
+            colorProductoCard: tiendaData.diseño.colorProductoCard || "#ffffff",
+            filtrosHabilitados: {
+              busquedaNombre: tiendaData.diseño.filtrosHabilitados?.busquedaNombre ?? true,
+              filtroPrecio: tiendaData.diseño.filtrosHabilitados?.filtroPrecio ?? true,
+              filtroCategorias: tiendaData.diseño.filtrosHabilitados?.filtroCategorias ?? true,
+              filtroOrden: tiendaData.diseño.filtrosHabilitados?.filtroOrden ?? true,
+            },
+          });
         }
         // Cargar productos del usuario
         const prods = await obtenerProductosUsuario(usuario.uid);
@@ -141,6 +156,64 @@ export default function PasoDiseno() {
             <h2 className="text-xl font-bold mb-4">Colores</h2>
 
             <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de fondo del encabezado</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorHeaderFondo, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorHeaderFondo}
+                      onChange={(e) => setDiseno({ ...diseno, colorHeaderFondo: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={diseno.colorHeaderFondo}
+                    onChange={(e) => setDiseno({ ...diseno, colorHeaderFondo: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de texto del encabezado</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorHeaderTexto, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorHeaderTexto}
+                      onChange={(e) => setDiseno({ ...diseno, colorHeaderTexto: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={diseno.colorHeaderTexto}
+                    onChange={(e) => setDiseno({ ...diseno, colorHeaderTexto: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-sm font-semibold mb-2">Color de fondo</label>
                 <div className="flex gap-4 items-center">
@@ -238,8 +311,15 @@ export default function PasoDiseno() {
                 className="rounded-xl border overflow-hidden shadow-sm"
                 style={{ backgroundColor: diseno.colorFondo, color: diseno.colorTexto }}
               >
-                {/* Navbar simulado */}
-                <div className="flex items-center justify-between gap-2 px-4 py-3 border-b" style={{ borderColor: "rgba(0,0,0,0.1)" }}>
+                {/* Navbar simulado con colores del header */}
+                <div
+                  className="flex items-center justify-between gap-2 px-4 py-3 border-b"
+                  style={{
+                    backgroundColor: diseno.colorHeaderFondo,
+                    color: diseno.colorHeaderTexto,
+                    borderColor: "rgba(0,0,0,0.1)"
+                  }}
+                >
                   <strong className="text-sm">{tienda?.logoTexto || tienda?.nombre || "Tu tienda"}</strong>
                   <div className="flex items-center gap-3 text-xs opacity-80">
                     <span>Inicio</span>
