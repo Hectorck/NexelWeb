@@ -9,6 +9,8 @@ import { obtenerTiendasUsuario, obtenerProductosUsuario, actualizarTienda } from
 import { obtenerCategoriasUsuario } from "@/lib/categorias-db";
 import { VistaPreviaConfig } from "@/lib/types";
 import { calcularPrecio } from "@/lib/demo-cart";
+import { obtenerMonedasActivas } from "@/lib/monedas-db";
+import { obtenerSimboloMonedaSync } from "@/lib/moneda-utils";
 
 type Dispositivo = "movil" | "laptop";
 
@@ -126,6 +128,7 @@ export default function PasoVistaPrevia() {
   const [productos, setProductos] = useState<any[]>([]);
   const [categorias, setCategorias] = useState<any[]>([]);
   const [config, setConfig] = useState<VistaPreviaConfig>(INICIAL);
+  const [monedasCache, setMonedasCache] = useState<Map<string, any>>(new Map());
 
   useEffect(() => {
     if (!usuario) return;
@@ -144,6 +147,15 @@ export default function PasoVistaPrevia() {
       })
       .catch(() => setError("No pudimos cargar tu tienda. Recarga la página."));
   }, [usuario]);
+
+  // Cargar monedas en cache
+  useEffect(() => {
+    obtenerMonedasActivas().then(monedas => {
+      const cache = new Map<string, any>();
+      monedas.forEach(m => cache.set(m.id, m));
+      setMonedasCache(cache);
+    }).catch(() => setMonedasCache(new Map()));
+  }, []);
 
   const dispositivo = config.dispositivo as Dispositivo;
   const esMovil = dispositivo === "movil";
@@ -283,6 +295,8 @@ export default function PasoVistaPrevia() {
             )}
             {muestra.map((p: any) => {
               const img = p.imagen || p.imagenes?.[0];
+              const precioInfo = calcularPrecio(p);
+              const simboloMoneda = obtenerSimboloMonedaSync(p, tienda, monedasCache);
               return (
                 <div key={p.id} className="rounded-lg p-2 shadow-sm" style={{ backgroundColor: diseno.colorProductoCard }}>
                   {img ? (
@@ -292,10 +306,10 @@ export default function PasoVistaPrevia() {
                   )}
                   <p className="truncate text-xs mt-1">{p.nombre}</p>
                   <p className="text-xs font-bold">
-                    {calcularPrecio(p).tieneDescuento && (
-                      <span className="line-through font-normal opacity-60 mr-1">${calcularPrecio(p).precioBase.toFixed(2)}</span>
+                    {precioInfo.tieneDescuento && (
+                      <span className="line-through font-normal opacity-60 mr-1">{simboloMoneda}{precioInfo.precioBase.toFixed(2)}</span>
                     )}
-                    ${calcularPrecio(p).precioFinal.toFixed(2)}
+                    {simboloMoneda}{precioInfo.precioFinal.toFixed(2)}
                   </p>
                 </div>
               );

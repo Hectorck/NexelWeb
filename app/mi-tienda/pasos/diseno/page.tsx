@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "@/lib/ThemeContext";
 import { useAuth } from "@/lib/AuthContext";
 import { usePasos } from "@/lib/PasosContext";
-import { obtenerTiendasUsuario, actualizarTienda } from "@/lib/firebaseService";
+import { obtenerTiendasUsuario, actualizarTienda, obtenerProductosUsuario } from "@/lib/firebaseService";
 import { TiendaDiseño } from "@/lib/types";
+import { obtenerMonedasActivas } from "@/lib/monedas-db";
+import { obtenerSimboloMonedaSync } from "@/lib/moneda-utils";
 
 export default function PasoDiseno() {
   const router = useRouter();
@@ -17,6 +19,10 @@ export default function PasoDiseno() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [tienda, setTienda] = useState<any>(null);
+  const [productos, setProductos] = useState<any[]>([]);
+  const [monedasCache, setMonedasCache] = useState<Map<string, any>>(new Map());
+  const [monedasLoading, setMonedasLoading] = useState(true);
+  const [simboloMoneda, setSimboloMoneda] = useState("$");
 
   const [diseno, setDiseno] = useState<TiendaDiseño>({
     colorFondo: "#ffffff",
@@ -36,6 +42,28 @@ export default function PasoDiseno() {
     }
   }, [usuario]);
 
+  // Cargar monedas en cache
+  useEffect(() => {
+    setMonedasLoading(true);
+    obtenerMonedasActivas().then(monedas => {
+      const cache = new Map<string, any>();
+      monedas.forEach(m => cache.set(m.id, m));
+      setMonedasCache(cache);
+      setMonedasLoading(false);
+    }).catch(() => {
+      setMonedasCache(new Map());
+      setMonedasLoading(false);
+    });
+  }, []);
+
+  // Actualizar símbolo de moneda cuando cambia el paisId de la tienda
+  useEffect(() => {
+    if (tienda?.paisId && monedasCache.size > 0) {
+      const moneda = monedasCache.get(tienda.paisId);
+      setSimboloMoneda(moneda?.simbolo || "$");
+    }
+  }, [tienda?.paisId, monedasCache]);
+
   const cargarTienda = async () => {
     if (!usuario) return;
     try {
@@ -46,6 +74,9 @@ export default function PasoDiseno() {
         if (tiendaData.diseño) {
           setDiseno(tiendaData.diseño);
         }
+        // Cargar productos del usuario
+        const prods = await obtenerProductosUsuario(usuario.uid);
+        setProductos(prods || []);
       }
     } catch (error) {
       console.error("Error cargando tienda:", error);
@@ -219,17 +250,47 @@ export default function PasoDiseno() {
                 </div>
                 {/* Card de producto simulado */}
                 <div className="p-4">
-                  <div
-                    className="rounded-xl p-4 shadow-sm flex items-center gap-4"
-                    style={{ backgroundColor: diseno.colorProductoCard, color: diseno.colorTexto }}
-                  >
-                    <div className="w-16 h-16 rounded-lg bg-black/10 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">Producto de ejemplo</p>
-                      <p className="text-xs opacity-60">Descripción corta</p>
-                      <p className="font-extrabold mt-1" style={{ color: "#3b82f6" }}>$19.99</p>
+                  {productos.length > 0 ? (
+                    (() => {
+                      const producto = productos[0]; // Usar el primer producto real
+                      const img = producto.imagen || producto.imagenes?.[0];
+                      const simbolo = obtenerSimboloMonedaSync(producto, tienda, monedasCache);
+                      const precio = producto.precio || 0;
+                      return (
+                        <div
+                          className="rounded-xl p-4 shadow-sm flex items-center gap-4"
+                          style={{ backgroundColor: diseno.colorProductoCard, color: diseno.colorTexto }}
+                        >
+                          {img ? (
+                            <img src={img} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                          ) : (
+                            <div className="w-16 h-16 rounded-lg bg-black/10 flex-shrink-0" />
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-sm truncate">{producto.nombre || "Producto"}</p>
+                            <p className="text-xs opacity-60 truncate">{producto.descripcion || "Descripción"}</p>
+                            <p className="font-extrabold mt-1" style={{ color: "#3b82f6" }}>
+                              {simbolo}{precio.toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <div
+                      className="rounded-xl p-4 shadow-sm flex items-center gap-4"
+                      style={{ backgroundColor: diseno.colorProductoCard, color: diseno.colorTexto }}
+                    >
+                      <div className="w-16 h-16 rounded-lg bg-black/10 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm truncate">Producto de ejemplo</p>
+                        <p className="text-xs opacity-60">Crea productos para verlos aquí</p>
+                        <p className="font-extrabold mt-1" style={{ color: "#3b82f6" }}>
+                          {simboloMoneda}19.99
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>

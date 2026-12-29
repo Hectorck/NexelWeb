@@ -4,6 +4,8 @@ import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import DemoBottomBar from "../../DemoBottomBar";
 import { addDemoCartItem, removeDemoCartItem, getDemoCart, calcularPrecio } from "@/lib/demo-cart";
+import { obtenerMonedasActivas } from "@/lib/monedas-db";
+import { obtenerSimboloMonedaSync } from "@/lib/moneda-utils";
 
 export default function DemoProductoDetallePage({
   params,
@@ -20,6 +22,7 @@ export default function DemoProductoDetallePage({
   const [cantidad, setCantidad] = useState(1);
   const [enCarrito, setEnCarrito] = useState(false);
   const [carritoCount, setCarritoCount] = useState(0);
+  const [monedasCache, setMonedasCache] = useState<Map<string, any>>(new Map());
 
   const actualizarCarrito = () => {
     const items = getDemoCart(slug);
@@ -74,6 +77,15 @@ export default function DemoProductoDetallePage({
     cargar();
   }, [slug, id]);
 
+  // Cargar monedas en cache
+  useEffect(() => {
+    obtenerMonedasActivas().then(monedas => {
+      const cache = new Map<string, any>();
+      monedas.forEach(m => cache.set(m.id, m));
+      setMonedasCache(cache);
+    }).catch(() => setMonedasCache(new Map()));
+  }, []);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: diseno.colorFondo }}>
@@ -96,6 +108,7 @@ export default function DemoProductoDetallePage({
   const { precioBase, precioFinal, tieneDescuento, descuento } = calcularPrecio(producto);
   const stock = Number(producto.stock ?? 0);
   const sinStock = stock === 0;
+  const simboloMoneda = obtenerSimboloMonedaSync(producto, tienda, monedasCache);
 
   const handleAgregar = () => {
     if (enCarrito) {
@@ -184,10 +197,10 @@ export default function DemoProductoDetallePage({
 
             <div className="flex items-baseline gap-3 flex-wrap">
               {tieneDescuento && (
-                <span className="text-sm line-through opacity-60">${precioBase.toFixed(2)}</span>
+                <span className="text-sm line-through opacity-60">{simboloMoneda}{precioBase.toFixed(2)}</span>
               )}
               <span className="text-3xl font-extrabold" style={{ color: "#3b82f6" }}>
-                ${precioFinal.toFixed(2)}
+                {simboloMoneda}{precioFinal.toFixed(2)}
               </span>
               {tieneDescuento && (
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-600">
@@ -266,7 +279,7 @@ export default function DemoProductoDetallePage({
                 >
                   <img src={p.imagenes?.[0] || "/no-image.png"} alt={p.nombre} className="w-full aspect-square object-contain rounded-lg" />
                   <p className="text-xs font-semibold mt-2 line-clamp-2">{p.nombre}</p>
-                  <p className="text-sm font-extrabold mt-1" style={{ color: "#3b82f6" }}>${calcularPrecio(p).precioFinal.toFixed(2)}</p>
+                  <p className="text-sm font-extrabold mt-1" style={{ color: "#3b82f6" }}>{obtenerSimboloMonedaSync(p, tienda, monedasCache)}{calcularPrecio(p).precioFinal.toFixed(2)}</p>
                 </Link>
               ))}
             </div>

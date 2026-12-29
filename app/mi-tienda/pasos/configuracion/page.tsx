@@ -10,6 +10,7 @@ import { db, storage } from "@/lib/firebase";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import MapaUbicacion from "./MapaUbicacion";
+import { obtenerMonedasActivas } from "@/lib/monedas-db";
 
 const crearSlug = (texto: string) =>
   texto
@@ -53,6 +54,8 @@ export default function PasoConfiguracion() {
   const [subiendo, setSubiendo] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [monedas, setMonedas] = useState<any[]>([]);
+  const [paisId, setPaisId] = useState("");
 
   useEffect(() => {
     if (!usuario) return;
@@ -81,9 +84,15 @@ export default function PasoConfiguracion() {
         setSlugManual(t.slug || "");
         setLogoUrl(t.logo || "");
         setLogoType(!t.logo && t.logoTexto ? "texto" : "imagen");
+        setPaisId(t.paisId || "");
       })
       .catch(() => setError("No pudimos cargar tu tienda. Recarga la página."));
   }, [usuario]);
+
+  // Cargar monedas activas
+  useEffect(() => {
+    obtenerMonedasActivas().then(setMonedas).catch(() => setMonedas([]));
+  }, []);
 
   const cambiar = (campo: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -169,6 +178,7 @@ export default function PasoConfiguracion() {
         logoTexto: logoType === "texto" ? form.logoTexto.trim() : null,
         slug,
         horario: form.horario.trim() || null,
+        paisId: paisId || null,
         ubicacion: ubicacion.lat && ubicacion.lng
           ? { lat: ubicacion.lat, lng: ubicacion.lng, direccion: ubicacion.direccion.trim() || undefined }
           : null,
@@ -261,6 +271,26 @@ export default function PasoConfiguracion() {
           Descripción (opcional)
           <textarea value={form.descripcion} onChange={cambiar("descripcion")} maxLength={160} rows={3} placeholder="Qué vendes y para quién" style={campo} className={clase} />
           <span className="block text-right text-xs font-normal opacity-60">{form.descripcion.length}/160</span>
+        </label>
+
+        <label className="block text-sm font-semibold">
+          Seleccionar País
+          <select
+            value={paisId}
+            onChange={(e) => setPaisId(e.target.value)}
+            style={campo}
+            className={clase}
+          >
+            <option value="">Selecciona un país...</option>
+            {monedas.map((moneda) => (
+              <option key={moneda.id} value={moneda.id}>
+                {moneda.pais} - {moneda.moneda} ({moneda.simbolo})
+              </option>
+            ))}
+          </select>
+          <span className="block text-xs font-normal opacity-60 mt-1">
+            Esto definirá la moneda por defecto para tus productos
+          </span>
         </label>
 
         <label className="block text-sm font-semibold">

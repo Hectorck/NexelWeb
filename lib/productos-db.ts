@@ -15,6 +15,7 @@ export interface Producto {
   usuarioId?: string; // ID del usuario que creó el producto
   createdAt?: number | Date;
   fechaCreacion?: any;
+  monedaId?: string; // ID de la moneda seleccionada para este producto (opcional)
   [key: string]: any;
 }
 

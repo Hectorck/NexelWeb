@@ -2,6 +2,18 @@
 export type UserRole = "admin" | "cliente" | "pre-cliente";
 export type StoreStatus = "activa" | "pausada" | "eliminada";
 
+// Tipos para el sistema de monedas por país
+export interface Currency {
+  id: string;
+  pais: string; // Nombre del país (ej: "Colombia")
+  codigoISO: string; // Código ISO del país (ej: "CO")
+  moneda: string; // Nombre de la moneda (ej: "Peso Colombiano")
+  simbolo: string; // Símbolo de la moneda (ej: "$", "€", "COP")
+  codigoMoneda: string; // Código de moneda ISO 4217 (ej: "COP", "EUR", "USD")
+  activo: boolean; // Indica si está disponible para selección
+  fechaCreacion: Date;
+}
+
 export interface Usuario {
   uid: string;
   email: string;
@@ -70,6 +82,7 @@ export interface Tienda {
   fechaActualizacion: Date;
   telefono?: string; // Teléfono único para toda la tienda
   publicado?: boolean; // Indica si la demo está publicada
+  paisId?: string; // ID de la moneda/país seleccionado para la tienda
   tema?: {
     colorPrimario: string;
     colorSecundario: string;
@@ -146,6 +159,7 @@ export interface Producto {
   sku?: string;
   estado: "activo" | "inactivo";
   fechaCreacion: Date;
+  monedaId?: string; // ID de la moneda seleccionada para este producto (opcional, usa la de la tienda por defecto)
 }
 
 export interface Categoria {

@@ -6,6 +6,7 @@ import Link from "next/link";
 import DemoProductoCard from "./DemoProductoCard";
 import DemoBottomBar from "./DemoBottomBar";
 import { getDemoCart, calcularPrecio } from "@/lib/demo-cart";
+import { obtenerMonedasActivas } from "@/lib/monedas-db";
 
 export default function DemoPublicaPage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = use(params).slug;
@@ -23,6 +24,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
   const [carritoCount, setCarritoCount] = useState(0);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [busquedaExpandida, setBusquedaExpandida] = useState(false);
+  const [monedasCache, setMonedasCache] = useState<Map<string, any>>(new Map());
 
   const actualizarCarrito = () => setCarritoCount(getDemoCart(slug).reduce((acc, p) => acc + p.cantidad, 0));
 
@@ -90,6 +92,15 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, [slug]);
+
+  // Cargar monedas en cache
+  useEffect(() => {
+    obtenerMonedasActivas().then(monedas => {
+      const cache = new Map<string, any>();
+      monedas.forEach(m => cache.set(m.id, m));
+      setMonedasCache(cache);
+    }).catch(() => setMonedasCache(new Map()));
+  }, []);
 
   const cargarDatos = async () => {
     setLoading(true);
@@ -609,6 +620,8 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
                 <DemoProductoCard
                   producto={producto}
                   diseno={diseno}
+                  tienda={tienda}
+                  monedasCache={monedasCache}
                 />
               </Link>
             ))}

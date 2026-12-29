@@ -6,6 +6,7 @@ import { obtenerCategoriasUsuario } from "@/lib/categorias-db";
 import { obtenerProductosUsuario, obtenerTiendasUsuario } from "@/lib/firebaseService";
 import { useEffect } from "react";
 import { obtenerMarcasUsuario } from "@/lib/marcas-db";
+import { obtenerMonedasActivas } from "@/lib/monedas-db";
 
 import { useAuth } from "@/lib/AuthContext";
 import { useTheme } from "@/lib/ThemeContext";
@@ -74,6 +75,8 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
   const [marcas, setMarcas] = useState<any[]>([]);
   const [categoryPathChanged, setCategoryPathChanged] = useState(false);
   const [draggedImageIdx, setDraggedImageIdx] = useState<number | null>(null);
+  const [monedas, setMonedas] = useState<any[]>([]);
+  const [monedaId, setMonedaId] = useState<string>(initialData?.monedaId || "");
   // Caché de productos para generación de SKU (evita releer Firestore en cada cambio de categoría)
   const productosCacheRef = useRef<any[] | null>(null);
   // URLs de preview de imágenes nuevas, creadas una sola vez por File
@@ -105,6 +108,18 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
       console.error("❌ Error cargando marcas:", err);
     });
   }, [usuario?.uid]);
+
+  // Cargar monedas activas
+  useEffect(() => {
+    obtenerMonedasActivas().then(setMonedas).catch(() => setMonedas([]));
+  }, []);
+
+  // Establecer moneda por defecto basada en la tienda si no hay moneda seleccionada
+  useEffect(() => {
+    if (!monedaId && tiendaActual?.paisId && !isEdit) {
+      setMonedaId(tiendaActual.paisId);
+    }
+  }, [tiendaActual?.paisId, monedaId, isEdit]);
   //
 
   // Categorías dinámicas desde Firestore
@@ -337,7 +352,8 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         marca,
         imagenes: imagenesFinal,
         descripcion: descripcion.trim() || undefined,
-        caracteristicas
+        caracteristicas,
+        monedaId: monedaId || undefined,
       });
 
       // Resetear campos solo si es creación (no edición)
@@ -437,27 +453,50 @@ export default function ProductoForm({ initialData = null, onSave, onCancel }: P
         </label>
         <label className="font-bold flex flex-col gap-1" style={{ color: currentColors?.textPrimary || '#6b21a8' }}>
           <span className="mb-1 flex items-center gap-2">
-            <span 
+            <span
               className="w-2 h-2 rounded-full inline-block"
               style={{ backgroundColor: '#eab308' }}
-            ></span> 
+            ></span>
             Precio
           </span>
-          <input 
-            className="rounded-lg px-3 py-2 text-lg font-semibold"
-            style={{
-              backgroundColor: currentColors?.bgPrimary || '#ffffff',
-              borderColor: currentColors?.borderColor || '#fde047',
-              color: currentColors?.textPrimary || '#1e293b'
-            }}
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            value={precio}
-            onChange={e => setPrecio(e.target.value)}
-            required
-          />
+          <div className="flex gap-2">
+            <input
+              className="rounded-lg px-3 py-2 text-lg font-semibold flex-1"
+              style={{
+                backgroundColor: currentColors?.bgPrimary || '#ffffff',
+                borderColor: currentColors?.borderColor || '#fde047',
+                color: currentColors?.textPrimary || '#1e293b'
+              }}
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={precio}
+              onChange={e => setPrecio(e.target.value)}
+              required
+            />
+            <select
+              className="rounded-lg px-3 py-2 text-lg font-semibold"
+              style={{
+                backgroundColor: currentColors?.bgPrimary || '#ffffff',
+                borderColor: currentColors?.borderColor || '#fde047',
+                color: currentColors?.textPrimary || '#1e293b'
+              }}
+              value={monedaId}
+              onChange={e => setMonedaId(e.target.value)}
+            >
+              <option value="">Moneda...</option>
+              {monedas.map(m => (
+                <option key={m.id} value={m.id}>{m.simbolo} {m.codigoMoneda}</option>
+              ))}
+            </select>
+          </div>
+          <span
+            className="text-xs font-normal mt-1"
+            style={{ color: currentColors?.textSecondary || '#6b7280' }}
+          >
+            Selecciona la moneda del producto (opcional, usa la de la tienda por defecto)
+          </span>
         </label>
         <label className="font-bold flex flex-col gap-1" style={{ color: currentColors?.textPrimary || '#6b21a8' }}>
           <span className="mb-1 flex items-center gap-2">

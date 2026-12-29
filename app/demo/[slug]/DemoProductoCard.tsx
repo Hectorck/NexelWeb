@@ -2,6 +2,7 @@
 
 import React from "react";
 import { calcularPrecio } from "@/lib/demo-cart";
+import { obtenerSimboloMonedaSync } from "@/lib/moneda-utils";
 
 interface DemoProductoCardProps {
   producto: any;
@@ -10,11 +11,14 @@ interface DemoProductoCardProps {
     colorTexto: string;
     colorProductoCard: string;
   };
+  tienda?: any;
+  monedasCache?: Map<string, any>;
 }
 
-export default function DemoProductoCard({ producto, diseno }: DemoProductoCardProps) {
+export default function DemoProductoCard({ producto, diseno, tienda, monedasCache }: DemoProductoCardProps) {
   const { precioBase, precioFinal, tieneDescuento, descuento } = calcularPrecio(producto);
   const sinStock = producto.stock === 0;
+  const simboloMoneda = monedasCache ? obtenerSimboloMonedaSync(producto, tienda, monedasCache) : "$";
 
   return (
     <div
@@ -151,14 +155,14 @@ export default function DemoProductoCard({ producto, diseno }: DemoProductoCardP
               className="text-xs sm:text-sm line-through"
               style={{ color: diseno.colorTexto, opacity: 0.6 }}
             >
-              ${precioBase.toFixed(2)}
+              {simboloMoneda}{precioBase.toFixed(2)}
             </span>
           )}
           <span
             className="text-xl sm:text-lg font-extrabold"
             style={{ color: '#3b82f6' }}
           >
-            ${precioFinal.toFixed(2)}
+            {simboloMoneda}{precioFinal.toFixed(2)}
           </span>
         </div>
 

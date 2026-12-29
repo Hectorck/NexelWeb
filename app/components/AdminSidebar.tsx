@@ -12,6 +12,7 @@ const menuItems = [
   { name: "Editar Blogs", path: "/admin/edit-blogs", icon: "article" },
   { name: "Pre-clientes", path: "/admin/dashboard", icon: "person_add" },
   { name: "Clientes", path: "/admin/dashboard", icon: "people" },
+  { name: "Config Paises", path: "/admin/config-paises", icon: "public" },
   { name: "Configuración", path: "/admin/config", icon: "settings" },
 ];
 
