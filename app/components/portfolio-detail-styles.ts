@@ -929,4 +929,205 @@ export const PORTFOLIO_DETAIL_STYLES = `
     .pd-gallery-item img, .pd-gallery-zoom, .pd-btn, .pd-btn-ghost, .pd-back,
     .pd-acc-panel, .pd-acc-icon::before, .pd-acc-icon::after { transition: none; }
   }
+
+/* ───────── análisis geométrico (FODA) ───────── */
+  .pd-analysis,
+  .pd-analysis-cards {
+    --surface: #ffffff;
+    --ink: #1c2333;
+    --muted: #55617a;
+    --edge: #8399d8;
+    --guide: #abb8da;
+    --tint: rgba(85,119,208,0.07);
+  }
+  .dark .pd-analysis,
+  .dark .pd-analysis-cards {
+    --surface: #1a1919;
+    --ink: #ffffff;
+    --muted: #b0acab;
+    --guide: #4a5578;
+    --tint: rgba(131,153,216,0.1);
+  }
+
+  .pd-analysis {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    aspect-ratio: 900 / 720;
+    margin: 0 auto;
+  }
+  .pd-analysis-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .pd-analysis-shape {
+    fill: var(--tint);
+    stroke: var(--edge);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  .pd-analysis-spoke {
+    stroke: var(--guide);
+    stroke-width: 2;
+    stroke-dasharray: 8 8;
+    transition: stroke 0.25s;
+  }
+  .pd-analysis-spoke.is-active { stroke: var(--c); stroke-width: 3; }
+  .pd-analysis-dot { cursor: pointer; transition: r 0.25s; }
+
+  .pd-analysis-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 20%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--guide);
+    text-align: center;
+  }
+  .pd-analysis-center strong {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .pd-analysis-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 110px;
+    max-width: 24%;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--c);
+    background: color-mix(in srgb, var(--c) 12%, var(--surface));
+    color: color-mix(in srgb, var(--c) 70%, var(--ink));
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: box-shadow 0.25s, transform 0.25s;
+  }
+  .pd-analysis-label.is-active,
+  .pd-analysis-label:focus-visible {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 28%, transparent);
+    outline: none;
+  }
+
+  /* cuadro completo en el centro */
+  .pd-analysis-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(310px, 46%);
+    max-height: 62%;
+    overflow-y: auto;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: #000000;
+    border: 2px solid var(--c);
+    box-shadow: 0 20px 45px -18px rgba(20,30,60,0.45);
+    z-index: 5;
+    pointer-events: none;
+    animation: pd-fade 0.2s ease both;
+  }
+  .pd-analysis-card.is-pinned { pointer-events: auto; }
+  .pd-analysis-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .pd-analysis-card h4 {
+    flex: 1;
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .pd-analysis-close {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--c);
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .pd-analysis-close:hover { color: #ffffff; background: var(--c); }
+  .pd-analysis-close svg { width: 14px; height: 14px; }
+
+  /* texto (párrafo o viñetas) */
+  .pd-analysis-text {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+  }
+  .pd-analysis-text li {
+    position: relative;
+    padding-left: 16px;
+    margin-top: 4px;
+  }
+  .pd-analysis-text li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--c);
+  }
+
+  /* tarjetas en formación geométrica */
+  .pd-analysis-cards {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .pd-analysis-tile {
+    grid-column: var(--col);
+    min-width: 0;
+    padding: 24px 28px;
+    border-radius: 20px;
+    background: #000000;
+    border: 2px solid var(--c);
+  }
+  .pd-analysis-tile h3 {
+    margin: 0 0 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .pd-analysis-text {
+    color: #ffffff;
+  }
+  .pd-analysis-text li::before {
+    color: var(--c);
+  }
+  .pd-analysis-cards.is-mobile-only { display: none; }
+
+  @media (max-width: 768px) {
+    .pd-analysis { display: none; }
+    .pd-analysis-cards.is-mobile-only { display: grid; }
+    .pd-analysis-tile { grid-column: 1 / -1; }
+  }
 `;

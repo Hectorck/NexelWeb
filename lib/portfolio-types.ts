@@ -14,7 +14,8 @@ export type PortfolioSectionType =
   | "testimonials"
   | "faq"
   | "cta"
-  | "relatedProjects";
+  | "relatedProjects"
+  | "analysis";
 
 export interface PortfolioSectionItem {
   id: string;
@@ -23,6 +24,12 @@ export interface PortfolioSectionItem {
   icon?: string; // Nombre de Material Icon
   image?: string; // Avatar o imagen del item
   quote?: string; // Texto del testimonio
+  color?: string; // Color para el punto en análisis (hex: #ff0000)
+}
+
+export interface AnalysisConfig {
+  title: string; // Título del análisis central (ej: "ANÁLISIS General")
+  viewMode: "geometric" | "full"; // Modo de visualización
 }
 
 export interface PortfolioPageSection {
@@ -34,13 +41,15 @@ export interface PortfolioPageSection {
   image?: string; // Imagen principal (hero, about)
   imageAlt?: string;
   imageLinkSlug?: string; // Slug de proyecto al que enlaza la imagen (content, about)
-  items?: PortfolioSectionItem[]; // features, stats, testimonials, faq
+  items?: PortfolioSectionItem[]; // features, stats, testimonials, faq, analysis
   images?: string[]; // gallery
   ctaLabel?: string;
   ctaUrl?: string;
   ctaWhatsapp?: boolean;
   ctaWhatsappMessage?: string;
   category?: string; // Filtro de categoría para relatedProjects
+  analysisTitle?: string; // Título central del análisis (para type: "analysis")
+  analysisViewMode?: "geometric" | "full"; // Modo de visualización (para type: "analysis")
 }
 
 // ============================================

@@ -23,6 +23,8 @@ function sectionHasContent(s: PortfolioPageSection): boolean {
       return (s.images?.length || 0) > 0;
     case "relatedProjects":
       return true;
+    case "analysis":
+      return (s.items?.length || 0) > 0;
     default:
       return !!(s.title || s.subtitle || s.body || s.items?.length || s.image);
   }
@@ -657,6 +659,197 @@ function RelatedProjectsSection({
   );
 }
 
+
+/* ───────── análisis geométrico (FODA) ───────── */
+
+const GEO = { w: 900, h: 720, cx: 450, cy: 360, r: 280 };
+const FALLBACK_COLORS = ["#2a8c66", "#d65a5a", "#5577d0", "#d18a33", "#9a72c6", "#4a9aa8"];
+
+// Reparte n vértices en un polígono regular
+function getVertices(n: number) {
+  // 4 = cuadrado (FODA clásico), 2 = horizontal, el resto empieza arriba
+  const start = n === 4 ? -135 : n === 2 ? 180 : -90;
+  return Array.from({ length: n }, (_, i) => {
+    const a = ((start + (i * 360) / n) * Math.PI) / 180;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const x = GEO.cx + GEO.r * cos;
+    const y = GEO.cy + GEO.r * sin;
+    return {
+      x,
+      y,
+      // la etiqueta va encima (mitad superior) o debajo (mitad inferior)
+      labelX: x + cos * 24,
+      labelY: y + (sin > 0.01 ? 48 : -48),
+    };
+  });
+}
+
+// Columna de cada tarjeta en una cuadrícula de 12
+function getCardColumn(i: number, n: number) {
+  if (n === 1) return "4 / 10";
+  if (n === 2 || n === 4) return i % 2 === 0 ? "1 / 7" : "7 / 13";
+  if (n === 3) return i === 0 ? "4 / 10" : i === 1 ? "1 / 7" : "7 / 13";
+
+  // 5 o más: una arriba, parejas a los lados y cierre abajo
+  if (i === 0) return "4 / 10";
+  if (n % 2 === 0 && i === n - 1) return "4 / 10";
+  const isLeft = i % 2 === 1;
+  if (n % 2 === 1 && i >= n - 2) return isLeft ? "2 / 7" : "7 / 12";
+  return isLeft ? "1 / 6" : "8 / 13";
+}
+
+// Una línea = párrafo; varias líneas = viñetas
+function AnalysisText({ text }: { text?: string }) {
+  const lines = (text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) return null;
+  if (lines.length === 1) return <p className="pd-analysis-text">{lines[0]}</p>;
+  return (
+    <ul className="pd-analysis-text">
+      {lines.map((line, i) => (
+        <li key={i}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
+function AnalysisSection({ section }: { section: PortfolioPageSection }) {
+  const items = section.items || [];
+  const viewMode = section.analysisViewMode || "geometric";
+  const analysisTitle = section.analysisTitle || "ANÁLISIS";
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  if (items.length === 0) return null;
+
+  const vertices = getVertices(items.length);
+  const activeId = hoveredId || selectedId;
+  const activeIndex = items.findIndex((i) => i.id === activeId);
+  const activeItem = items[activeIndex];
+  const isPinned = !!activeItem && activeId === selectedId;
+  const colorVar = (i: number) =>
+    ({ "--c": items[i].color || FALLBACK_COLORS[i % FALLBACK_COLORS.length] }) as React.CSSProperties;
+
+  const close = () => {
+    setHoveredId(null);
+    setSelectedId(null);
+  };
+  const toggle = (id: string) => {
+    if (selectedId === id) close();
+    else setSelectedId(id);
+  };
+  const events = (id: string) => ({
+    onMouseEnter: () => setHoveredId(id),
+    onMouseLeave: () => setHoveredId(null),
+    onClick: () => toggle(id),
+  });
+
+  return (
+    <Section>
+      <SectionHeader title={section.title} subtitle={section.subtitle} />
+
+      {/* Gráfico: solo en laptop y en modo geométrico */}
+      {viewMode !== "full" && (
+        <div
+          className="pd-analysis pd-item"
+          style={idx(0)}
+          onKeyDown={(e) => e.key === "Escape" && close()}
+        >
+          <svg className="pd-analysis-svg" viewBox={`0 0 ${GEO.w} ${GEO.h}`} aria-hidden="true">
+            <polygon
+              className="pd-analysis-shape"
+              points={vertices.map((v) => `${v.x},${v.y}`).join(" ")}
+            />
+            {items.map((item, i) => (
+              <line
+                key={item.id}
+                className={`pd-analysis-spoke${activeId === item.id ? " is-active" : ""}`}
+                style={colorVar(i)}
+                x1={GEO.cx}
+                y1={GEO.cy}
+                x2={vertices[i].x}
+                y2={vertices[i].y}
+              />
+            ))}
+            {items.map((item, i) => (
+              <circle
+                key={item.id}
+                className="pd-analysis-dot"
+                cx={vertices[i].x}
+                cy={vertices[i].y}
+                r={activeId === item.id ? 18 : 14}
+                style={{ ...colorVar(i), fill: "var(--c)" }}
+                {...events(item.id)}
+              />
+            ))}
+          </svg>
+
+          <div className="pd-analysis-center">
+            <strong>{analysisTitle}</strong>
+          </div>
+
+          {items.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`pd-analysis-label${activeId === item.id ? " is-active" : ""}`}
+              style={{
+                ...colorVar(i),
+                left: `${(vertices[i].labelX / GEO.w) * 100}%`,
+                top: `${(vertices[i].labelY / GEO.h) * 100}%`,
+              }}
+              aria-pressed={selectedId === item.id}
+              onFocus={() => setHoveredId(item.id)}
+              onBlur={() => setHoveredId(null)}
+              {...events(item.id)}
+            >
+              {item.title}
+            </button>
+          ))}
+
+          {activeItem && (
+            <div
+              key={activeItem.id}
+              className={`pd-analysis-card${isPinned ? " is-pinned" : ""}`}
+              style={colorVar(activeIndex)}
+            >
+              <div className="pd-analysis-card-header">
+                <h4>{activeItem.title}</h4>
+                {isPinned && (
+                  <button type="button" onClick={close} className="pd-analysis-close" aria-label="Cerrar">
+                    <CloseIcon />
+                  </button>
+                )}
+              </div>
+              <AnalysisText text={activeItem.description} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tarjetas geométricas: modo "full" y siempre en móvil */}
+      <div className={`pd-analysis-cards${viewMode === "full" ? "" : " is-mobile-only"}`}>
+        {items.map((item, i) => (
+          <article
+            key={item.id}
+            className="pd-analysis-tile pd-item"
+            style={{
+              ...idx(i),
+              ...colorVar(i),
+              ...({ "--col": getCardColumn(i, items.length) } as React.CSSProperties),
+            }}
+          >
+            <h3>{item.title}</h3>
+            <AnalysisText text={item.description} />
+          </article>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+
+
 /* ───────── export principal ───────── */
 
 interface PortfolioSectionsProps {
@@ -697,6 +890,8 @@ export default function PortfolioSections({ sections, context }: PortfolioSectio
             return <CtaSection key={section.id} section={section} />;
           case "relatedProjects":
             return <RelatedProjectsSection key={section.id} section={section} context={context} />;
+          case "analysis":
+            return <AnalysisSection key={section.id} section={section} />;
           default:
             return null;
         }

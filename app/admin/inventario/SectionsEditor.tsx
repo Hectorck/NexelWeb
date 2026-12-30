@@ -32,6 +32,7 @@ const SECTION_TYPES: {
   { type: "faq", label: "Preguntas frecuentes", description: "Dudas antes de contratar", icon: "help" },
   { type: "cta", label: "Llamado a la acción", description: "Botón de contacto final", icon: "call_to_action" },
   { type: "relatedProjects", label: "Proyectos relacionados", description: "Muestra proyectos vinculados (ideal para servicios)", icon: "work" },
+  { type: "analysis", label: "Análisis según apartados", description: "FODA o análisis dinámico geométrico", icon: "hub" },
 ];
 
 const TYPE_LABELS: Record<PortfolioSectionType, string> = Object.fromEntries(
@@ -55,6 +56,7 @@ function emptySection(type: PortfolioSectionType): PortfolioPageSection {
     case "stats":
     case "testimonials":
     case "faq":
+    case "analysis":
       return { ...base, title: "", subtitle: "", items: [] };
     case "gallery":
       return { ...base, title: "", images: [] };
@@ -79,16 +81,21 @@ function ItemsEditor({ items, onChange, type }: ItemsEditorProps) {
   const isTestimonial = type === "testimonials";
   const isFaq = type === "faq";
   const isStats = type === "stats";
+  const isAnalysis = type === "analysis";
 
   const titlePlaceholder = isFaq
     ? "Pregunta"
     : isTestimonial
     ? "Nombre del cliente"
+    : isAnalysis
+    ? "Nombre del apartado"
     : "Título";
   const descPlaceholder = isFaq
     ? "Respuesta"
     : isTestimonial
     ? "Rol / Empresa"
+    : isAnalysis
+    ? "Contenido del análisis"
     : "Descripción";
 
   const updateItem = (id: string, patch: Partial<PortfolioSectionItem>) => {
@@ -96,7 +103,7 @@ function ItemsEditor({ items, onChange, type }: ItemsEditorProps) {
   };
 
   const addItem = () => {
-    onChange([...items, { id: createItemId(), title: "", description: "", icon: "", image: "", quote: "" }]);
+    onChange([...items, { id: createItemId(), title: "", description: "", icon: "", image: "", quote: "", color: "#3b82f6" }]);
   };
 
   const removeItem = (id: string) => {
@@ -109,7 +116,7 @@ function ItemsEditor({ items, onChange, type }: ItemsEditorProps) {
         <div key={item.id} className="border border-slate-700 rounded-lg p-3 space-y-2 bg-slate-800/50">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
-              {isFaq ? `Pregunta ${idx + 1}` : isStats ? `Métrica ${idx + 1}` : isTestimonial ? `Testimonio ${idx + 1}` : `Item ${idx + 1}`}
+              {isFaq ? `Pregunta ${idx + 1}` : isStats ? `Métrica ${idx + 1}` : isTestimonial ? `Testimonio ${idx + 1}` : isAnalysis ? `Apartado ${idx + 1}` : `Item ${idx + 1}`}
             </span>
             <button type="button" onClick={() => removeItem(item.id)} className="text-red-400 hover:text-red-300">
               <span className="material-icons-round text-base">delete</span>
@@ -148,13 +155,44 @@ function ItemsEditor({ items, onChange, type }: ItemsEditorProps) {
                 className={inputCls}
                 placeholder={titlePlaceholder}
               />
-              <input
-                type="text"
-                value={item.description}
-                onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                className={inputCls}
-                placeholder={descPlaceholder}
-              />
+              {isAnalysis ? (
+                <textarea
+                  value={item.description}
+                  onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                  className={inputCls}
+                  placeholder={descPlaceholder}
+                  rows={4}
+                />
+              ) : (
+                <input
+                  type="text"
+                  value={item.description}
+                  onChange={(e) => updateItem(item.id, { description: e.target.value })}
+                  className={inputCls}
+                  placeholder={descPlaceholder}
+                />
+              )}
+            </div>
+          )}
+
+          {isAnalysis && (
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Color del punto</label>
+              <div className="flex gap-2 items-center">
+                <input
+                  type="color"
+                  value={item.color || "#3b82f6"}
+                  onChange={(e) => updateItem(item.id, { color: e.target.value })}
+                  className="w-12 h-10 rounded cursor-pointer bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={item.color || "#3b82f6"}
+                  onChange={(e) => updateItem(item.id, { color: e.target.value })}
+                  className={inputCls}
+                  placeholder="#3b82f6"
+                />
+              </div>
             </div>
           )}
 
@@ -321,6 +359,7 @@ function SectionForm({ section, onChange, projects, currentSlug }: SectionFormPr
     case "stats":
     case "testimonials":
     case "faq":
+    case "analysis":
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -333,9 +372,28 @@ function SectionForm({ section, onChange, projects, currentSlug }: SectionFormPr
               <input type="text" value={section.subtitle || ""} onChange={(e) => set({ subtitle: e.target.value })} className={inputCls} />
             </div>
           </div>
+          {section.type === "analysis" && (
+            <>
+              <div>
+                <label className={labelCls}>Título central del análisis</label>
+                <input type="text" value={section.analysisTitle || ""} onChange={(e) => set({ analysisTitle: e.target.value })} className={inputCls} placeholder="Ej. ANÁLISIS General" />
+              </div>
+              <div>
+                <label className={labelCls}>Modo de visualización</label>
+                <select
+                  value={section.analysisViewMode || "geometric"}
+                  onChange={(e) => set({ analysisViewMode: e.target.value as "geometric" | "full" })}
+                  className={inputCls}
+                >
+                  <option value="geometric">Geométrica interactiva (figura central)</option>
+                  <option value="full">Vista completa (todas las tarjetas)</option>
+                </select>
+              </div>
+            </>
+          )}
           <div>
             <label className={labelCls}>
-              {section.type === "faq" ? "Preguntas y respuestas" : section.type === "stats" ? "Métricas (valor + nombre)" : section.type === "testimonials" ? "Testimonios" : "Items"}
+              {section.type === "faq" ? "Preguntas y respuestas" : section.type === "stats" ? "Métricas (valor + nombre)" : section.type === "testimonials" ? "Testimonios" : section.type === "analysis" ? "Apartados del análisis" : "Items"}
             </label>
             <ItemsEditor
               items={section.items || []}
