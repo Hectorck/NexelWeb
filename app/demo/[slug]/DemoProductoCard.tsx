@@ -126,12 +126,14 @@ export default function DemoProductoCard({ producto, diseno, tienda, monedasCach
         sm:h-full
       ">
         {/* Nombre */}
-        <p 
+        <p
           className="
             font-semibold leading-tight
             text-base
             sm:text-sm
-            line-clamp-3
+            line-clamp-2
+            h-12
+            sm:h-10
           "
           style={{ color: diseno.colorTexto }}
         >
