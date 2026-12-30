@@ -385,6 +385,33 @@ export default async function BlogPage({ params }: Props) {
                   const borderColor = block.borderColor || "#e5e7eb";
                   const borderWidth = block.borderWidth || "1px";
                   const borderStyle = block.showBorders ? `${borderWidth} solid ${borderColor}` : "none";
+                  const isComparative = block.isComparative || false;
+                  const firstColumnLabel = block.firstColumnLabel || "Apartado";
+                  const headers = block.headers || [];
+                  const rows = block.rows || [];
+                  const rowLabels = block.rowLabels || [];
+
+                  const thStyle = {
+                    padding: "12px",
+                    textAlign: "left" as const,
+                    ...(block.showBorders ? { border: borderStyle } : {}),
+                    backgroundColor: block.headerStyle?.backgroundColor || "#f9fafb",
+                    color: block.headerStyle?.color || "#111827",
+                    fontSize: block.headerStyle?.fontSize || "14px",
+                    fontWeight: "600",
+                  };
+                  const tdStyle = {
+                    padding: "12px",
+                    ...(block.showBorders ? { border: borderStyle } : {}),
+                    color: block.cellStyle?.color || "#374151",
+                    fontSize: block.cellStyle?.fontSize || "13px",
+                  };
+                  const firstColStyle = {
+                    ...tdStyle,
+                    backgroundColor: block.headerStyle?.backgroundColor || "#f9fafb",
+                    color: block.headerStyle?.color || "#111827",
+                    fontWeight: "600",
+                  };
 
                   return (
                     <table
@@ -398,37 +425,24 @@ export default async function BlogPage({ params }: Props) {
                     >
                       <thead>
                         <tr>
-                          {(block.headers || []).map((header: string, hIndex: number) => (
-                            <th
-                              key={hIndex}
-                              style={{
-                                padding: "12px",
-                                textAlign: "left",
-                                ...(block.showBorders ? { border: borderStyle } : {}),
-                                backgroundColor: block.headerStyle?.backgroundColor || "#f9fafb",
-                                color: block.headerStyle?.color || "#111827",
-                                fontSize: block.headerStyle?.fontSize || "14px",
-                                fontWeight: "600",
-                              }}
-                            >
+                          {isComparative && <th style={thStyle}>{firstColumnLabel}</th>}
+                          {headers.map((header: string, hIndex: number) => (
+                            <th key={hIndex} style={thStyle}>
                               {header}
                             </th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
-                        {(block.rows || []).map((row: string[], rIndex: number) => (
+                        {rows.map((row: string[], rIndex: number) => (
                           <tr key={rIndex}>
+                            {isComparative && (
+                              <td style={firstColStyle}>
+                                {rowLabels[rIndex] || `${firstColumnLabel} ${rIndex + 1}`}
+                              </td>
+                            )}
                             {row.map((cell: string, cIndex: number) => (
-                              <td
-                                key={cIndex}
-                                style={{
-                                  padding: "12px",
-                                  ...(block.showBorders ? { border: borderStyle } : {}),
-                                  color: block.cellStyle?.color || "#374151",
-                                  fontSize: block.cellStyle?.fontSize || "13px",
-                                }}
-                              >
+                              <td key={cIndex} style={tdStyle}>
                                 {cell}
                               </td>
                             ))}

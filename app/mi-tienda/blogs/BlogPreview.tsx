@@ -109,6 +109,7 @@ function renderBlock(block: BlogBlock, index: number) {
     const borderColor = (block as any).borderColor || "#e5e7eb";
     const borderWidth = (block as any).borderWidth || "1px";
     const borderStyle = block.showBorders ? `${borderWidth} solid ${borderColor}` : "none";
+    const isComparative = (block as any).isComparative || false;
 
     const tableStyle: React.CSSProperties = {
       width: "100%",
@@ -134,6 +135,49 @@ function renderBlock(block: BlogBlock, index: number) {
       color: (block as any).cellStyle?.color || "#374151",
       fontSize: (block as any).cellStyle?.fontSize || "13px",
     };
+
+    const firstColumnStyle: React.CSSProperties = {
+      ...cellStyle,
+      backgroundColor: (block as any).headerStyle?.backgroundColor || "#f9fafb",
+      fontWeight: "600",
+      color: (block as any).headerStyle?.color || "#111827",
+    };
+
+    if (isComparative) {
+      const rowLabels = (block as any).rowLabels || [];
+      const headers = (block as any).headers || [];
+      const rows = (block as any).rows || [];
+      const firstColumnLabel = (block as any).firstColumnLabel || "Apartado";
+
+      return (
+        <table key={block.id || index} style={tableStyle}>
+          <thead>
+            <tr>
+              <th style={headerStyle}>{firstColumnLabel}</th>
+              {headers.map((header: string, hIndex: number) => (
+                <th key={hIndex} style={headerStyle}>
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row: string[], rIndex: number) => (
+              <tr key={rIndex}>
+                <td style={firstColumnStyle}>
+                  {rowLabels[rIndex] || `${firstColumnLabel} ${rIndex + 1}`}
+                </td>
+                {row.map((cell: string, cIndex: number) => (
+                  <td key={cIndex} style={cellStyle}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }
 
     return (
       <table key={block.id || index} style={tableStyle}>

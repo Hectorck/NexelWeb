@@ -55,6 +55,9 @@ export type BlogBlock =
       backgroundColor?: string; // Color de fondo de la tabla
       borderColor?: string; // Color de los bordes
       borderWidth?: string; // Grosor de los bordes (ej: "1px", "2px")
+      isComparative?: boolean; // Modo comparativa: primera columna = apartados, columnas restantes = mecanismos
+      firstColumnLabel?: string; // Nombre personalizado de la primera columna en modo comparativa
+      rowLabels?: string[]; // Etiquetas de la primera columna en modo comparativa
     };
 
 export type BlogCategory = "tutoriales" | "casos-de-exito" | "novedades" | "tips-consejos";

@@ -46,7 +46,12 @@ function renderParagraphs(text: string, style: React.CSSProperties, className: s
 function ResponsiveTable({ block }: { block: any }) {
   const headers: string[] = block.headers || [];
   const rows: string[][] = block.rows || [];
-  const columns = Math.max(headers.length, ...rows.map((row) => row.length), 0);
+  const rowLabels: string[] = block.rowLabels || [];
+  const isComparative = !!block.isComparative;
+  const firstColumnLabel = block.firstColumnLabel || "Apartado";
+  const columns = isComparative
+    ? Math.max(headers.length + 1, ...rows.map((row) => row.length + 1), 0)
+    : Math.max(headers.length, ...rows.map((row) => row.length), 0);
   if (columns === 0) return null;
 
   const line = `${block.borderWidth || "1px"} solid ${block.borderColor || "#e5e7eb"}`;
@@ -78,6 +83,14 @@ function ResponsiveTable({ block }: { block: any }) {
           {headers.length > 0 && (
             <thead>
               <tr>
+                {isComparative && (
+                  <th
+                    className="p-3 text-left align-bottom font-semibold"
+                    style={{ border: cellBorder, backgroundColor: headBackground, color: headColor, fontSize: headSize }}
+                  >
+                    {firstColumnLabel}
+                  </th>
+                )}
                 {headers.map((header, hIndex) => (
                   <th
                     key={hIndex}
@@ -93,6 +106,14 @@ function ResponsiveTable({ block }: { block: any }) {
           <tbody>
             {rows.map((row, rIndex) => (
               <tr key={rIndex}>
+                {isComparative && (
+                  <td
+                    className="p-3 align-top font-semibold"
+                    style={{ ...wrap, border: cellBorder, backgroundColor: headBackground, color: headColor, fontSize: textSize }}
+                  >
+                    {rowLabels[rIndex] || `${firstColumnLabel} ${rIndex + 1}`}
+                  </td>
+                )}
                 {row.map((cell, cIndex) => (
                   <td
                     key={cIndex}
