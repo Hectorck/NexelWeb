@@ -17,7 +17,7 @@ Nexelworks ofrece servicios de:
 ### Páginas Principales
 - `/` - Página de inicio
 - `/login` - Inicio de sesión
-- `/register` - Registro de usuarios
+- `/registro` - Registro de usuarios
 - `/mi-tienda` - Panel de gestión de la tienda del usuario
 - `/pages/crear-demos` - Creación de demos personalizables
 - `/proyectos` - Lista de proyectos

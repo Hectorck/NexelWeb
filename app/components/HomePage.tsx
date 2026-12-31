@@ -619,7 +619,7 @@ export default function Home({ projects = [], blogs = [] }: { projects?: Project
               <i className="fa-solid fa-rocket"></i>
             </div>
             <h2 className={styles['final-cta-title']}>
-              Es momento de llevar TU NEGOCIO AL SIGUIENTE NIVEL
+              Es momento de visualizar TU TIENDA VIRTUAL
             </h2>
             <p className={styles['final-cta-subtitle']}>
               Cuéntanos qué necesitas y trabajemos juntos para construir una tienda virtual que
