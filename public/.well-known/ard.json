@@ -1,9 +1,9 @@
 {
-  "version": "1.0",
+  "specVersion": "1.0",
   "name": "Nexelworks",
   "description": "Visualiza tu tienda antes de crearla - Plataforma de tiendas virtuales y desarrollo web en Ecuador",
   "url": "https://nexelworks.com",
-  "resources": [
+  "entries": [
     {
       "type": "documentation",
       "name": "llms.txt",
@@ -76,7 +76,7 @@
       "type": "page",
       "name": "Crear Demos",
       "url": "/pages/crear-demos",
-      "description": "Herramienta para crear demos personalizables de tiendas"
+      "description": "Guía para crear demos personalizables de tiendas"
     },
     {
       "type": "page",
@@ -88,7 +88,7 @@
       "type": "page",
       "name": "Proyectos",
       "url": "/proyectos",
-      "description": "Lista de proyectos de la plataforma"
+      "description": "Portafolio de proyectos realizados"
     },
     {
       "type": "page",
