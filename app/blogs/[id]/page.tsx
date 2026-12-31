@@ -11,6 +11,7 @@ import { SITE_URL } from "../../../lib/site";
 import PortfolioDetailShell from "../../components/PortfolioDetailShell";
 import WhatsappIcon from "../../components/WhatsappIcon";
 import BlogWhatsappButton from "../../components/BlogWhatsappButton";
+import CompositeVideo from "../../components/CompositeVideo";
 
 export const revalidate = 3600;
 
@@ -324,6 +325,19 @@ export default async function BlogPage({ params }: Props) {
                           borderRadius: block.style?.borderRadius || "16px",
                         }}
                       />
+                    )}
+                    {block.caption && (
+                      <figcaption className="pd-muted" style={{ fontSize: "0.9rem", textAlign: "center", marginTop: "10px" }}>
+                        {block.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+
+                {block.type === "video" && (
+                  <figure style={{ margin: "28px 0" }}>
+                    {block.url && (
+                      <CompositeVideo url={block.url} mobileUrl={block.composite ? block.mobileUrl : undefined} borderRadius={block.style?.borderRadius || "16px"} />
                     )}
                     {block.caption && (
                       <figcaption className="pd-muted" style={{ fontSize: "0.9rem", textAlign: "center", marginTop: "10px" }}>

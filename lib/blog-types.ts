@@ -1,7 +1,7 @@
 import type { Timestamp } from "firebase/firestore";
 import type { LandingFieldStyle } from "./landing-types";
 
-export type BlogBlockType = "subtitle" | "paragraph" | "image" | "button" | "table";
+export type BlogBlockType = "subtitle" | "paragraph" | "image" | "video" | "button" | "table";
 
 export type BlogFieldStyle = LandingFieldStyle;
 
@@ -32,6 +32,16 @@ export type BlogBlock =
       projectId?: string;
       projectSlug?: string;
       projectNombre?: string;
+    }
+  | {
+      id: string;
+      type: "video";
+      url: string; // Versión laptop/desktop
+      mobileUrl?: string; // Versión teléfono (solo si composite)
+      composite?: boolean; // true = tiene versiones laptop y teléfono
+      caption?: string;
+      poster?: string; // Miniatura opcional del video
+      style?: BlogFieldStyle;
     }
   | {
       id: string;

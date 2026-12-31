@@ -11,6 +11,7 @@ import type {
 import { BLOG_CATEGORIES } from "../../../lib/blog-types";
 
 import { uploadImageAndGetUrl } from "../../../lib/upload-image";
+import { uploadVideoAndGetUrl } from "../../../lib/upload-video";
 import { auth } from "../../../lib/firebase";
 import { obtenerProyectos } from "../../../lib/portfolio-db";
 import BlogPreview from "../../blogs/BlogPreview";
@@ -153,6 +154,13 @@ export default function AdminEditBlogsPage() {
 				rows: [["Valor 1", "Valor 2"]],
 				showBorders: true,
 				backgroundColor: "#ffffff",
+			};
+		} else if (type === "video") {
+			block = {
+				id,
+				type: "video",
+				url: "",
+				caption: "",
 			};
 		} else {
 			block = {
@@ -311,6 +319,29 @@ export default function AdminEditBlogsPage() {
 			updateBlock(index, (block) => ({ ...block, url } as BlogBlock));
 		} finally {
 			setUploadingBlockId(null);
+		}
+	};
+
+	const handleVideoFileChange = async (
+		index: number,
+		e: ChangeEvent<HTMLInputElement>,
+		field: "url" | "mobileUrl" = "url"
+	) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+		const blockId = (editingBlog?.blocks as BlogBlock[] | undefined)?.[index]?.id;
+		if (!blockId) return;
+		try {
+			setUploadingBlockId(blockId);
+			const uid = auth.currentUser?.uid || "admin";
+			const path = `blogs/${uid}/videos/${Date.now()}-${file.name}`;
+			const url = await uploadVideoAndGetUrl(file, path);
+			updateBlock(index, (block) => ({ ...block, [field]: url } as BlogBlock));
+		} catch (err: any) {
+			alert(err?.message || "Error subiendo el video");
+		} finally {
+			setUploadingBlockId(null);
+			e.target.value = "";
 		}
 	};
 
@@ -741,7 +772,15 @@ export default function AdminEditBlogsPage() {
 											<span className="material-icons-round text-sm">image</span>
 											Imagen
 										</button>
-										<button
+																				<button
+											type="button"
+											onClick={() => addBlock("video")}
+											className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
+											>
+											<span className="material-icons-round text-sm">videocam</span>
+											Video
+										</button>
+<button
 											type="button"
 											onClick={() => addBlock("button")}
 											className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -788,6 +827,8 @@ export default function AdminEditBlogsPage() {
 																	? "Subtítulo"
 																	: block.type === "paragraph"
 																	? "Párrafo"
+													: block.type === "video"
+														? "Video"
 													: block.type === "button"
 														? "Botón"
 														: block.type === "table"
@@ -1238,6 +1279,172 @@ export default function AdminEditBlogsPage() {
 																</button>
 															)}
 														</div>
+														</div>
+													)}
+													{block.type === "video" && (
+														<div className="space-y-3">
+															<label className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 cursor-pointer">
+																<input
+																	type="checkbox"
+																	checked={!!block.composite}
+																	onChange={(e) =>
+																		updateBlock(index, (b) => ({
+																			...(b as any),
+																			composite: e.target.checked,
+																		}))
+																	}
+																	className="w-4 h-4 accent-cyan-500"
+																/>
+																Video compuesto (versiones laptop y teléfono)
+															</label>
+															{block.composite ? (
+																<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+																				<div className="space-y-2">
+																					<label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+																						<span className="material-icons-round text-sm">laptop</span>
+																						Versión laptop
+																					</label>
+																					<input
+																						type="text"
+																						className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+																						value={block.url}
+																						onChange={(e) =>
+																							updateBlock(index, (b) => ({
+																								...(b as any),
+																								url: e.target.value,
+																							}))
+																						}
+																						placeholder="https://... (mp4, webm)"
+																					/>
+																					<div className="flex flex-wrap items-center gap-2 text-[11px]">
+																						<label className="inline-flex items-center gap-2 cursor-pointer">
+																							<span className="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-100">
+																								Subir video
+																							</span>
+																							<input
+																								type="file"
+																								accept="video/mp4,video/webm,video/quicktime"
+																								className="hidden"
+																								onChange={(e) => handleVideoFileChange(index, e, "url")}
+																							/>
+																						</label>
+																					</div>
+																					{block.url && (
+																						<video
+																							src={block.url}
+																							controls
+																							preload="metadata"
+																							playsInline
+																							className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-black"
+																						/>
+																					)}
+																				</div>
+
+																				<div className="space-y-2">
+																					<label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+																						<span className="material-icons-round text-sm">smartphone</span>
+																						Versión teléfono
+																					</label>
+																					<input
+																						type="text"
+																						className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+																						value={block.mobileUrl || ""}
+																						onChange={(e) =>
+																							updateBlock(index, (b) => ({
+																								...(b as any),
+																								mobileUrl: e.target.value,
+																							}))
+																						}
+																						placeholder="https://... (mp4, webm)"
+																					/>
+																					<div className="flex flex-wrap items-center gap-2 text-[11px]">
+																						<label className="inline-flex items-center gap-2 cursor-pointer">
+																							<span className="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-100">
+																								Subir video
+																							</span>
+																							<input
+																								type="file"
+																								accept="video/mp4,video/webm,video/quicktime"
+																								className="hidden"
+																								onChange={(e) => handleVideoFileChange(index, e, "mobileUrl")}
+																							/>
+																						</label>
+																					</div>
+																					{block.mobileUrl && (
+																						<video
+																							src={block.mobileUrl}
+																							controls
+																							preload="metadata"
+																							playsInline
+																							className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-black"
+																						/>
+																					)}
+																				</div>
+																</div>
+															) : (
+																<div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] gap-3 items-start">
+																	<div className="space-y-2">
+																		<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
+																			URL del video
+																		</label>
+																		<input
+																			type="text"
+																			className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+																			value={block.url}
+																			onChange={(e) =>
+																				updateBlock(index, (b) => ({
+																					...(b as any),
+																					url: e.target.value,
+																				}))
+																			}
+																			placeholder="https://... (mp4, webm)"
+																		/>
+																		<div className="flex flex-wrap items-center gap-2 text-[11px]">
+																			<label className="inline-flex items-center gap-2 cursor-pointer">
+																				<span className="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-100">
+																					Subir video
+																				</span>
+																				<input
+																					type="file"
+																					accept="video/mp4,video/webm,video/quicktime"
+																					className="hidden"
+																					onChange={(e) => handleVideoFileChange(index, e)}
+																				/>
+																			</label>
+																			{uploadingBlockId === block.id && (
+																				<span className="text-slate-500">Subiendo video...</span>
+																			)}
+																		</div>
+																	</div>
+																	<div className="space-y-2">
+																		{block.url && (
+																			<video
+																				src={block.url}
+																				controls
+																				preload="metadata"
+																				playsInline
+																				className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-black"
+																			/>
+																		)}
+																	</div>
+																</div>
+															)}
+															<div>
+																<label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+																	Leyenda (opcional)
+																</label>
+																<textarea
+																	className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm min-h-[60px]"
+																	value={block.caption || ""}
+																	onChange={(e) =>
+																		updateBlock(index, (b) => ({
+																			...(b as any),
+																			caption: e.target.value,
+																		}))
+																	}
+																/>
+															</div>
 														</div>
 													)}
 													{block.type === "button" && (

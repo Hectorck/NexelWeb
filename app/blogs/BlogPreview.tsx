@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import WhatsappIcon from "@/app/components/WhatsappIcon";
+import CompositeVideo from "@/app/components/CompositeVideo";
 import type { Blog, BlogBlock } from "@/lib/blog-types";
 import { analyticsEvents } from "@/lib/analytics";
 
@@ -290,6 +291,29 @@ function renderBlock(block: BlogBlock, index: number, blogTitle: string) {
 
   if (block.type === "table") {
     return <ResponsiveTable key={block.id || index} block={block} />;
+  }
+
+  if (block.type === "video") {
+    const style: React.CSSProperties = {
+      borderRadius: block.style?.borderRadius,
+      padding: block.style?.paddingBlock,
+    };
+    return (
+      <figure
+        key={block.id || index}
+        className="my-8 flex flex-col items-center"
+        style={style}
+      >
+        {block.url && (
+          <CompositeVideo url={block.url} mobileUrl={block.composite ? block.mobileUrl : undefined} />
+        )}
+        {block.caption && (
+          <figcaption className="mt-3 text-sm text-slate-500 dark:text-slate-400 text-center">
+            {block.caption}
+          </figcaption>
+        )}
+      </figure>
+    );
   }
 
   return null;
