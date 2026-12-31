@@ -35,6 +35,32 @@ a {
 }
 
 /* ============================================
+   MEJORAS PARA CLS (Cumulative Layout Shift)
+   ============================================ */
+
+/* Reservar espacio para imágenes para evitar CLS */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Asegurar que los elementos con posición absoluta no causen CLS */
+picture {
+  display: block;
+  position: relative;
+}
+
+/* Prevenir CLS en elementos de carga skeleton */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* ============================================
    TABLAS EN MÓVIL (blog)
    Las columnas se reparten el ancho disponible.
    !important es necesario para ganar a los estilos inline.

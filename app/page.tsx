@@ -11,7 +11,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Nexel | Tu negocio al siguiente nivel - Tiendas virtuales en Ecuador",
+    absolute: "Nexel | Visualiza tu tienda antes de crearla - Tiendas virtuales en Ecuador",
   },
   description:
     "Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet. Diseño profesional, tecnología moderna y funcionalidades adaptadas a cada negocio.",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "tienda virtual Ecuador, desarrollo ecommerce, tienda online personalizada, Nexel, desarrollo web Ecuador",
   alternates: { canonical: SITE_URL },
   openGraph: {
-    title: "Nexel | Tu negocio al siguiente nivel",
+    title: "Nexel | Visualiza tu tienda antes de crearla",
     description:
       "Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet.",
     url: SITE_URL,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Nexel | Tu negocio al siguiente nivel",
+    title: "Nexel | Visualiza tu tienda antes de crearla",
     description:
       "Tiendas virtuales personalizadas para negocios de Ecuador.",
     images: [`${SITE_URL}/img/nl.png`],

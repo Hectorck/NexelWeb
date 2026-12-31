@@ -99,7 +99,7 @@ export default function CrearDemosClient({ projects = [] }: { projects?: Project
             </p>
             <div className={styles['hero-ctas']}>
               <Link href="/registro" className={styles['btn-primary']}>
-                Crear mi demo gratis
+                Regístrate y crea tu demo gratis
               </Link>
               <Link href="#como-funciona" className={styles['btn-secondary']}>
                 Ver cómo funciona

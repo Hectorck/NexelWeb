@@ -7,6 +7,55 @@ import { SITE_URL } from "../../lib/site";
 import { PORTFOLIO_DETAIL_STYLES } from "../components/portfolio-detail-styles";
 import { BLOG_CATEGORIES, type BlogCategory, type Blog } from "../../lib/blog-types";
 
+// Componente para Schema.org CollectionPage
+function BlogStructuredData({ blogs }: { blogs: Blog[] }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Blog de Nexelworks",
+    description: "Artículos sobre desarrollo web, e-commerce, tiendas virtuales y tecnología en Ecuador",
+    url: `${SITE_URL}/blogs`,
+    publisher: {
+      "@type": "Organization",
+      name: "Nexelworks",
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/img/nl.png` },
+    },
+    about: [
+      {
+        "@type": "Thing",
+        name: "Desarrollo Web",
+        description: "Artículos sobre desarrollo de sitios web y aplicaciones",
+      },
+      {
+        "@type": "Thing",
+        name: "E-commerce",
+        description: "Guías sobre tiendas virtuales y comercio electrónico",
+      },
+      {
+        "@type": "Thing",
+        name: "Tecnología",
+        description: "Noticias y tendencias tecnológicas",
+      },
+    ],
+    hasPart: blogs.map((blog) => ({
+      "@type": "BlogPosting",
+      headline: blog.title,
+      description: blog.description,
+      url: `${SITE_URL}/blogs/${blog.slug || blog.id}`,
+      datePublished: blog.createdAt?.toISOString?.() || blog.createdAt,
+      author: blog.author || "Nexelworks",
+    })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M12 5l7 7-7 7" />
@@ -54,6 +103,7 @@ export default function BlogsPage() {
   return (
     <div className="pd-root">
       <style>{PORTFOLIO_DETAIL_STYLES}</style>
+      <BlogStructuredData blogs={blogs} />
       <div className="pd-wrap" style={{ paddingTop: "88px" }}>
 
         {/* Header */}

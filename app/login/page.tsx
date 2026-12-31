@@ -167,7 +167,13 @@ export default function LoginPage() {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <form
+                  onSubmit={handleSubmit}
+                  className="space-y-8"
+                  data-webmcp-form="login"
+                  data-webmcp-purpose="Autenticación de usuario en la plataforma Nexelworks"
+                  data-webmcp-action="authenticate"
+                >
                   {/* Email Input */}
                   <div>
                     <label className="block text-sm font-semibold text-slate-200 mb-3">
@@ -182,6 +188,10 @@ export default function LoginPage() {
                         onChange={handleChange}
                         placeholder="tu@email.com"
                         required
+                        data-webmcp-field="email"
+                        data-webmcp-label="Correo electrónico"
+                        data-webmcp-type="email"
+                        data-webmcp-required="true"
                         className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all backdrop-blur text-base"
                       />
                       <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">
@@ -204,6 +214,11 @@ export default function LoginPage() {
                         onChange={handleChange}
                         placeholder="Tu contraseña"
                         required
+                        data-webmcp-field="password"
+                        data-webmcp-label="Contraseña"
+                        data-webmcp-type="password"
+                        data-webmcp-required="true"
+                        data-webmcp-sensitive="true"
                         className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all backdrop-blur text-base"
                       />
                       <button

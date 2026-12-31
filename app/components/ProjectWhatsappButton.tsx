@@ -19,6 +19,7 @@ export default function ProjectWhatsappButton({ projectName, className }: Projec
       rel="noopener noreferrer"
       className={className}
       onClick={() => analyticsEvents.whatsappClick(`project_${projectName}`)}
+      aria-label={`Contactar por WhatsApp sobre el proyecto: ${projectName}`}
     >
       <WhatsappIcon />
       Hablemos

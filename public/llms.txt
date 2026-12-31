@@ -1,0 +1,119 @@
+# Nexelworks - Plataforma de Tiendas Virtuales y Desarrollo Web
+
+Nexelworks es una agencia de desarrollo web que crea tiendas virtuales, marketplaces y soluciones de desarrollo web en Ecuador. Visualiza tu tienda antes de crearla con nuestro sistema de demos personalizables. La plataforma permite a los usuarios crear demos de sus tiendas, gestionar inventario, blogs y productos.
+
+## Descripción General
+
+Nexelworks ofrece servicios de:
+- Creación de tiendas virtuales personalizables
+- Desarrollo de marketplaces
+- Blogs integrados
+- Gestión de inventario
+- Configuración de diseños personalizables
+- Soporte multi-moneda
+
+## Estructura del Sitio
+
+### Páginas Principales
+- `/` - Página de inicio
+- `/login` - Inicio de sesión
+- `/register` - Registro de usuarios
+- `/mi-tienda` - Panel de gestión de la tienda del usuario
+- `/pages/crear-demos` - Creación de demos personalizables
+- `/proyectos` - Lista de proyectos
+- `/servicios` - Servicios ofrecidos
+- `/blogs` - Blog principal
+- `/politica-privacidad` - Política de privacidad
+
+### Rutas de Demo Pública
+- `/demo/[slug]` - Vista pública de una demo de tienda
+- `/demo/[slug]/productos/[id]` - Detalle de producto en demo
+- `/demo/[slug]/carrito` - Carrito de compras en demo
+
+### Rutas de Gestión
+- `/mi-tienda/inventario` - Gestión de inventario
+- `/mi-tienda/blogs` - Gestión de blogs
+- `/mi-tienda/product-detail/[id]` - Edición de producto
+- `/mi-tienda/blogs/[id]` - Edición de blog
+
+### Rutas de Tienda (Multi-tenant)
+- `/[tienda]` - Tienda pública de un usuario
+- `/[tienda]/blogs/[id]` - Blog de tienda
+- `/[tienda]/product-detail` - Detalle de producto en tienda
+
+## APIs Principales
+
+### Tiendas
+- `GET /api/tiendas` - Obtener tiendas de un usuario
+- `GET /api/tiendas/slug/[slug]` - Obtener tienda por slug
+- `POST /api/tiendas` - Crear tienda
+- `PUT /api/tiendas/[id]` - Actualizar tienda
+- `DELETE /api/tiendas/[id]` - Eliminar tienda
+
+### Productos
+- `GET /api/productos/usuario/[userId]` - Obtener productos de usuario
+- `POST /api/productos` - Crear producto
+- `PUT /api/productos/[id]` - Actualizar producto
+- `DELETE /api/productos/[id]` - Eliminar producto
+
+### Categorías
+- `GET /api/categorias/usuario/[userId]` - Obtener categorías
+- `POST /api/categorias` - Crear categoría
+- `PUT /api/categorias/[id]` - Actualizar categoría
+- `DELETE /api/categorias/[id]` - Eliminar categoría
+
+### Blogs
+- `GET /api/blogs/usuario/[userId]` - Obtener blogs
+- `POST /api/blogs` - Crear blog
+- `PUT /api/blogs/[id]` - Actualizar blog
+- `DELETE /api/blogs/[id]` - Eliminar blog
+
+### Autenticación
+- `POST /api/auth/register` - Registro
+- `POST /api/auth/login` - Inicio de sesión
+- `POST /api/auth/logout` - Cierre de sesión
+- `POST /api/auth/verify-email` - Verificación de email
+
+### Demo
+- `POST /api/demo/visita` - Registrar visita a demo
+
+## Tecnologías
+
+- **Framework**: Next.js 16 (App Router)
+- **Base de datos**: Firebase (Firestore)
+- **Autenticación**: Firebase Auth
+- **Estilos**: Tailwind CSS
+- **Almacenamiento**: Firebase Storage
+- **Analíticas**: Google Analytics
+
+## Características Principales
+
+### Configuración de Demos
+- Personalización de colores (header, fondo, texto, cards)
+- Configuración de dispositivos (móvil, laptop)
+- Orden de componentes en navbar
+- Filtros habilitados (búsqueda, precio, categorías, orden)
+
+### Gestión de Productos
+- Múltiples imágenes por producto
+- Precios con descuentos
+- Control de stock
+- Productos destacados
+- Soporte multi-moneda
+
+### Carrito de Compras
+- Carrito persistente en localStorage para demos
+- Gestión de cantidades
+- Cálculo de precios
+
+## Contacto
+
+- WhatsApp: +593 963328168
+- Email: hola@nexelworks.com
+- Ubicación: Ecuador
+
+## Recursos Adicionales
+
+- [Política de Privacidad](/politica-privacidad)
+- [Facebook](https://www.facebook.com/share/1CvmMT8UeP/)
+- [Instagram](https://www.instagram.com/nexel_ec25/)

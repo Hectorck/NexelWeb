@@ -19,8 +19,13 @@ export default function Footer() {
       <div className={styles['footer-container']}>
         {/* Columna 1: Brand */}
         <div className={styles['footer-brand']}>
-          <img src="/img/nl.png" alt="Nexel Logo" />
-          <p>Tu negocio al siguiente nivel.</p>
+          <img
+            src="/img/nl.png"
+            alt="Nexel Logo"
+            width="100"
+            height="100"
+          />
+          <p>Visualiza tu tienda antes de crearla.</p>
         </div>
 
         {/* Columna 2: Links - Diferentes según autenticación */}
@@ -65,15 +70,17 @@ export default function Footer() {
         <div className={styles['footer-social']}>
           <h4>Síguenos</h4>
           <div className={styles['social-icons']}>
-            <a 
-              href="https://www.facebook.com/share/1CvmMT8UeP/" 
+            <a
+              href="https://www.facebook.com/share/1CvmMT8UeP/"
               className={styles['social-icon']}
+              aria-label="Síguenos en Facebook"
             >
               <i className="fa-brands fa-facebook-f"></i>
             </a>
-            <a 
-              href="https://www.instagram.com/nexel_ec25/" 
+            <a
+              href="https://www.instagram.com/nexel_ec25/"
               className={styles['social-icon']}
+              aria-label="Síguenos en Instagram"
             >
               <i className="fa-brands fa-instagram"></i>
             </a>

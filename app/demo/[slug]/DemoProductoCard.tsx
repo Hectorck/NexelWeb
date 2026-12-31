@@ -51,6 +51,8 @@ export default function DemoProductoCard({ producto, diseno, tienda, monedasCach
         <img
           src={producto.imagenes?.[0] || "/no-image.png"}
           alt={producto.nombre}
+          width="300"
+          height="300"
           className="
             w-full h-full
             object-contain

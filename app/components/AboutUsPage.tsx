@@ -39,7 +39,7 @@ export default function AboutUsPage() {
         <h1>¿Quiénes Somos?</h1>
         <p>
           Somos un equipo apasionado por el desarrollo web, el diseño moderno y las soluciones tecnológicas
-          que ayudan a los emprendedores a llevar su negocio al siguiente nivel.
+          que ayudan a los emprendedores a visualizar su tienda antes de crearla.
         </p>
         <p>
           Nuestro objetivo es brindarte una tienda virtual atractiva, funcional y fácil de gestionar,

@@ -102,7 +102,13 @@ export default function PasosPage() {
           </p>
         </div>
 
-        <form onSubmit={handleCrearTienda} className="space-y-5">
+        <form
+          onSubmit={handleCrearTienda}
+          className="space-y-5"
+          data-webmcp-form="create_tienda"
+          data-webmcp-purpose="Crear una nueva tienda virtual en Nexelworks"
+          data-webmcp-action="create_store"
+        >
           <label className="block text-sm font-semibold">
             Nombre del negocio
             <input
@@ -110,6 +116,11 @@ export default function PasosPage() {
               onChange={(e) => setNombre(e.target.value)}
               maxLength={50}
               placeholder="Ej: Café Ñandú"
+              data-webmcp-field="nombre"
+              data-webmcp-label="Nombre del negocio"
+              data-webmcp-type="text"
+              data-webmcp-required="true"
+              data-webmcp-max-length="50"
               className="mt-1.5 w-full px-4 py-3 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
               style={{
                 backgroundColor: currentColors.bgPrimary,
@@ -127,6 +138,11 @@ export default function PasosPage() {
               maxLength={160}
               rows={3}
               placeholder="Ej: Café de especialidad y repostería artesanal en el centro de Quito"
+              data-webmcp-field="descripcion"
+              data-webmcp-label="Descripción del negocio"
+              data-webmcp-type="textarea"
+              data-webmcp-required="true"
+              data-webmcp-max-length="160"
               className="mt-1.5 w-full px-4 py-3 rounded-xl border text-base focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               style={{
                 backgroundColor: currentColors.bgPrimary,

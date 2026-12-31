@@ -28,6 +28,7 @@ export default function GenericWhatsappButton({
       className={className}
       style={style}
       onClick={() => analyticsEvents.whatsappClick(location)}
+      aria-label={`Contactar por WhatsApp: ${buttonText}`}
     >
       <WhatsappIcon />
       {buttonText}

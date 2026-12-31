@@ -1,0 +1,143 @@
+{
+  "version": "1.0",
+  "name": "Nexelworks",
+  "description": "Visualiza tu tienda antes de crearla - Plataforma de tiendas virtuales y desarrollo web en Ecuador",
+  "url": "https://nexelworks.com",
+  "resources": [
+    {
+      "type": "documentation",
+      "name": "llms.txt",
+      "url": "/llms.txt",
+      "description": "Documentación completa del sitio para modelos de lenguaje"
+    },
+    {
+      "type": "api",
+      "name": "Tiendas API",
+      "url": "/api/tiendas",
+      "description": "API para gestionar tiendas virtuales",
+      "methods": ["GET", "POST", "PUT", "DELETE"]
+    },
+    {
+      "type": "api",
+      "name": "Productos API",
+      "url": "/api/productos",
+      "description": "API para gestionar productos",
+      "methods": ["GET", "POST", "PUT", "DELETE"]
+    },
+    {
+      "type": "api",
+      "name": "Categorías API",
+      "url": "/api/categorias",
+      "description": "API para gestionar categorías",
+      "methods": ["GET", "POST", "PUT", "DELETE"]
+    },
+    {
+      "type": "api",
+      "name": "Blogs API",
+      "url": "/api/blogs",
+      "description": "API para gestionar blogs",
+      "methods": ["GET", "POST", "PUT", "DELETE"]
+    },
+    {
+      "type": "api",
+      "name": "Autenticación API",
+      "url": "/api/auth",
+      "description": "API de autenticación de usuarios",
+      "methods": ["POST"]
+    },
+    {
+      "type": "api",
+      "name": "Agent Help API",
+      "url": "/api/agent-help",
+      "description": "Información estructurada para agentes de IA sobre Nexelworks",
+      "methods": ["GET"]
+    },
+    {
+      "type": "api",
+      "name": "Agent Suggest Demo API",
+      "url": "/api/agent/suggest-demo",
+      "description": "Sugerencias de configuración para demos basadas en industria y productos",
+      "methods": ["POST"]
+    },
+    {
+      "type": "api",
+      "name": "Agent Services API",
+      "url": "/api/agent/services",
+      "description": "Información detallada de servicios ofrecidos por Nexelworks",
+      "methods": ["GET"]
+    },
+    {
+      "type": "page",
+      "name": "Inicio",
+      "url": "/",
+      "description": "Página principal de Nexelworks"
+    },
+    {
+      "type": "page",
+      "name": "Crear Demos",
+      "url": "/pages/crear-demos",
+      "description": "Herramienta para crear demos personalizables de tiendas"
+    },
+    {
+      "type": "page",
+      "name": "Mi Tienda",
+      "url": "/mi-tienda",
+      "description": "Panel de gestión de la tienda del usuario"
+    },
+    {
+      "type": "page",
+      "name": "Proyectos",
+      "url": "/proyectos",
+      "description": "Lista de proyectos de la plataforma"
+    },
+    {
+      "type": "page",
+      "name": "Servicios",
+      "url": "/servicios",
+      "description": "Servicios ofrecidos por Nexelworks"
+    },
+    {
+      "type": "page",
+      "name": "Blogs",
+      "url": "/blogs",
+      "description": "Blog principal de la plataforma"
+    },
+    {
+      "type": "page",
+      "name": "Política de Privacidad",
+      "url": "/politica-privacidad",
+      "description": "Política de privacidad del sitio"
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "Crear Tiendas Virtuales",
+      "description": "Los usuarios pueden crear y personalizar tiendas virtuales completas"
+    },
+    {
+      "name": "Gestión de Inventario",
+      "description": "Sistema completo para gestionar productos, stock y precios"
+    },
+    {
+      "name": "Demos Personalizables",
+      "description": "Creación de demos con configuración de colores, diseño y componentes"
+    },
+    {
+      "name": "Multi-moneda",
+      "description": "Soporte para múltiples monedas en productos"
+    },
+    {
+      "name": "Blogs Integrados",
+      "description": "Sistema de blogs para tiendas y plataforma"
+    }
+  ],
+  "contact": {
+    "whatsapp": "+593963328168",
+    "email": "hola@nexelworks.com",
+    "location": "Ecuador"
+  },
+  "social": {
+    "facebook": "https://www.facebook.com/share/1CvmMT8UeP/",
+    "instagram": "https://www.instagram.com/nexel_ec25/"
+  }
+}

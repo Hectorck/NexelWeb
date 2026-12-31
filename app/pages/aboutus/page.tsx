@@ -19,7 +19,7 @@ export default function AboutUs() {
           "@type": "ImageObject",
           url: `${SITE_URL}/img/nl.png`,
         },
-        description: "Agencia de desarrollo web y soluciones digitales que ayuda a emprendedores a llevar su negocio al siguiente nivel.",
+        description: "Agencia de desarrollo web y soluciones digitales que ayuda a emprendedores a visualizar su tienda antes de crearla.",
         address: {
           "@type": "PostalAddress",
           addressCountry: "EC",

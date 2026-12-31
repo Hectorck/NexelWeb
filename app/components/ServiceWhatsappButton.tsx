@@ -19,6 +19,7 @@ export default function ServiceWhatsappButton({ serviceTitle, className }: Servi
       rel="noopener noreferrer"
       className={className}
       onClick={() => analyticsEvents.whatsappClick(`service_${serviceTitle}`)}
+      aria-label={`Solicitar cotización por WhatsApp para el servicio: ${serviceTitle}`}
     >
       <WhatsappIcon />
       Solicitar cotización

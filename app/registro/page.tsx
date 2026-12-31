@@ -272,7 +272,13 @@ export default function RegistroPage() {
                     <h2 className="text-3xl font-black text-white">Crear Cuenta</h2>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form
+                    onSubmit={handleSubmit}
+                    className="space-y-4"
+                    data-webmcp-form="register"
+                    data-webmcp-purpose="Registro de nuevo usuario en la plataforma Nexelworks"
+                    data-webmcp-action="create_account"
+                  >
                     <div>
                       <label className="block text-sm font-semibold text-slate-200 mb-1">
                         Correo Electrónico
@@ -286,6 +292,10 @@ export default function RegistroPage() {
                           onChange={handleChange}
                           placeholder="tu@email.com"
                           required
+                          data-webmcp-field="email"
+                          data-webmcp-label="Correo electrónico"
+                          data-webmcp-type="email"
+                          data-webmcp-required="true"
                           className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all backdrop-blur text-base"
                         />
                         <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">
@@ -307,6 +317,12 @@ export default function RegistroPage() {
                           onChange={handleChange}
                           placeholder="Mínimo 6 caracteres"
                           required
+                          data-webmcp-field="password"
+                          data-webmcp-label="Contraseña"
+                          data-webmcp-type="password"
+                          data-webmcp-required="true"
+                          data-webmcp-sensitive="true"
+                          data-webmcp-min-length="6"
                           className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all backdrop-blur text-base"
                         />
                         <button
@@ -332,6 +348,12 @@ export default function RegistroPage() {
                           onChange={handleChange}
                           placeholder="Confirma tu contraseña"
                           required
+                          data-webmcp-field="confirmPassword"
+                          data-webmcp-label="Confirmar contraseña"
+                          data-webmcp-type="password"
+                          data-webmcp-required="true"
+                          data-webmcp-sensitive="true"
+                          data-webmcp-validation="match:password"
                           className="relative w-full px-6 py-5 bg-slate-900/50 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all backdrop-blur text-base"
                         />
                       </div>

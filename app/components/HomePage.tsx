@@ -215,6 +215,8 @@ export default function Home({ projects = [], blogs = [] }: { projects?: Project
                 <img
                   src={img.src}
                   alt=""
+                  width="1920"
+                  height="1080"
                   loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   className={i === heroIndex % heroImages.length ? styles['hero-img-on'] : ''}
@@ -225,9 +227,9 @@ export default function Home({ projects = [], blogs = [] }: { projects?: Project
         )}
         <div className={styles['hero-container']}>
           <div className={styles['hero-content']}>
-            <span className={styles['hero-eyebrow']}>Tu negocio al siguiente nivel</span>
+            <span className={styles['hero-eyebrow']}>Visualiza tu tienda antes de crearla</span>
             <h1 className={styles['hero-title']}>
-              Llevamos tu negocio al siguiente nivel con una tienda virtual hecha para vender.
+              Crea tu tienda virtual con demos personalizables antes de invertir.
             </h1>
             <p className={styles['hero-description']}>
               Desarrollamos tiendas virtuales personalizadas para negocios que quieren crecer en internet.
@@ -449,7 +451,7 @@ export default function Home({ projects = [], blogs = [] }: { projects?: Project
               </div>
               <div className={styles['demo-ctas']}>
                 <Link href="/registro" className={styles['btn-primary']}>
-                  Crear mi demo gratis
+                  Regístrate y crea tu demo gratis
                 </Link>
                 <Link href="/pages/crear-demos#como-funciona" className={styles['btn-secondary']}>
                   Cómo funciona
