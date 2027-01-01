@@ -118,6 +118,8 @@ export interface TiendaDiseño {
   colorFondo?: string;
   colorTexto?: string;
   colorProductoCard?: string;
+  colorFooterFondo?: string;
+  colorFooterTexto?: string;
   filtrosHabilitados: {
     busquedaNombre: boolean;
     filtroPrecio: boolean;

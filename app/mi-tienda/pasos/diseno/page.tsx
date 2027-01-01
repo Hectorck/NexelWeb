@@ -24,12 +24,16 @@ export default function PasoDiseno() {
   const [monedasLoading, setMonedasLoading] = useState(true);
   const [simboloMoneda, setSimboloMoneda] = useState("$");
 
+  const [mostrarMasColores, setMostrarMasColores] = useState(false);
+
   const [diseno, setDiseno] = useState<TiendaDiseño>({
-    colorHeaderFondo: "#1f2937",
-    colorHeaderTexto: "#ffffff",
+    colorHeaderFondo: "",
+    colorHeaderTexto: "",
     colorFondo: "#ffffff",
     colorTexto: "#1f2937",
     colorProductoCard: "#ffffff",
+    colorFooterFondo: "",
+    colorFooterTexto: "",
     filtrosHabilitados: {
       busquedaNombre: true,
       filtroPrecio: true,
@@ -76,11 +80,13 @@ export default function PasoDiseno() {
         if (tiendaData.diseño) {
           // Mezclar el diseño guardado con valores por defecto para asegurar que todos los campos existan
           setDiseno({
-            colorHeaderFondo: tiendaData.diseño.colorHeaderFondo || "#1f2937",
-            colorHeaderTexto: tiendaData.diseño.colorHeaderTexto || "#ffffff",
+            colorHeaderFondo: tiendaData.diseño.colorHeaderFondo || "",
+            colorHeaderTexto: tiendaData.diseño.colorHeaderTexto || "",
             colorFondo: tiendaData.diseño.colorFondo || "#ffffff",
             colorTexto: tiendaData.diseño.colorTexto || "#1f2937",
             colorProductoCard: tiendaData.diseño.colorProductoCard || "#ffffff",
+            colorFooterFondo: tiendaData.diseño.colorFooterFondo || "",
+            colorFooterTexto: tiendaData.diseño.colorFooterTexto || "",
             filtrosHabilitados: {
               busquedaNombre: tiendaData.diseño.filtrosHabilitados?.busquedaNombre ?? true,
               filtroPrecio: tiendaData.diseño.filtrosHabilitados?.filtroPrecio ?? true,
@@ -155,155 +161,8 @@ export default function PasoDiseno() {
           >
             <h2 className="text-xl font-bold mb-4">Colores</h2>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold mb-2">Color de fondo del encabezado</label>
-                <div className="flex gap-4 items-center">
-                  <label
-                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
-                    style={{ backgroundColor: diseno.colorHeaderFondo, borderColor: currentColors?.borderColor }}
-                    title="Elegir color"
-                  >
-                    <input
-                      type="color"
-                      value={diseno.colorHeaderFondo}
-                      onChange={(e) => setDiseno({ ...diseno, colorHeaderFondo: e.target.value })}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                  </label>
-                  <input
-                    type="text"
-                    value={diseno.colorHeaderFondo}
-                    onChange={(e) => setDiseno({ ...diseno, colorHeaderFondo: e.target.value })}
-                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
-                    style={{
-                      backgroundColor: currentColors?.bgPrimary,
-                      borderColor: currentColors?.borderColor,
-                      color: currentColors?.textPrimary
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">Color de texto del encabezado</label>
-                <div className="flex gap-4 items-center">
-                  <label
-                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
-                    style={{ backgroundColor: diseno.colorHeaderTexto, borderColor: currentColors?.borderColor }}
-                    title="Elegir color"
-                  >
-                    <input
-                      type="color"
-                      value={diseno.colorHeaderTexto}
-                      onChange={(e) => setDiseno({ ...diseno, colorHeaderTexto: e.target.value })}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                  </label>
-                  <input
-                    type="text"
-                    value={diseno.colorHeaderTexto}
-                    onChange={(e) => setDiseno({ ...diseno, colorHeaderTexto: e.target.value })}
-                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
-                    style={{
-                      backgroundColor: currentColors?.bgPrimary,
-                      borderColor: currentColors?.borderColor,
-                      color: currentColors?.textPrimary
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">Color de fondo</label>
-                <div className="flex gap-4 items-center">
-                  <label
-                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
-                    style={{ backgroundColor: diseno.colorFondo, borderColor: currentColors?.borderColor }}
-                    title="Elegir color"
-                  >
-                    <input
-                      type="color"
-                      value={diseno.colorFondo}
-                      onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                  </label>
-                  <input
-                    type="text"
-                    value={diseno.colorFondo}
-                    onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
-                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
-                    style={{
-                      backgroundColor: currentColors?.bgPrimary,
-                      borderColor: currentColors?.borderColor,
-                      color: currentColors?.textPrimary
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">Color de texto</label>
-                <div className="flex gap-4 items-center">
-                  <label
-                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
-                    style={{ backgroundColor: diseno.colorTexto, borderColor: currentColors?.borderColor }}
-                    title="Elegir color"
-                  >
-                    <input
-                      type="color"
-                      value={diseno.colorTexto}
-                      onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                  </label>
-                  <input
-                    type="text"
-                    value={diseno.colorTexto}
-                    onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
-                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
-                    style={{
-                      backgroundColor: currentColors?.bgPrimary,
-                      borderColor: currentColors?.borderColor,
-                      color: currentColors?.textPrimary
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">Color de tarjeta de producto</label>
-                <div className="flex gap-4 items-center">
-                  <label
-                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
-                    style={{ backgroundColor: diseno.colorProductoCard, borderColor: currentColors?.borderColor }}
-                    title="Elegir color"
-                  >
-                    <input
-                      type="color"
-                      value={diseno.colorProductoCard}
-                      onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                  </label>
-                  <input
-                    type="text"
-                    value={diseno.colorProductoCard}
-                    onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
-                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
-                    style={{
-                      backgroundColor: currentColors?.bgPrimary,
-                      borderColor: currentColors?.borderColor,
-                      color: currentColors?.textPrimary
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
             {/* Vista previa en vivo: navbar + card de producto con los colores actuales */}
-            <div className="mt-6 space-y-3">
+            <div className="mb-6 space-y-3">
               <p className="text-sm font-semibold" style={{ color: currentColors?.textSecondary }}>
                 Vista previa en vivo
               </p>
@@ -315,8 +174,8 @@ export default function PasoDiseno() {
                 <div
                   className="flex items-center justify-between gap-2 px-4 py-3 border-b"
                   style={{
-                    backgroundColor: diseno.colorHeaderFondo,
-                    color: diseno.colorHeaderTexto,
+                    backgroundColor: (diseno.colorHeaderFondo || diseno.colorFondo),
+                    color: (diseno.colorHeaderTexto || diseno.colorTexto),
                     borderColor: "rgba(0,0,0,0.1)"
                   }}
                 >
@@ -372,8 +231,257 @@ export default function PasoDiseno() {
                     </div>
                   )}
                 </div>
+                {/* Footer simulado con colores del pie de página */}
+                <div
+                  className="px-4 py-3 border-t text-center text-xs"
+                  style={{
+                    backgroundColor: (diseno.colorFooterFondo || diseno.colorFondo),
+                    color: (diseno.colorFooterTexto || diseno.colorTexto),
+                    borderColor: "rgba(0,0,0,0.08)"
+                  }}
+                >
+                  Pie de página
+                </div>
               </div>
             </div>
+
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-4">
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de fondo</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorFondo, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorFondo}
+                      onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={diseno.colorFondo}
+                    onChange={(e) => setDiseno({ ...diseno, colorFondo: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de texto</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorTexto, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorTexto}
+                      onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={diseno.colorTexto}
+                    onChange={(e) => setDiseno({ ...diseno, colorTexto: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de tarjeta de producto</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: diseno.colorProductoCard, borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={diseno.colorProductoCard}
+                      onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={diseno.colorProductoCard}
+                    onChange={(e) => setDiseno({ ...diseno, colorProductoCard: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+
+            </div>
+
+              <button
+              	type="button"
+              	onClick={() => setMostrarMasColores(!mostrarMasColores)}
+              	className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed text-sm font-semibold transition hover:opacity-80"
+              	style={{
+              		borderColor: currentColors?.borderColor,
+              		color: currentColors?.textSecondary,
+              		backgroundColor: currentColors?.bgPrimary,
+              	}}
+              >
+              	<span className="text-base leading-none">{mostrarMasColores ? "−" : "+"}</span>
+              	{mostrarMasColores ? "Ocultar colores avanzados" : "Configurar más colores (navbar y pie de página — opcional)"}
+              </button>
+
+              {mostrarMasColores && (<>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de fondo del encabezado</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: (diseno.colorHeaderFondo || diseno.colorFondo), borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={(diseno.colorHeaderFondo || diseno.colorFondo)}
+                      onChange={(e) => setDiseno({ ...diseno, colorHeaderFondo: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={(diseno.colorHeaderFondo || diseno.colorFondo)}
+                    onChange={(e) => setDiseno({ ...diseno, colorHeaderFondo: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de texto del encabezado</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: (diseno.colorHeaderTexto || diseno.colorTexto), borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={(diseno.colorHeaderTexto || diseno.colorTexto)}
+                      onChange={(e) => setDiseno({ ...diseno, colorHeaderTexto: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={(diseno.colorHeaderTexto || diseno.colorTexto)}
+                    onChange={(e) => setDiseno({ ...diseno, colorHeaderTexto: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de fondo del pie de página</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: (diseno.colorFooterFondo || diseno.colorFondo), borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={(diseno.colorFooterFondo || diseno.colorFondo)}
+                      onChange={(e) => setDiseno({ ...diseno, colorFooterFondo: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={(diseno.colorFooterFondo || diseno.colorFondo)}
+                    onChange={(e) => setDiseno({ ...diseno, colorFooterFondo: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Color de texto del pie de página</label>
+                <div className="flex gap-4 items-center">
+                  <label
+                    className="relative w-16 h-12 rounded-lg cursor-pointer border-2 flex-shrink-0 overflow-hidden"
+                    style={{ backgroundColor: (diseno.colorFooterTexto || diseno.colorTexto), borderColor: currentColors?.borderColor }}
+                    title="Elegir color"
+                  >
+                    <input
+                      type="color"
+                      value={(diseno.colorFooterTexto || diseno.colorTexto)}
+                      onChange={(e) => setDiseno({ ...diseno, colorFooterTexto: e.target.value })}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={(diseno.colorFooterTexto || diseno.colorTexto)}
+                    onChange={(e) => setDiseno({ ...diseno, colorFooterTexto: e.target.value })}
+                    className="flex-1 min-w-0 px-4 py-3 border rounded-xl"
+                    style={{
+                      backgroundColor: currentColors?.bgPrimary,
+                      borderColor: currentColors?.borderColor,
+                      color: currentColors?.textPrimary
+                    }}
+                  />
+                </div>
+              </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setDiseno({
+                    ...diseno,
+                    colorHeaderFondo: "",
+                    colorHeaderTexto: "",
+                    colorFooterFondo: "",
+                    colorFooterTexto: "",
+                  })
+                }
+                className="mt-3 text-xs font-semibold underline underline-offset-2 hover:opacity-70 transition"
+                style={{ color: currentColors?.textSecondary }}
+              >
+                Restablecer navbar y pie de página a colores generales
+              </button>
+              </>)}
+
           </div>
 
           {/* Filtros */}

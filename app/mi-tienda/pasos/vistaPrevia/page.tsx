@@ -223,9 +223,9 @@ export default function PasoVistaPrevia() {
   // Mostrar hasta 2 filas de productos REALES (sin repetir)
   const muestra = productosOrdenados.slice(0, columnas * 2);
   const logo = tienda.logo ? (
-    <img src={tienda.logo} alt="" draggable={false} className="h-6 w-auto pointer-events-none" />
+    <img src={tienda.logo} alt="" draggable={false} className="h-4 w-auto object-contain pointer-events-none" style={{ maxWidth: '60px' }} />
   ) : (
-    <strong>{tienda.logoTexto || tienda.nombre}</strong>
+    <strong className="text-xs">{tienda.logoTexto || tienda.nombre}</strong>
   );
 
   const pieza = (id: string) => {
