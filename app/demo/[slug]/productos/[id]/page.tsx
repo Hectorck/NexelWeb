@@ -3,7 +3,8 @@
 import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import DemoBottomBar from "../../DemoBottomBar";
-import { addDemoCartItem, removeDemoCartItem, getDemoCart, calcularPrecio } from "@/lib/demo-cart";
+import DemoCartDrawer from "../../DemoCartDrawer";
+import { removeDemoCartItem, getDemoCart, calcularPrecio, agregarProductoADemoCarrito } from "@/lib/demo-cart";
 import { obtenerMonedasActivas } from "@/lib/monedas-db";
 import { obtenerSimboloMonedaSync } from "@/lib/moneda-utils";
 
@@ -114,14 +115,7 @@ export default function DemoProductoDetallePage({
     if (enCarrito) {
       removeDemoCartItem(slug, producto.id);
     } else {
-      addDemoCartItem(slug, {
-        id: producto.id,
-        nombre: producto.nombre,
-        precio: precioFinal,
-        stock,
-        imagenes,
-        descripcion: producto.descripcion,
-      }, cantidad);
+      agregarProductoADemoCarrito(slug, producto, cantidad, simboloMoneda);
     }
   };
 
@@ -286,6 +280,8 @@ export default function DemoProductoDetallePage({
           </div>
         )}
       </div>
+
+      <DemoCartDrawer slug={slug} diseno={diseno} />
 
       <DemoBottomBar
         slug={slug}

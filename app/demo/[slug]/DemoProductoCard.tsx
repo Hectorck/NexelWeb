@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { calcularPrecio } from "@/lib/demo-cart";
+import { calcularPrecio, agregarProductoADemoCarrito } from "@/lib/demo-cart";
 import { obtenerSimboloMonedaSync } from "@/lib/moneda-utils";
 
 interface DemoProductoCardProps {
   producto: any;
+  slug: string;
   diseno: {
     colorFondo: string;
     colorTexto: string;
@@ -15,9 +16,9 @@ interface DemoProductoCardProps {
   monedasCache?: Map<string, any>;
 }
 
-export default function DemoProductoCard({ producto, diseno, tienda, monedasCache }: DemoProductoCardProps) {
+export default function DemoProductoCard({ producto, slug, diseno, tienda, monedasCache }: DemoProductoCardProps) {
   const { precioBase, precioFinal, tieneDescuento, descuento } = calcularPrecio(producto);
-  const sinStock = producto.stock === 0;
+  const sinStock = Number(producto.stock ?? 0) === 0;
   const simboloMoneda = monedasCache ? obtenerSimboloMonedaSync(producto, tienda, monedasCache) : "$";
 
   return (
@@ -179,6 +180,24 @@ export default function DemoProductoCard({ producto, diseno, tienda, monedasCach
             Stock: {producto.stock}
           </span>
         </div>
+
+        {/* Acción rápida */}
+        <button
+          type="button"
+          disabled={sinStock}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!sinStock) agregarProductoADemoCarrito(slug, producto, 1, simboloMoneda);
+          }}
+          className="mt-2 sm:mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
+          style={{ backgroundColor: sinStock ? "#9ca3af" : "#3b82f6" }}
+        >
+          <span className="material-icons-round text-[16px]">
+            {sinStock ? "block" : "add_shopping_cart"}
+          </span>
+          {sinStock ? "Sin stock" : "Añadir"}
+        </button>
       </div>
     </div>
   );

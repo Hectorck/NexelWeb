@@ -5,6 +5,7 @@ import { use } from "react";
 import Link from "next/link";
 import DemoProductoCard from "./DemoProductoCard";
 import DemoBottomBar from "./DemoBottomBar";
+import DemoCartDrawer from "./DemoCartDrawer";
 import { getDemoCart, calcularPrecio } from "@/lib/demo-cart";
 import { obtenerMonedasActivas } from "@/lib/monedas-db";
 
@@ -694,6 +695,7 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
               <Link key={producto.id} href={`/demo/${slug}/productos/${producto.id}`} className="block">
                 <DemoProductoCard
                   producto={producto}
+                  slug={slug}
                   diseno={diseno}
                   tienda={tienda}
                   monedasCache={monedasCache}
@@ -869,6 +871,8 @@ export default function DemoPublicaPage({ params }: { params: Promise<{ slug: st
           </p>
         </div>
       </div>
+
+      <DemoCartDrawer slug={slug} diseno={diseno} />
 
       {/* Barra inferior móvil — iconos bonitos con el color del diseño */}
       <DemoBottomBar
